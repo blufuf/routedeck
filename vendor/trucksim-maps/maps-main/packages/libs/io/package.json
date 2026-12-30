@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "name": "@truckermudgeon/io",
+  "version": "0.0.0",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.8",
+    "@types/node": "^22.7.4",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  },
+  "dependencies": {
+    "@truckermudgeon/base": "0.0.0",
+    "@truckermudgeon/map": "0.0.0",
+    "adm-zip": "^0.6.1",
+    "consola": "^3.4.2"
+  }
+}

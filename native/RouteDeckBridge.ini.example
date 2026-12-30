@@ -1,0 +1,48 @@
+# RouteDeckBridge.ini - optional configuration. Place next to RouteDeckBridge.dll in
+# bin\win_x64\plugins\. Missing file = defaults shown below. Missing keys keep their default.
+# Everything here is optional; the plugin works with zero configuration.
+
+# Process (executable) name of the window to mirror onto the truck's GPS screen.
+window=RouteDeck.exe
+# Optional extra title filter (substring, case-insensitive). Empty = match by process only.
+title=
+
+# Register the GPS screen automatically at game start. "gps" (default), "gps,dashboard" or "none".
+# Dashboard is NOT enabled by default: it replaces the truck's instrument-cluster texture too.
+screen=gps
+
+# Extra .tobj paths that are redirected to the same live GPS screen texture (comma separated).
+# "/video/gps.tobj" is the in-cab tablet's standby material in ETS2 1.62 (Scania S 2016): redirecting it
+# keeps RouteDeck on the tablet while the game is not showing the navigation screen (no active route).
+# Set to "none" to disable aliases and only redirect /vehicle/truck/share/gps.tobj.
+gps_aliases=/video/gps.tobj
+
+# Live texture size and capture rate for the auto-registered screen(s).
+width=1280
+height=720
+fps=15
+
+# 1 = flip vertically (matches upstream defaults), 0 = leave as captured.
+flip=1
+# 0 = Windows Graphics Capture (default), 1 = legacy GDI PrintWindow capture.
+legacy=0
+
+# 1 = frames published by RouteDeck in shared memory (Local\RouteDeckFrames) are the PRIMARY source -
+#     they arrive even when the app window is covered or minimized; window capture above is the
+#     automatic fallback when the mapping is missing/empty or its frames stop being updated (>2 s).
+# 0 = window capture only.
+shm=1
+
+# Telemetry: 1 = send UDP JSON to host:port at hz packets/second, 0 = disable the sender.
+telemetry=1
+host=127.0.0.1
+port=48156
+hz=10
+
+# If no fresh frame arrives for this many seconds (and the window is not minimized), the capture
+# source is recreated. 0 disables the watchdog. Backoff grows up to 30 s while stalled.
+reconnect=5
+
+# Diagnostic only: 1 = every unique .tobj path that passes the Prism texture queue is written to
+# game.log (used to find the in-cab placeholder material). Leave at 0 for normal use.
+tobjlog=0

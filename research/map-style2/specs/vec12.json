@@ -1,0 +1,5 @@
+﻿{"shots":[
+ {"id":"brussel-z12","style":"vec12-dark","theme":"dark","center":[4.2,50.85],"zoom":12},
+ {"id":"frankfurt-z12","style":"vec12-dark","theme":"dark","center":[8.4,50.26],"zoom":12},
+ {"id":"brussel-z11","style":"vec12-dark","theme":"dark","center":[4.2,50.85],"zoom":11}
+]}

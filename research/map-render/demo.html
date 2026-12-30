@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoadDeck map-render demo</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/libs/maplibre-gl-5.24.0.css" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #11161c; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #map { position: absolute; inset: 0; }
+    .hud { position: absolute; z-index: 2; left: 10px; bottom: 10px; padding: 6px 10px; border-radius: 8px;
+      background: rgba(12, 16, 22, .78); color: #e8edf5; font: 12px/1.4 ui-monospace, Consolas, monospace; pointer-events: none; }
+    .hud.err { background: rgba(120, 20, 20, .88); color: #ffd9d3; max-width: 70vw; white-space: normal; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="hud" class="hud"></div>
+  <script src="/libs/maplibre-gl-5.24.0.js"></script>
+  <script src="/libs/pmtiles-4.5.0.js"></script>
+  <script>
+    (async () => {
+      const q = new URLSearchParams(location.search);
+      const theme = q.get('theme') === 'light' ? 'light' : 'dark';
+      const ui = q.get('ui') === '1';
+      const hud = document.getElementById('hud');
+      if (!ui) hud.style.display = 'none';
+      // Test harness: ?ui=0 hides the HUD for clean screenshots. Shot tooling
+      // hides it itself, so ui defaults to on only when 'ui' is not '0'.
+      const state = window.__roaddeck = { theme, errors: [], ready: false, map: null };
+      const pushError = (text) => { const s = String(text || ''); if (state.errors.length < 200) state.errors.push(s); if (hud) { hud.style.display = ''; hud.classList.add('err'); hud.textContent = 'ERROR: ' + s.slice(0, 300); } };
+      window.addEventListener('error', e => pushError('[window] ' + (e.message || e.type)));
+      window.addEventListener('unhandledrejection', e => pushError('[rejection] ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason)));
+      try {
+        maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
+        const response = await fetch(`/maps/style-${theme}.json`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('style-' + theme + '.json: HTTP ' + response.status);
+        const raw = await response.json();
+        // ---- Same portable-URL resolver as web/app.js MapCtl.fetchStyle() (keep in sync) ----
+        const origin = location.origin.replace(/\/$/, '');
+        const mapsBase = origin + '/maps/';
+        const pmtilesPath = origin + '/maps/vector/local_ets2.pmtiles';
+        const pmtilesUrl = 'pmtiles://' + pmtilesPath;
+        const fix = value => {
+          if (typeof value !== 'string') return value;
+          let v = value.trim();
+          if (!v) return value;
+          if (v === '__PMTILES__' || v === 'pmtiles://local_ets2.pmtiles') return pmtilesUrl;
+          v = v.replaceAll('__PMTILES_URL__', pmtilesPath).replaceAll('__PMTILES__', pmtilesPath);
+          if (v.startsWith('pmtiles:///')) v = 'pmtiles://' + origin + v.slice('pmtiles://'.length);
+          v = v.replaceAll('__MAPS__/', mapsBase).replaceAll('__MAPS__', mapsBase);
+          if (v.startsWith('pmtiles://')) return v;
+          if (/^[a-z][a-z0-9+.-]*:/i.test(v) || v.startsWith('//')) return v;
+          if (v.startsWith('vendor/')) return mapsBase + v;
+          if (v.startsWith('./vendor/')) return mapsBase + v.slice(2);
+          if (v.startsWith('/maps/')) return origin + v;
+          return v;
+        };
+        const fixSprite = sprite => {
+          if (typeof sprite === 'string') return fix(sprite);
+          if (Array.isArray(sprite)) return sprite.map(item => (item && typeof item === 'object' && typeof item.url === 'string') ? { ...item, url: fix(item.url) } : (typeof item === 'string' ? fix(item) : item));
+          if (sprite && typeof sprite === 'object' && typeof sprite.url === 'string') return { ...sprite, url: fix(sprite.url) };
+          return sprite;
+        };
+        if (raw.sources && typeof raw.sources === 'object') {
+          for (const source of Object.values(raw.sources)) {
+            if (!source || typeof source !== 'object') continue;
+            if (typeof source.url === 'string') source.url = fix(source.url);
+            if (Array.isArray(source.tiles)) source.tiles = source.tiles.map(fix);
+            if (typeof source.data === 'string') source.data = fix(source.data);
+          }
+        }
+        if (typeof raw.glyphs === 'string') raw.glyphs = fix(raw.glyphs);
+        if (raw.sprite != null) raw.sprite = fixSprite(raw.sprite);
+        const metadata = raw.metadata && typeof raw.metadata === 'object' ? raw.metadata : {};
+        const declaredMin = Number(metadata['roaddeck:minzoom'] ?? metadata['roaddeck:minZoom'] ?? metadata.minzoom);
+        const minZoom = Number.isFinite(declaredMin) && declaredMin >= 2 && declaredMin < 4 ? Math.ceil(declaredMin) : 4;
+        const meta = {
+          center: Array.isArray(raw.center) && raw.center.length >= 2 ? [Number(raw.center[0]), Number(raw.center[1])] : [15, 50],
+          zoom: Number.isFinite(raw.zoom) ? raw.zoom : 5, minZoom,
+        };
+        // ---- end resolver ----
+        state.styleMeta = meta;
+        state.sources = Object.fromEntries(Object.entries(raw.sources || {}).map(([k, v]) => [k, v.url || v.data || (v.tiles && v.tiles[0])]));
+        const center = q.has('center') ? q.get('center').split(',').map(Number) : meta.center;
+        const zoom = q.has('zoom') ? Number(q.get('zoom')) : meta.zoom;
+        const map = new maplibregl.Map({
+          container: 'map', style: raw, center, zoom, minZoom, maxZoom: 16,
+          attributionControl: false, renderWorldCopies: false, fadeDuration: 0,
+          dragRotate: false, pitchWithRotate: false, maxPitch: 55,
+        });
+        state.map = map;
+        if (q.has('bearing')) map.setBearing(Number(q.get('bearing')));
+        if (q.has('pitch')) map.setPitch(Number(q.get('pitch')));
+        const paintHud = () => {
+          if (ui) hud.textContent = `${theme} · z ${map.getZoom().toFixed(2)} · ${map.getCenter().lng.toFixed(3)}, ${map.getCenter().lat.toFixed(3)}`;
+        };
+        map.on('error', (e) => { pushError((e && (e.error && (e.error.stack || e.error.message) || e.message)) || String(e)); });
+        map.on('move', paintHud);
+        map.on('load', () => {
+          paintHud();
+          state.layers = raw.layers.length;
+          state.loaded = true;
+          // wait until tiles/fonts/sprite are done
+          map.once('idle', () => {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              state.ready = true; state.readyAt = Date.now(); paintHud();
+            }));
+          });
+          setTimeout(() => { if (!state.ready) state.readyStalled = true; }, 12000);
+        });
+        if (q.get('ui') === '1') { map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); }
+      } catch (e) {
+        pushError((e && (e.stack || e.message)) || e);
+        state.fatal = String(e && (e.message || e));
+      }
+    })();
+  </script>
+</body>
+</html>

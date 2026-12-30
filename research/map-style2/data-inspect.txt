@@ -1,0 +1,139 @@
+﻿
+=== vendor/basemap/water.geojson: 1 features, 31 polygons, 227 holes, size 776 KB
+  top polygons by bbox area:
+    feat 0: rings=228 outerPts=9343 ringArea=49776.6 bbox=[-180.0, -85.6, 180.0, 90.0]
+    feat 0: rings=1 outerPts=818 ringArea=49.7 bbox=[27.6, 41.1, 41.7, 47.3]
+    feat 0: rings=1 outerPts=52 ringArea=42.1 bbox=[46.7, 36.7, 54.7, 47.0]
+    feat 0: rings=1 outerPts=61 ringArea=13.6 bbox=[-88.0, 41.6, -79.8, 46.6]
+    feat 0: rings=1 outerPts=31 ringArea=9.8 bbox=[-92.0, 46.4, -84.4, 48.9]
+    feat 0: rings=1 outerPts=24 ringArea=6.9 bbox=[-125.0, 64.9, -117.6, 67.0]
+    feat 0: rings=1 outerPts=25 ringArea=6.4 bbox=[-118.4, 60.9, -109.1, 63.1]
+    feat 0: rings=1 outerPts=18 ringArea=5.0 bbox=[31.6, -2.7, 34.1, 0.3]
+  point-in-water tests:
+    reykjavik                    -14.79,61.18 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    akureyri                     -12.44,62.38 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    brussel                      3.62,50.81 -> land
+    dijon                        4.60,47.36 -> land
+    frankfurt                    8.40,50.26 -> land
+    koln                         6.39,51.05 -> land
+    amsterdam                    4.52,52.29 -> land
+    paris                        1.92,48.84 -> land
+    london                       -0.67,51.50 -> land
+    dover                        0.84,51.19 -> land
+    calais                       1.41,50.91 -> land
+    bergen                       5.28,60.35 -> land
+    oslo                         10.57,60.13 -> land
+    helsinki                     24.92,60.30 -> land
+    stockholm                    17.65,59.25 -> land
+    akureyri(Akureyri)           -12.44,62.38 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    hofn(Höfn í Hornafirði)      -10.41,61.15 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    isafjordur(Ísafjörður)       -15.64,62.85 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    reykjavik(Reykjavík)         -14.79,61.18 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+    thorshofn(Þórshöfn)          -9.96,62.76 -> WATER (poly outerPts=9343, holes=227, ringArea=49777)
+
+=== enriched/water.geojson: 1 features, 31 polygons, 227 holes, size 362 KB
+  top polygons by bbox area:
+    feat 0: rings=228 outerPts=9194 ringArea=47336.4 bbox=[-180.0, -80.0, 180.0, 84.0]
+    feat 0: rings=1 outerPts=818 ringArea=49.7 bbox=[27.6, 41.1, 41.7, 47.3]
+    feat 0: rings=1 outerPts=52 ringArea=42.1 bbox=[46.7, 36.7, 54.7, 47.0]
+    feat 0: rings=1 outerPts=61 ringArea=13.6 bbox=[-88.0, 41.6, -79.8, 46.6]
+    feat 0: rings=1 outerPts=31 ringArea=9.8 bbox=[-92.0, 46.4, -84.4, 48.9]
+    feat 0: rings=1 outerPts=24 ringArea=6.9 bbox=[-125.0, 64.9, -117.6, 67.0]
+    feat 0: rings=1 outerPts=25 ringArea=6.4 bbox=[-118.4, 60.9, -109.1, 63.1]
+    feat 0: rings=1 outerPts=18 ringArea=5.0 bbox=[31.6, -2.7, 34.1, 0.3]
+  point-in-water tests:
+    reykjavik                    -14.79,61.18 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    akureyri                     -12.44,62.38 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    brussel                      3.62,50.81 -> land
+    dijon                        4.60,47.36 -> land
+    frankfurt                    8.40,50.26 -> land
+    koln                         6.39,51.05 -> land
+    amsterdam                    4.52,52.29 -> land
+    paris                        1.92,48.84 -> land
+    london                       -0.67,51.50 -> land
+    dover                        0.84,51.19 -> land
+    calais                       1.41,50.91 -> land
+    bergen                       5.28,60.35 -> land
+    oslo                         10.57,60.13 -> land
+    helsinki                     24.92,60.30 -> land
+    stockholm                    17.65,59.25 -> land
+    akureyri(Akureyri)           -12.44,62.38 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    hofn(Höfn í Hornafirði)      -10.41,61.15 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    isafjordur(Ísafjörður)       -15.64,62.85 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    reykjavik(Reykjavík)         -14.79,61.18 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+    thorshofn(Þórshöfn)          -9.96,62.76 -> WATER (poly outerPts=9194, holes=227, ringArea=47336)
+
+=== countries vendor: 88 features, size 183 KB
+  sample props: {"name":"United States of America-Mexico"}
+  geometry types: {"MultiLineString":88}
+  props sample: [{"name":"United States of America-Mexico"},{"name":"Canada-United States of America"},{"name":null},{"name":null},{"name":null}]
+
+=== countries-lowzoom: 40 features, size 5 KB
+  sample props: {"name":"Азербайджан"}
+  geometry types: {"Point":40}
+  props: [{"name":"Азербайджан"},{"name":"Albania"},{"name":"Austria"},{"name":"Belarus"},{"name":"Belgium"},{"name":"Bosnia and Herzegovina"},{"name":"Bulgaria"},{"name":"Croatia"},{"name":"Czech Republic"},{"name":"Denmark"},{"name":"Estonia"},{"name":"Finland"},{"name":"France"},{"name":"Germany"},{"name":"Greece"},{"name":"Hungary"},{"name":"Iceland"},{"name":"Italy"},{"name":"Kosovo"},{"name":"Latvia"},{"name":"Lithuania"},{"name":"Luxembourg"},{"name":"Montenegro"},{"name":"Netherlands"},{"name":"North Macedonia"},{"name":"Norway"},{"name":"Poland"},{"name":"Portugal"},{"name":"Romania"},{"name":
+
+=== ferries: 85 features, size 11 KB
+  sample props: {"kind":"ferry"}
+  geometry types: {"LineString":85}
+   ferry: {"kind":"ferry"} pts=2 from [11.04714,54.10713] to [11.01203,54.11167]
+   ferry: {"kind":"ferry"} pts=2 from [1.47978,50.91267] to [1.15601,51.04416]
+   ferry: {"kind":"ferry"} pts=2 from [3.60238,51.87955] to [0.83223,51.81442]
+   ferry: {"kind":"ferry"} pts=2 from [3.60238,51.87955] to [-0.48521,53.77469]
+   ferry: {"kind":"ferry"} pts=2 from [3.60238,51.87955] to [-14.19349,60.83213]
+   ferry: {"kind":"ferry"} pts=2 from [-0.48521,53.77469] to [8.18894,55.41196]
+   ferry: {"kind":"ferry"} pts=2 from [4.05875,52.55999] to [-1.58897,55.07228]
+   ferry: {"kind":"ferry"} pts=2 from [-4.61075,50.21805] to [-4.09702,48.58262]
+   ferry: {"kind":"ferry"} pts=2 from [-4.61075,50.21805] to [-3.35276,43.27207]
+   ferry: {"kind":"ferry"} pts=2 from [-4.61075,50.21805] to [-4.13137,43.312]
+   ferry: {"kind":"ferry"} pts=2 from [11.78167,54.32641] to [11.80774,54.52887]
+   ferry: {"kind":"ferry"} pts=2 from [11.78167,54.32641] to [13.15106,55.28682]
+   ferry: {"kind":"ferry"} pts=2 from [1.62637,50.50613] to [0.41731,50.92834]
+   ferry: {"kind":"ferry"} pts=2 from [1.62637,50.50613] to [61.65368,54.40624]
+   ferry: {"kind":"ferry"} pts=2 from [1.62637,50.50613] to [59.95193,60.16772]
+   ferry: {"kind":"ferry"} pts=2 from [10.83482,54.02195] to [25.15109,60.13154]
+   ferry: {"kind":"ferry"} pts=2 from [10.83482,54.02195] to [21.01058,56.49563]
+   ferry: {"kind":"ferry"} pts=2 from [13.4,45.92026] to [13.63195,43.80124]
+   ferry: {"kind":"ferry"} pts=2 from [13.4,45.92026] to [16.89666,41.22758]
+   ferry: {"kind":"ferry"} pts=2 from [13.4,45.92026] to [20.19086,39.5479]
+   ferry: {"kind":"ferry"} pts=2 from [13.4,45.92026] to [21.62502,38.17568]
+   ferry: {"kind":"ferry"} pts=2 from [28.01873,45.19744] to [28.05093,45.13673]
+   ferry: {"kind":"ferry"} pts=2 from [19.55324,41.51239] to [13.63195,43.80124]
+   ferry: {"kind":"ferry"} pts=2 from [19.55324,41.51239] to [16.89666,41.22758]
+   ferry: {"kind":"ferry"} pts=2 from [16.22785,43.46852] to [13.63195,43.80124]
+   ferry: {"kind":"ferry"} pts=2 from [25.15109,60.13154] to [24.62269,59.49109]
+   ferry: {"kind":"ferry"} pts=2 from [21.64149,60.4686] to [19.0503,59.69185]
+   ferry: {"kind":"ferry"} pts=2 from [23.87806,59.31492] to [19.0503,59.69185]
+   ferry: {"kind":"ferry"} pts=2 from [24.62269,59.49109] to [44.68549,58.37436]
+   ferry: {"kind":"ferry"} pts=2 from [21.60144,57.48611] to [17.91684,58.81234]
+   ferry: {"kind":"ferry"} pts=2 from [18.71023,54.31561] to [17.91684,58.81234]
+   ferry: {"kind":"ferry"} pts=2 from [18.53566,54.59113] to [15.2802,55.97253]
+   ferry: {"kind":"ferry"} pts=2 from [8.61416,41.84301] to [8.26785,40.90877]
+   ferry: {"kind":"ferry"} pts=2 from [9.36055,41.58951] to [5.4683,43.11847]
+   ferry: {"kind":"ferry"} pts=2 from [5.4683,43.11847] to [2.34172,41.46313]
+   ferry: {"kind":"ferry"} pts=2 from [20.44016,38.07154] to [20.19159,39.56071]
+   ferry: {"kind":"ferry"} pts=2 from [20.44016,38.07154] to [21.67593,38.19366]
+   ferry: {"kind":"ferry"} pts=2 from [25.42812,35.32148] to [24.0222,37.8372]
+   ferry: {"kind":"ferry"} pts=2 from [24.01794,35.52558] to [22.42279,36.87648]
+   ferry: {"kind":"ferry"} pts=2 from [24.00861,35.51741] to [24.0222,37.8372]
+   ferry: {"kind":"ferry"} pts=2 from [26.06636,38.53516] to [26.46277,39.14559]
+   ferry: {"kind":"ferry"} pts=2 from [26.06333,38.52191] to [24.66362,40.95335]
+   ferry: {"kind":"ferry"} pts=2 from [26.06333,38.52191] to [24.0222,37.8372]
+   ferry: {"kind":"ferry"} pts=2 from [20.19086,39.5479] to [13.63195,43.80124]
+   ferry: {"kind":"ferry"} pts=2 from [20.19086,39.5479] to [16.89666,41.22758]
+   ferry: {"kind":"ferry"} pts=2 from [24.66362,40.95335] to [26.48315,39.11839]
+   ferry: {"kind":"ferry"} pts=2 from [20.32732,38.21167] to [20.44016,38.07154]
+   ferry: {"kind":"ferry"} pts=2 from [21.62502,38.17568] to [13.63195,43.80124]
+   ferry: {"kind":"ferry"} pts=2 from [21.62502,38.17568] to [16.89666,41.22758]
+   ferry: {"kind":"ferry"} pts=2 from [24.0222,37.8372] to [28.18203,36.43135]
+
+=== cities: 931 features, size 164 KB
+  sample props: {"name":"Москва","ascii":"Moscow","rank":0,"capital":2,"token":"moscow_pr"}
+  geometry types: {"Point":931}
+  rank distribution: {"number:0":0,"number:1":0,"number:2":0,"number:3":0,"number:4":0,"number:6":0,"number:7":0,"number:8":0,"number:9":0,"number:10":0}
+  sample cities: [{"name":"Москва","ascii":"Moscow","rank":0,"capital":2,"token":"moscow_pr"},{"name":"London","ascii":"London","rank":0,"capital":2,"token":"london"},{"name":"Paris","ascii":"Paris","rank":0,"capital":2,"token":"paris"}]
+  iceland cities: 2 [{"p":{"name":"Reykjavík","ascii":"Reykjavík","rank":3,"capital":2,"token":"reykjavik"},"c":[-14.78754,61.18486]},{"p":{"name":"Akureyri","ascii":"Akureyri","rank":6,"capital":1,"token":"akureyri"},"c":[-12.44466,62.38398]}]
+
+=== pois: 15420 features, size 2521 KB
+  sample props: {"kind":"company","icon":"company","name":"Eni","code":"cnp","city":"Nürnberg","token":"nurnberg","prio":50}
+  geometry types: {"Point":15420}

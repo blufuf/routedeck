@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>RouteDeck — навигатор для ETS 2</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="booting">
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="rdLogoGradient" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe259"/>
+        <stop offset=".52" stop-color="#ffb300"/>
+        <stop offset="1" stop-color="#ff6a2a"/>
+      </linearGradient>
+      <linearGradient id="rdArtGradient" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffe44d"/>
+        <stop offset=".55" stop-color="#ff9d1f"/>
+        <stop offset="1" stop-color="#ff3d1f"/>
+      </linearGradient>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.25"/><path d="m20.5 20.5-4.3-4.3"/></symbol>
+      <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.2 11.2 21.8 2.2l-9 18.6-2.2-8.4-7.4-1.2Z"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s7-6.2 7-11.8a7 7 0 1 0-14 0c0 5.6 7 11.8 7 11.8Z"/><circle cx="12" cy="9.6" r="2.5"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.2l11-2v12.7"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-maximize" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="2.2"/></symbol>
+      <symbol id="i-restore" viewBox="0 0 24 24"><rect x="8" y="4.5" width="11.5" height="11.5" rx="1.8"/><path d="M16 19.5H6.2A1.7 1.7 0 0 1 4.5 17.8V8"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v5.2l3.4 2"/></symbol>
+      <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><path d="M8 18.5h5.5a3 3 0 0 0 3-3v-1.7a3 3 0 0 0-3-3H10a3 3 0 0 1-3-3V7.5"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="6.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/><path d="M8.5 17.5h6.5M2.5 15.5h2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4L19.3 12 7.5 4.8Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18.5 5v14L8 12 18.5 5Z" fill="currentColor" stroke="none"/><rect x="4.5" y="5" width="2.3" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.5 5v14L16 12 5.5 5Z" fill="currentColor" stroke="none"/><rect x="17.2" y="5" width="2.3" height="14" rx="1" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-8.5 8.5M9.5 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="2"/><path d="M16 8V6.5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></symbol>
+      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M8.5 20V9.5h10M18.5 9.5 13.5 4.5M18.5 9.5l-5 5"/></symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="M15.5 20V9.5h-10M5.5 9.5l5-5M5.5 9.5l5 5"/></symbol>
+      <symbol id="i-roundabout" viewBox="0 0 24 24"><path d="M12 13.5V7M9.5 9.5 12 7l2.5 2.5"/><path d="M20 14.5a8 8 0 1 1-4.2-7"/><path d="m16.5 3.4 4 4.2-4.8 2.8"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h12l-2.6 4L17 13H5"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0M5.6 12.1a10.3 10.3 0 0 1 12.8 0M8.8 15.6a5.4 5.4 0 0 1 6.4 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8.2A7.5 7.5 0 0 1 19.7 11M4.3 13A7.5 7.5 0 0 0 17.9 15.8"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.7" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app" data-view="map" data-theme="dark">
+    <header class="titlebar" id="titlebar" aria-label="Заголовок окна">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="32" height="32">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#rdLogoGradient)"/>
+            <path d="M16 35c0-8 2-11 8-14 4.4-2.2 7.5-3.3 7-7.2" fill="none" stroke="#16120b" stroke-width="3" stroke-linecap="round"/>
+            <path d="M27 35c0-6 1.3-8.3 6.8-10" fill="none" stroke="#16120b" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            <circle cx="31" cy="13.8" r="2.6" fill="#16120b"/>
+            <circle cx="16" cy="35" r="2.6" fill="#16120b"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>RouteDeck</strong><small>CAB NAVIGATOR</small></span>
+      </div>
+
+      <div class="title-status">
+        <span id="statusPill" class="status-pill connecting"><i></i><span id="statusText">Подключение…</span></span>
+        <span id="demoPill" class="chip chip-demo hidden">ДЕМО</span>
+      </div>
+
+      <div class="window-controls host-only" data-no-drag>
+        <button class="window-btn" id="btnMinimize" type="button" aria-label="Свернуть"><svg><use href="#i-minimize"/></svg></button>
+        <button class="window-btn" id="btnMaximize" type="button" aria-label="Развернуть"><svg id="maximizeIcon"><use href="#i-maximize"/></svg></button>
+        <button class="window-btn window-btn-close" id="btnClose" type="button" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- MAP -->
+      <section class="view view-map active" id="view-map" aria-label="Карта">
+        <div id="map" class="map-canvas"></div>
+        <div class="map-tint" aria-hidden="true"></div>
+
+        <div class="search-dock">
+          <button id="searchTrigger" class="search-trigger glass" type="button" aria-label="Найти место">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <span id="searchTriggerText">Куда едем?</span>
+            <span class="search-trigger-hint">Город, компания, объект</span>
+          </button>
+          <div id="searchPanel" class="search-panel glass hidden" role="dialog" aria-label="Поиск по карте">
+            <div class="search-field">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="searchInput" type="search" placeholder="Город, компания или объект" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+              <div id="searchSpinner" class="spinner hidden" aria-hidden="true"></div>
+              <button id="searchClear" class="icon-btn subtle hidden" type="button" aria-label="Очистить"><svg><use href="#i-close"/></svg></button>
+            </div>
+            <div id="searchHint" class="search-hint">Начните вводить название — поиск работает по установленной карте ETS 2.</div>
+            <div id="searchResults" class="search-results" role="listbox"></div>
+            <div class="search-footer"><span>Локальный поиск по карте игры</span><kbd>Esc</kbd></div>
+          </div>
+        </div>
+
+        <div id="maneuverBanner" class="maneuver-banner glass hidden">
+          <div class="maneuver-icon"><svg id="maneuverIcon"><use href="#i-arrow-up"/></svg></div>
+          <div class="maneuver-copy"><strong id="maneuverDistance">—</strong><span id="maneuverText">Следуйте по маршруту</span></div>
+        </div>
+
+        <aside id="hud" class="hud glass" aria-label="Телеметрия">
+          <div class="hud-main">
+            <div class="hud-speed"><span id="hudSpeed">0</span><small>км/ч</small></div>
+            <div class="limit-wrap">
+              <div id="limitSign" class="limit-sign"><span id="hudLimit">–</span></div>
+              <small>лимит</small>
+            </div>
+          </div>
+          <div class="hud-rule"></div>
+          <div class="hud-details">
+            <div class="hud-row"><svg><use href="#i-truck"/></svg><span id="hudTruck">Ожидание телеметрии</span></div>
+            <div class="hud-row accent"><svg><use href="#i-route"/></svg><span id="hudTrip">Маршрут не построен</span></div>
+          </div>
+        </aside>
+
+        <div class="map-fabs" id="mapFabs">
+          <button id="btnLocate" class="fab glass" type="button" aria-label="Показать мой грузовик" title="Показать грузовик"><svg><use href="#i-nav"/></svg></button>
+          <div class="fab-group glass desktop-only">
+            <button id="btnZoomIn" class="fab-plain" type="button" aria-label="Приблизить"><svg><use href="#i-plus"/></svg></button>
+            <button id="btnZoomOut" class="fab-plain" type="button" aria-label="Отдалить"><svg><use href="#i-minus"/></svg></button>
+          </div>
+        </div>
+
+        <div id="jobCard" class="bottom-card job-card glass hidden">
+          <div class="card-eyebrow"><span class="live-dot"></span> ТЕКУЩИЙ РЕЙС</div>
+          <div class="job-route">
+            <div class="job-cities"><span id="jobOrigin">—</span><svg class="job-arrow"><use href="#i-chevron"/></svg><span id="jobDestination">—</span></div>
+            <div class="job-cargo" id="jobCargo">—</div>
+          </div>
+          <div class="job-stats">
+            <div><strong id="jobDistance">—</strong><span>по маршруту</span></div>
+            <div><strong id="jobTime">—</strong><span>в пути</span></div>
+            <div><strong id="jobArrival">—</strong><span>прибытие</span></div>
+          </div>
+        </div>
+
+        <div id="routeCard" class="bottom-card route-card glass hidden">
+          <div class="route-card-head">
+            <div class="route-points">
+              <div class="route-point from"><span class="point-dot"><svg><use href="#i-nav"/></svg></span><span>Текущая позиция</span></div>
+              <div class="point-line"></div>
+              <div class="route-point to"><span class="point-dot"><svg><use href="#i-pin"/></svg></span><span id="routeDestination">—</span></div>
+            </div>
+            <button id="btnCancelRoute" class="icon-btn subtle" type="button" aria-label="Завершить маршрут" title="Завершить маршрут"><svg><use href="#i-close"/></svg></button>
+          </div>
+          <div class="route-stats">
+            <div><strong id="routeTime">—</strong><span>в пути</span></div>
+            <div><strong id="routeDistance">—</strong><span>расстояние</span></div>
+            <div><strong id="routeArrival">—</strong><span>прибытие</span></div>
+          </div>
+        </div>
+
+        <div id="musicMini" class="music-mini glass hidden">
+          <button class="mini-art" id="musicMiniOpen" type="button" aria-label="Открыть плеер">
+            <img id="miniArt" alt="" class="hidden">
+            <span id="miniArtFallback" class="ym-glyph">Я</span>
+          </button>
+          <div class="mini-copy">
+            <div class="mini-source">Яндекс Музыка</div>
+            <div class="mini-title" id="miniTitle">Ничего не играет</div>
+            <div class="mini-artist" id="miniArtist">Откройте плеер</div>
+          </div>
+          <div class="mini-controls">
+            <button id="miniPrev" class="icon-btn subtle" type="button" aria-label="Предыдущий трек"><svg><use href="#i-prev"/></svg></button>
+            <button id="miniPlay" class="mini-play" type="button" aria-label="Воспроизвести"><svg id="miniPlayIcon"><use href="#i-play"/></svg></button>
+            <button id="miniNext" class="icon-btn subtle" type="button" aria-label="Следующий трек"><svg><use href="#i-next"/></svg></button>
+          </div>
+        </div>
+
+        <div id="mapAttribution" class="map-attribution">Карта ETS 2 · TruckSim Maps · MapLibre</div>
+        <div id="mapError" class="map-error glass hidden"></div>
+      </section>
+
+      <!-- MUSIC -->
+      <section class="view view-music" id="view-music" aria-label="Яндекс Музыка">
+        <div class="music-bg" aria-hidden="true">
+          <img id="musicBgArt" alt="">
+          <div class="music-bg-shade"></div>
+        </div>
+        <div class="music-page">
+          <header class="section-head">
+            <div>
+              <div class="eyebrow"><span class="ym-badge">Я</span> МЕДИА</div>
+              <h1>Яндекс Музыка</h1>
+            </div>
+            <span id="musicSourceChip" class="chip">Системный медиацентр</span>
+          </header>
+          <div class="music-layout">
+            <div class="music-art-wrap">
+              <img id="musicArt" alt="Обложка трека" class="hidden">
+              <div id="musicArtFallback" class="music-art-fallback">
+                <span class="ym-glyph big">Я</span>
+                <span>ЯНДЕКС МУЗЫКА</span>
+              </div>
+              <div class="music-art-glow" aria-hidden="true"></div>
+            </div>
+            <div class="music-panel">
+              <div class="music-source-line">
+                <span class="ym-badge">Я</span>
+                <span id="musicSourceLabel">Яндекс Музыка</span>
+                <span id="musicPlaybackChip" class="chip chip-muted">Нет сигнала</span>
+              </div>
+              <h2 id="musicTitle">Ничего не играет</h2>
+              <p class="music-artist" id="musicArtist">Запустите Яндекс Музыку на этом компьютере — трек появится здесь автоматически.</p>
+              <p class="music-album" id="musicAlbum"></p>
+
+              <div class="music-progress">
+                <div class="progress-track" id="musicSeek"><div id="musicProgressFill" class="progress-fill"></div></div>
+                <div class="time-row"><span id="musicCurrent">0:00</span><span id="musicDuration">0:00</span></div>
+              </div>
+
+              <div class="music-controls">
+                <button id="musicPrev" class="media-btn" type="button" aria-label="Предыдущий трек"><svg><use href="#i-prev"/></svg></button>
+                <button id="musicPlay" class="media-btn primary" type="button" aria-label="Воспроизвести"><svg id="musicPlayIcon"><use href="#i-play"/></svg></button>
+                <button id="musicNext" class="media-btn" type="button" aria-label="Следующий трек"><svg><use href="#i-next"/></svg></button>
+              </div>
+
+              <div class="music-actions">
+                <button id="openWebPlayer" class="btn btn-ym" type="button"><span class="ym-badge inverse">Я</span> Открыть плеер Яндекс Музыки <svg><use href="#i-external"/></svg></button>
+                <button id="musicRefresh" class="btn btn-ghost" type="button"><svg><use href="#i-refresh"/></svg> Обновить</button>
+              </div>
+              <p class="music-note">RouteDeck управляет воспроизведением через системный медиацентр Windows. Звук идёт из официального приложения или веб-плеера; вход в аккаунт остаётся только у вас.</p>
+              <div id="musicError" class="inline-error hidden"></div>
+            </div>
+          </div>
+          <div class="music-queue" id="musicQueue">
+            <div class="queue-head"><span>Как это работает</span></div>
+            <div class="queue-steps">
+              <div class="queue-step"><span>01</span><div><strong>Запустите Яндекс Музыку</strong><p>Подойдёт установленное приложение или встроенный веб-плеер.</p></div></div>
+              <div class="queue-step"><span>02</span><div><strong>Нажмите Play</strong><p>RouteDeck подхватит активную медиасессию Windows и покажет трек, исполнителя и обложку.</p></div></div>
+              <div class="queue-step"><span>03</span><div><strong>Управляйте с телефона</strong><p>Кнопки на телефоне переключают треки на компьютере — удобно, когда экран кабины занят картой.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view view-settings" id="view-settings" aria-label="Настройки">
+        <div class="settings-page">
+          <header class="section-head">
+            <div>
+              <div class="eyebrow">ROUTEDECK</div>
+              <h1>Кабина и подключение</h1>
+            </div>
+            <span id="settingsModeChip" class="chip">Локальный режим</span>
+          </header>
+
+          <div class="settings-grid">
+            <article class="settings-card card-phone">
+              <div class="card-title"><span class="card-icon"><svg><use href="#i-wifi"/></svg></span><div><h2>Телефон как навигатор</h2><p>Тот же интерфейс, что и на экране в кабине</p></div></div>
+              <div class="phone-connect">
+                <div class="qr-shell"><div id="qrBox" class="qr-box" aria-label="QR-код для подключения телефона"></div></div>
+                <div class="phone-copy">
+                  <div class="label">АДРЕС ДЛЯ ТЕЛЕФОНА</div>
+                  <div id="phoneUrl" class="url-text" title="Адрес для подключения телефона">—</div>
+                  <div class="phone-actions">
+                    <button id="btnCopyUrl" class="btn btn-accent" type="button"><svg><use href="#i-copy"/></svg> Скопировать ссылку</button>
+                    <button id="btnRefreshNet" class="icon-btn round" type="button" aria-label="Обновить сетевые адреса" title="Обновить адреса"><svg><use href="#i-refresh"/></svg></button>
+                  </div>
+                  <p class="hint">Подключите телефон к той же Wi‑Fi сети, что и компьютер, отсканируйте QR и добавьте страницу на главный экран. Режим работает всегда — даже если в грузовике нет экрана для вывода.</p>
+                </div>
+              </div>
+              <div id="altUrls" class="alt-urls"></div>
+              <div id="noLanNotice" class="inline-warn hidden">Локальная сеть не найдена. Проверьте Wi‑Fi/Ethernet или разрешите RouteDeck в брандмауэре Windows для частных сетей.</div>
+            </article>
+
+            <article class="settings-card">
+              <div class="card-title"><span class="card-icon"><svg><use href="#i-settings"/></svg></span><div><h2>Экран и карта</h2><p>Внешний вид и поведение навигатора</p></div></div>
+              <div class="setting-row">
+                <div class="setting-copy"><strong>Тёмная тема</strong><span>Ночная карта и приглушённые панели</span></div>
+                <button id="themeToggle" class="switch" role="switch" aria-checked="true" type="button" aria-label="Тёмная тема"><span></span></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy"><strong>Следовать за грузовиком</strong><span>Карта автоматически центрируется на машине</span></div>
+                <button id="followToggle" class="switch" role="switch" aria-checked="true" type="button" aria-label="Следовать за грузовиком"><span></span></button>
+              </div>
+              <div class="setting-row readonly">
+                <div class="setting-copy"><strong>Карта ETS 2</strong><span id="mapsSettingText">Проверяем данные карты…</span></div>
+                <span id="mapsSettingChip" class="chip">—</span>
+              </div>
+            </article>
+
+            <article class="settings-card">
+              <div class="card-title"><span class="card-icon"><svg><use href="#i-info"/></svg></span><div><h2>Состояние системы</h2><p>Что подключено прямо сейчас</p></div></div>
+              <dl class="stat-list">
+                <div><dt>Версия</dt><dd id="aboutVersion">—</dd></div>
+                <div><dt>Телеметрия</dt><dd id="aboutTelemetry">—</dd></div>
+                <div><dt>Дисплей в кабине</dt><dd id="aboutDisplay">—</dd></div>
+                <div><dt>Маршруты</dt><dd id="aboutMaps">—</dd></div>
+                <div><dt>Медиа</dt><dd id="aboutMusic">—</dd></div>
+              </dl>
+              <div class="display-hint">
+                <span class="hint-kicker">КАК ВКЛЮЧИТЬ ЭКРАН В ГРУЗОВИКЕ</span>
+                <p>Запустите RouteDeck до старта ETS 2. В кабине нажмите <kbd>Ctrl</kbd> + <kbd>F8</kbd> и убедитесь, что источник <b>RouteDeck</b> выбрал экран GPS. Наш плагин делает это автоматически для поддерживаемых экранов.</p>
+              </div>
+            </article>
+
+            <article class="settings-card about-card">
+              <div class="about-brand">
+                <span class="brand-mark"><svg viewBox="0 0 48 48" width="40" height="40"><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#rdLogoGradient)"/><path d="M16 35c0-8 2-11 8-14 4.4-2.2 7.5-3.3 7-7.2" fill="none" stroke="#16120b" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="13.8" r="2.6" fill="#16120b"/><circle cx="16" cy="35" r="2.6" fill="#16120b"/></svg></span>
+                <div><h2>RouteDeck</h2><p>Навигатор, телеметрия и музыка для Euro Truck Simulator 2</p></div>
+              </div>
+              <p>Карта строится по данным вашей установленной игры и дополнений. Телеметрия приходит из официального SCS Telemetry SDK, экран в кабине выводится через собственный рендер-мост, а телефонный режим обслуживает встроенный локальный сервер.</p>
+              <p class="small">Сделано для ETS 2 1.62+. Не является продуктом SCS Software, Яндекс или авторов RoadBoard. Названия и логотипы принадлежат их владельцам.</p>
+              <div class="about-links"><a href="https://www.roadboard.eu/en/index.html" target="_blank" rel="noreferrer noopener">Оригинальный RoadBoard ↗</a><span>·</span><span>Локальные данные не покидают ваш ПК</span></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rail desktop-only" aria-label="Разделы">
+        <button class="rail-btn active" data-nav="map" type="button" aria-label="Карта"><svg><use href="#i-nav"/></svg><span>Карта</span></button>
+        <button class="rail-btn" data-nav="music" type="button" aria-label="Музыка"><svg><use href="#i-music"/></svg><span>Музыка</span></button>
+        <button class="rail-btn" data-nav="settings" type="button" aria-label="Настройки"><svg><use href="#i-settings"/></svg><span>Настройки</span></button>
+      </aside>
+    </div>
+
+    <nav class="tabbar" aria-label="Разделы">
+      <button class="tab-btn active" data-nav="map" type="button"><svg><use href="#i-nav"/></svg><span>Карта</span></button>
+      <button class="tab-btn" data-nav="music" type="button"><svg><use href="#i-music"/></svg><span>Музыка</span></button>
+      <button class="tab-btn" data-nav="settings" type="button"><svg><use href="#i-settings"/></svg><span>Настройки</span></button>
+    </nav>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <div id="bootScreen" class="boot-screen">
+    <span class="brand-mark"><svg viewBox="0 0 48 48" width="48" height="48"><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#rdLogoGradient)"/><path d="M16 35c0-8 2-11 8-14 4.4-2.2 7.5-3.3 7-7.2" fill="none" stroke="#16120b" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="13.8" r="2.6" fill="#16120b"/><circle cx="16" cy="35" r="2.6" fill="#16120b"/></svg></span>
+    <strong>RouteDeck</strong>
+    <span>Подключаем кабину…</span>
+  </div>
+
+  <div id="fatalError" class="fatal hidden"></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/pmtiles.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

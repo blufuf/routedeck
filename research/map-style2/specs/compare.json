@@ -1,0 +1,11 @@
+﻿{"shots":[
+ {"id":"europe-z4","style":"baseline-dark","theme":"dark","center":[10.5,50.5],"zoom":4},
+ {"id":"frankfurt-z11","style":"baseline-dark","theme":"dark","center":[8.4,50.26],"zoom":11},
+ {"id":"frankfurt-z11","style":"vec-dark","theme":"dark","center":[8.4,50.26],"zoom":11},
+ {"id":"iceland-z6","style":"baseline-dark","theme":"dark","center":[-14.8,61.2],"zoom":6},
+ {"id":"dijon-z10","style":"baseline-dark","theme":"dark","center":[4.6,47.36],"zoom":10},
+ {"id":"belgium-z10","style":"vec-dark","theme":"dark","center":[4.2,50.85],"zoom":10},
+ {"id":"dijon-z8","style":"vec-dark","theme":"dark","center":[4.6,47.36],"zoom":8},
+ {"id":"dijon-z10","style":"vec-dark","theme":"dark","center":[4.6,47.36],"zoom":10},
+ {"id":"europe-z4","style":"vec-dark","theme":"dark","center":[10.5,50.5],"zoom":4}
+]}

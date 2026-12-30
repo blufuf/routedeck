@@ -1,0 +1,466 @@
+{
+ "shots": [
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "baseline-dark"
+  },
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "vec-dark"
+  },
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "detail-dark"
+  },
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "mixed10-dark"
+  },
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "mixed11-dark"
+  },
+  {
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "detail-road-3"
+   ],
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "frankfurt-z12",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 12,
+   "theme": "dark",
+   "style": "mixed12-dark"
+  },
+  {
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "city-label"
+   ],
+   "theme": "dark",
+   "style": "mixed12-dark"
+  }
+ ]
+}

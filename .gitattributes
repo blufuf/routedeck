@@ -1,0 +1,63 @@
+# ============================================================================
+# RouteDeck .gitattributes
+# Line endings are normalized to LF inside the repository.
+# Large runtime data is distributed via GitHub Releases, not Git LFS
+# (Git LFS is optional; see research/git/REPORT.md for the switch procedure).
+# ============================================================================
+
+* text=auto
+
+# Repo metadata itself is always LF.
+.gitattributes text eol=lf
+.gitignore text eol=lf
+
+# Windows-only scripts and solution/project files keep CRLF in the work tree.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.vcxproj.filters text eol=crlf
+
+# Cross-platform sources / docs / scripts
+*.sh text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.cs text
+*.csproj text
+*.cpp text
+*.h text
+
+# Binary files: never diff, merge or convert as text. They should normally be
+# ignored by .gitignore; this is a safety net if one is ever added to Git/LFS.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.exe binary
+*.dll binary
+*.pdb binary
+*.lib binary
+*.obj binary
+*.exp binary
+*.nupkg binary
+*.zip binary
+*.7z binary
+*.rar binary
+*.msi binary
+*.pmtiles binary
+*.bin binary
+*.dds binary

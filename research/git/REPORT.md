@@ -1,0 +1,376 @@
+# RouteDeck — подготовка Git/GitHub
+
+Дата: 2026-12-30 (Europe/Moscow). Исполнитель: агент `git-prep`.
+Всё, что можно было сделать без аккаунта GitHub, сделано: портативные Git и GitHub CLI
+установлены в `tools\`, репозиторий инициализирован локально, правила `.gitignore` /
+`.gitattributes` созданы, первый коммит текущих исходников сделан. Remote не подключён,
+push не выполнялся, авторизация не выполнялась.
+
+## 1. Коротко
+
+| Что | Результат |
+|---|---|
+| Git | `tools\git\cmd\git.exe`, **git version 2.56.1.windows.2** (MinGit, v2.56.1.windows.2) |
+| GitHub CLI | `tools\gh\gh.exe`, **gh version 2.108.0** (не авторизован) |
+| Git LFS | в MinGit отсутствует (`git lfs version` → `git: 'lfs' is not a git command`) |
+| `.gitignore` | создан в корне |
+| `.gitattributes` | создан в корне |
+| Локальный репозиторий | `roaddeck\.git`, ветка `main` |
+| Первый коммит | `Initial import: RouteDeck 0.2.0 sources, docs and repository policy` (хэш — в разделе 4) |
+| Remote / push | не настроены / не выполнялись |
+| Размер проекта | ≈ 6.84 ГиБ (7.0 ГБ) |
+| В Git попадёт | ~927 файлов, **≈ 22.7 МиБ** (без истории) |
+
+Глобальный `PATH`, системные установщики, права администратора и глобальный git-конфиг
+не использовались. Всё лежит внутри `roaddeck\tools\`.
+
+## 2. Портативные инструменты
+
+### Git for Windows (MinGit)
+
+- Источник: <https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2>
+- Asset: `MinGit-2.56.1.2-64-bit.zip` (50.2 МБ)
+- SHA-256: `E9A9CAD9BE796C049D2BF709AADB728D85615011675B8E0C67548BDA66F30D28`
+  (совпал с `digest` из GitHub API)
+- Распакован в `tools\git\`; проверка: `tools\git\cmd\git.exe --version` →
+  `git version 2.56.1.windows.2`.
+- Системный установщик не запускался, PATH не менялся, admin-права не нужны.
+
+### GitHub CLI
+
+- Источник: <https://github.com/cli/cli/releases/tag/v2.108.0>
+- Asset: `gh_2.108.0_windows_amd64.zip` (14.7 МБ)
+- SHA-256: `FBF16C540C4C167FD0B55DA15E52CD62EE47A36BDB54E3092583699EFF301EF7`
+  (совпал с `digest` из GitHub API)
+- Распакован в `tools\gh\gh.exe` (+ `tools\gh\LICENSE`);
+  проверка: `tools\gh\gh.exe --version` → `gh version 2.108.0 (2026-12-16)`.
+- Не авторизован, `gh auth login` не запускался.
+
+### Как пользоваться без изменения PATH
+
+В каждом новом окне PowerShell (из корня `roaddeck`):
+
+```powershell
+$git = "$PWD\tools\git\cmd\git.exe"
+$gh  = "$PWD\tools\gh\gh.exe"
+& $git --version
+& $gh --version
+```
+
+Либо только для текущей сессии:
+
+```powershell
+$env:Path = "$PWD\tools\git\cmd;$PWD\tools\gh;$env:Path"
+```
+
+`tools\git`, `tools\gh` и остальное содержимое `tools\` намеренно игнорируются Git.
+
+### Git LFS
+
+MinGit не содержит `git-lfs`. Если выбран вариант с LFS (раздел 5), `git-lfs.exe` нужно
+скачать отдельно с <https://github.com/git-lfs/git-lfs/releases> и положить, например, в
+`tools\git-lfs\`, затем выполнить `tools\git-lfs\git-lfs.exe install --local`.
+По умолчанию LFS не используется — крупные данные публикуются через GitHub Releases.
+
+## 3. Политика репозитория
+
+Проект весит ≈ 6.84 ГиБ, но Git-репозиторию нужны только исходники, отчёты и небольшие
+скрипты. Всё остальное — воспроизводимые артефакты, их место в Releases (или LFS).
+
+### 3.1. Что отслеживается (попадает в Git)
+
+- `src\RouteDeck\` — C#-исходники, `.csproj`, manifest, `Core`, `Music`, `Web` (без `bin`/`obj`).
+- `web\` — HTML/CSS/JS и vendored MapLibre/PMTiles/QR (~1.3 МБ, нужны для запуска).
+- `runtime\map-service\` — Node-сайдкар и его GPL-лицензия.
+- `native\src\`, `native\tools\`, `native\build.ps1`, `native\README.md`, `native\REPORT.md`,
+  `native\RouteDeckBridge.ini.example` (без `native\bin` и `native\build`).
+- `packaging\` — `Install.cmd`, `install.ps1`, `AllowPhone.*`, `Uninstall.*`.
+- `README.md`, `THIRD-PARTY-NOTICES.md`, `NuGet.config`, `docs\` (14 скриншотов, ~2.2 МБ).
+- `research\` — отчёты `REPORT.md`, небольшие скрипты, спецификации и исходники:
+  `autoroute`, `map`, `map-render`, `map-style2` (specs/styles/tools), `map-vanilla`
+  (REPORT, скрипты, `truckdash-src`), `music` (REPORT, скрипты, `.cs`/`.csproj`),
+  `roads-qa` (небольшие скрипты). Скриншоты/логи/`work`/`backup`/profiles — нет.
+- `tests\` — только скрипты верхнего уровня: `*.mjs`, `*.ps1`, `*.md`
+  (`cdp-*.mjs`, `ux-*.mjs`, `make-icon.ps1`). Состояние и профили браузеров — нет.
+- `vendor\prism\PrismTextureStreamer-main\` — upstream-исходники и `Include\` (нужны
+  `native\build.ps1`), **кроме** предсобранных `Lib\*.lib`.
+- `vendor\trucksim-maps\maps-main\` — upstream-исходники (12.1 МБ; их собственный
+  `.gitignore` продолжает действовать).
+- `vendor\node\NODE-LICENSE.txt`, `tools\dotnet-install.ps1` (лицензия и bootstrap-скрипт).
+- `assets\app.ico`, корневые `.gitignore`, `.gitattributes`, этот отчёт.
+
+### 3.2. Что игнорируется
+
+| Путь | Размер | Причина / куда девать |
+|---|---:|---|
+| `dist\` (сборки 0.1.0/0.2.0, `dist\app`, `.zip`, `.sha256`) | 1.71 ГБ | релизные артефакты → GitHub Releases |
+| `data\maps`, `data\maps-vanilla` | 122.6 + 110.6 МБ | данные карты → Releases (или LFS, раздел 5) |
+| `tools\*` (dotnet, msvc, nuget-packages, tmp, git, gh) | 3.22 ГБ | скачиваемые тулчейны; восстанавливаются скриптами |
+| `research\map-vanilla\work`, `backup`, `shots`, `logs` | ~813+34+3+2 МБ | рабочие артефакты исследования |
+| `research\**\shots`, `logs`, `backup`, `_before`, `.local`, `.packages`, `bin`, `obj`, `edge-profile*` | — | доказательства, кэши, профили, сборки |
+| `tests\*` кроме скриптов верхнего уровня | ~407 МБ | dist-копии, профили Edge/WebView2, логи, `config.json`, скриншоты |
+| `native\build`, `native\bin` | ~48 МБ | объектники, PDB, evidence-логи/скриншоты, DLL |
+| `src\**\bin`, `src\**\obj` | ~231 МБ | сборка .NET |
+| `vendor\node\*` кроме `NODE-LICENSE.txt` | 88.7 МБ | `node.exe` — бинарник |
+| `vendor\nuget\` | 99.1 МБ | `.nupkg` (восстанавливаются `dotnet restore`) |
+| `vendor\*.zip` | 7 МБ | архивы upstream (исходники уже распакованы) |
+| `vendor\prism\**\Lib\*.lib` | 15.1 МБ | предсобранные библиотеки; для `native\build.ps1` не нужны |
+| `*.zip`, `*.7z`, `*.rar`, `*.exe`, `*.dll`, `*.pdb`, `*.lib`, `*.nupkg`, `*.msi`, `*.pmtiles`, `*.bin` | — | защита от случайного добавления бинарников |
+| `*.log`, `*.pid`, `*.port`, `*.tmp`, `*.temp`, `Thumbs.db`, `.DS_Store` | — | логи и локальное состояние |
+| `config.json`, `.env`, `.env.*` (кроме `.env.example`), `*.pem`, `*.key`, `*.pfx`, `*.p12`, `*.user`, `*.suo` | — | секреты и пользовательская конфигурация |
+| `.vs\`, `.idea\`, `.vscode\`, `node_modules\`, `*.tsbuildinfo` | — | IDE/зависимости |
+
+Важно:
+
+- В `tests\**\config.json` лежит локальный API-токен RouteDeck (например,
+  `tests\state\config.json`). Эти файлы **не** попали в индекс; проверка `git grep` по
+  staged-файлам не нашла токен ни в одном из них.
+- В `vendor\trucksim-maps\...\.env` только публичные dev-URL для Vite, но по общей
+  политике `.env*` они тоже игнорируются. При необходимости их можно restore из upstream.
+- `*.sha256` не игнорируются глобально, но лежат внутри `dist\`, поэтому не коммитятся.
+  Их стоит прикладывать к Release рядом с zip.
+- Если понадобится добавить фикстуры в `tests\`, придётся расширить whitelist
+  (`/tests/*` + `!/tests/...`) или положить фикстуру в `research\`.
+
+## 4. Локальный репозиторий и первый коммит
+
+- Инициализирован в `roaddeck\.git`, ветка `main`.
+- Локальная (только для этого репозитория) конфигурация:
+
+  ```text
+  user.name   = RouteDeck
+  user.email  = local@routedeck.invalid
+  core.autocrlf = false      # переводы строк заданы .gitattributes
+  core.longpaths = true
+  core.quotepath = false
+  ```
+
+- Первый коммит: `Initial import: RouteDeck 0.2.0 sources, docs and repository policy`.
+  Точный хэш и размер — после коммита (см. `git log -1 --format=%H` и раздел 8).
+- Автор коммита — `RouteDeck <local@routedeck.invalid>` (не привязан к GitHub-аккаунту).
+  Перед дальнейшей работой пользователю стоит задать своё имя/email локально:
+
+  ```powershell
+  & $git config user.name  "Имя Фамилия"
+  & $git config user.email "you@example.com"   # или GitHub noreply-адрес
+  ```
+
+  При желании первый коммит можно переатрибутировать:
+  `& $git commit --amend --reset-author --no-edit` (изменит хэш; делать до push).
+- Remote не добавлялся. `git status` до коммита: untracked/ignored файлов нет, всё
+  отслеживаемое — в коммите. Если лид продолжит править карту, новые правки появятся как
+  `modified`/`untracked` и коммитятся обычным `git add -A` (крупные артефакты уже
+  игнорируются).
+
+Рабочий цикл:
+
+```powershell
+& $git status --short
+& $git add -A
+& $git diff --cached --stat
+& $git commit -m "feat(map): ..."
+```
+
+## 5. Большие файлы: Releases или Git LFS
+
+### 5.1. Рекомендуемый вариант — GitHub Releases
+
+Обычный Git не должен хранить файлы > 100 МБ (жёсткий лимит push) и вообще плохо
+переносит большие бинарники. GitHub Releases дают до 2 ГиБ на asset, к ним можно
+приложить контрольные суммы. Предлагаемый релиз `v0.2.0`:
+
+| Asset | Откуда | Размер |
+|---|---|---:|
+| `RouteDeck-0.2.0-win-x64.zip` | `dist\` | 231.2 МБ |
+| `RouteDeck-0.2.0-win-x64.zip.sha256` | `dist\` | <1 КБ |
+| `RouteDeck-0.1.0-win-x64.zip` + `.sha256` | `dist\` (опционально) | 184.7 МБ |
+| `RouteDeck-0.2.0-data-maps.zip` | упаковать `data\maps` | ~123 МБ до сжатия |
+| `RouteDeck-0.2.0-map-source.zip` | `data\maps-vanilla` (опционально, для пересборки карты) | ~111 МБ до сжатия |
+| `RouteDeck-0.2.0-native-evidence.zip` | `native\build\evidence` (опционально, для аудита) | 26.4 МБ |
+
+Команды (после авторизации, из корня; `dist` уже в `.gitignore`, поэтому добавление
+архивов в `dist` ничего не закоммитит):
+
+```powershell
+& $gh release create v0.2.0 dist\RouteDeck-0.2.0-win-x64.zip dist\RouteDeck-0.2.0-win-x64.zip.sha256 `
+  --title "RouteDeck 0.2.0" --notes-file docs\release-0.2.0.md
+
+Compress-Archive -Path data\maps -DestinationPath dist\RouteDeck-0.2.0-data-maps.zip
+& $gh release upload v0.2.0 dist\RouteDeck-0.2.0-data-maps.zip
+
+Compress-Archive -Path data\maps-vanilla -DestinationPath dist\RouteDeck-0.2.0-map-source.zip
+& $gh release upload v0.2.0 dist\RouteDeck-0.2.0-map-source.zip
+```
+
+(Файл `docs\release-0.2.0.md` пока не создан — заметки можно передать через
+`--notes "..."` или создать файл заранее. Это задача пользователя/лида.)
+
+Потом в README для пользователей надо описать: скачать `RouteDeck-0.2.0-data-maps.zip`
+и распаковать содержимое в `data\maps`. Без этого исходники без данных карты не запустятся
+«из коробки» — это осознанный компромисс в пользу лёгкого репозитория.
+`data\maps-vanilla` — исходный набор для скриптов пересборки карты; без него не
+пересобрать карту, но приложению он не нужен.
+
+Тяжёлые research-артефакты (`research\map-vanilla\work` ~775 МБ, profiles, shots)
+в Git не идут; при желании их можно заархивировать и приложить к Release или хранить
+вне GitHub. Для публикации обычно достаточно отчётов, которые уже в репозитории.
+
+### 5.2. Опционально — Git LFS
+
+Git LFS имеет смысл, только если данные карты должны версионироваться вместе с кодом.
+У бесплатного GitHub-аккаунта ограничены квота хранилища и трафик (порядка 1 ГиБ
+хранилища и 1 ГиБ трафика в месяц; актуальные условия — в документации GitHub), а
+`data\maps` + `data\maps-vanilla` — уже ~233 МБ, и каждая новая ревизия добавляет
+объём. Поэтому по умолчанию выбран Releases.
+
+Если всё же нужен LFS:
+
+1. Скачать `git-lfs` отдельно (в MinGit его нет) и выполнить `git lfs install --local`.
+2. Убрать `/data/` из `.gitignore` (или заменить на `/data/*` + точечные исключения).
+3. Отследить нужные типы:
+
+   ```powershell
+   git lfs track "data/maps/**/*.pmtiles" "data/maps/**/*.bin"
+   git add .gitattributes data/maps
+   git commit -m "chore(data): store map tiles with Git LFS"
+   ```
+
+4. Убедиться, что `.gitattributes` содержит `filter=lfs diff=lfs merge=lfs -text` для
+   этих шаблонов (файл создаётся `git lfs track` автоматически), и только потом пушить.
+
+Файлы > 100 МБ (zip-релизы) в LFS тоже лучше не класть — для них Release-архивы удобнее.
+Если в будущем понадобится LFS, `.gitignore` и `.gitattributes` придётся согласованно
+изменить; текущие правила исходят из варианта «Releases».
+
+## 6. Ветки, теги, коммиты
+
+- `main` — стабильная ветка, с неё делаются релизы; защитить в настройках GitHub
+  (запрет force-push, при желании PR-ревью).
+- Рабочие ветки: `feat/<тема>` (например, `feat/installer`), `fix/<тема>`,
+  `research/<тема>`, `docs/<тема>`. Слияние — через Pull Request (по желанию можно
+  fast-forward/merge-коммитом).
+- Теги — аннотированные, SemVer: `v0.2.0`, `v0.2.1`, `v0.3.0`. Тег ставится на коммит,
+  который затем получает GitHub Release с ассетами:
+
+  ```powershell
+  & $git tag -a v0.2.0 -m "RouteDeck 0.2.0"
+  & $git push origin main --follow-tags
+  ```
+
+  (Обычный `git push` теги не отправляет.)
+- Сообщения коммитов — Conventional Commits: `feat(map): ...`, `fix(bridge): ...`,
+  `docs: ...`, `chore(git): ...`. Коммиты небольшие и по смыслу.
+- Длинные строки/переводы строк: `.gitattributes` нормализует текст в LF в репозитории;
+  `.cmd`/`.bat`/`.ps1`/`.sln`/`.vcxproj` в рабочей копии — CRLF; бинарники помечены
+  `binary`. Локально `core.autocrlf=false`, чтобы не было двойных конвертаций.
+
+## 7. Подключение remote и авторизация
+
+Агент не может и не должен входить в аккаунт пользователя. Нужно от пользователя:
+
+1. **Логин GitHub** (или владелец организации) и **имя репозитория** — предлагается
+   `routedeck`. Нужно решить: **публичный или приватный**.
+2. **Авторизация** — один из вариантов:
+   - предпочтительно: пользователь сам выполняет в своём терминале
+     `& $gh auth login --web --git-protocol https` (откроется браузер / код устройства),
+     затем `& $gh auth setup-git`;
+   - либо создаёт пустой репозиторий в веб-интерфейсе GitHub и при push вводит логин
+     и **Personal Access Token** вместо пароля (классический PAT со scope `repo` или
+     fine-grained token с доступом Contents: Read and write; для публичного репо можно
+     `public_repo`). **Токен не присылать в чат** — вводить только в окне Git/браузера.
+   - SSH-ключ — тоже вариант, если он у пользователя уже настроен (`git@github.com:...`).
+   - Владелец организации: при создании репозитория в организации может потребоваться
+     SSO-авторизация токена.
+
+После входа — создать репозиторий и отправить код (из корня `roaddeck`):
+
+```powershell
+# Вариант A: gh создаёт репозиторий и добавляет remote
+& $gh repo create <владелец>/routedeck --private --source . --remote origin --push
+
+# Вариант B: репозиторий уже создан вручную в веб-интерфейсе
+& $git remote add origin https://github.com/<владелец>/routedeck.git
+& $git push -u origin main
+& $git push origin v0.2.0
+& $gh release create v0.2.0 dist\RouteDeck-0.2.0-win-x64.zip `
+  dist\RouteDeck-0.2.0-win-x64.zip.sha256 --title "RouteDeck 0.2.0" --notes "RouteDeck 0.2.0"
+```
+
+Проверка:
+
+```powershell
+& $git remote -v
+& $git status -sb
+& $gh auth status
+& $gh repo view <владелец>/routedeck --web
+```
+
+Безопасность: PAT/пароль не хранить в файлах репозитория, не коммитить `.env`,
+`config.json`, не печатать токен в логах. Если токен случайно попал в чат/коммит —
+отозвать его в GitHub. `config.json` и `.env*` уже в `.gitignore`.
+
+## 8. Что не трогал и что учесть другим агентам
+
+- Каталог `installer\` (агент `installer-prep`) на момент подготовки отсутствовал; я его
+  не создавал и не менял. Когда он появится, его исходники (скрипты, `.csproj`, шаблоны)
+  — обычные исходники, их нужно коммитить; установочные `.exe`/`.msi` и прочие
+  сборки автоматически игнорируются по расширениям и должны публиковаться в Releases.
+  Если внутри `installer\` появятся промежуточные сборки — добавить в `.gitignore`
+  точечные правила по месту.
+- `data\`, `dist\`, `src\**\bin|obj`, `native\build`, `native\bin`, `tools\*` не удалялись
+  и не изменялись (кроме добавления `tools\git`, `tools\gh` и временных загрузок
+  `tools\tmp\git-prep`, которые не отслеживаются).
+- Рабочие файлы лида в `data\maps`/`research` не изменялись. Если во время подготовки
+  появились новые небольшие исходники/скрипты (например, `research\roads-qa\jump-shot.ps1`),
+  они попадут в коммит как есть; артефакты этих каталогов отсекаются правилами.
+
+## 9. Проверки (факты)
+
+- `git add -A` до добавления отчёта: **926 файлов**, **22.71 МиБ**; после отчёта —
+  927 файлов, ≈ 22.73 МиБ. Файлов > 1 МБ всего три: `ne_10m_populated_places_simple.geojson`
+  (7.28 МБ, upstream-ресурс генератора), `web/vendor/maplibre-gl.js` (1.01 МБ),
+  `research/map/vendor/maplibre-gl-5.24.0.js` (1.01 МБ). Файлов > 8 МБ нет.
+- В индексе нет имён, подходящих под `config.json`, `.env*`, `*.log`, `*.pid`, `*.port`,
+  `*.zip`, `*.7z`, `*.exe`, `*.dll`, `*.pdb`, `*.nupkg`, `*.pmtiles`, `*.bin`, `*.lib`.
+- `git grep --cached` по шаблонам `ghp_…`, `github_pat_…`, `AKIA…`, `-----BEGIN … PRIVATE KEY-----`,
+  `xox…` — совпадений нет. Присваивания `password/secret/api_key/access_token` в
+  research/tests-скриптах — совпадений нет. Локальный токен из `tests\state\config.json`
+  не встречается ни в одном staged-файле (сам файл игнорируется).
+- `git check-ignore -v` подтвердил игнор ключевых путей (примеры):
+  `data/maps/manifest.json` ← `/data/`, `dist/app/RouteDeck.exe` ← `/dist/`,
+  `tools/dotnet/dotnet.exe` ← `/tools/*`, `tools/git/cmd/git.exe` ← `/tools/*`,
+  `vendor/node/node.exe` ← `*.exe`, `vendor/prism-upstream.zip` ← `*.zip`,
+  `research/map-vanilla/work/...` ← `/research/**/work/`,
+  `research/roads-qa/edge-profile` ← `/research/**/edge-profile*/`,
+  `tests/state/config.json` ← `/tests/*`, `native/build/...` ← `/native/build/`.
+- `git check-ignore` для исходников (`src/RouteDeck/Program.cs`, `web/app.js`,
+  `runtime/map-service/...`, `native/src/dllmain.cpp`, `packaging/install.ps1`,
+  `tests/cdp-probe.mjs`, `research/.../REPORT.md`, `docs/screenshot-*.png`,
+  `vendor/prism/.../Include/...`, `vendor/trucksim-maps/maps-main/LICENSE`,
+  `tools/dotnet-install.ps1`) — «не игнорируется».
+- `git lfs version` → `git: 'lfs' is not a git command` (LFS не установлен).
+- Remote не настроен, `git push` не выполнялся, `gh auth` не выполнялся.
+
+## 10. Чек-лист пользователя
+
+1. [ ] Решить: репозиторий `routedeck` публичный или приватный; владелец/организация.
+2. [ ] Выполнить `& $gh auth login --web --git-protocol https` (или подготовить PAT для
+       ввода при push; не присылать его в чат).
+3. [ ] Создать репозиторий: `& $gh repo create <владелец>/routedeck --private --source . --remote origin --push`
+       либо вручную + `git remote add origin ...` + `git push -u origin main`.
+4. [ ] Проверить, что в GitHub нет `data/`, `dist/`, `tools/`, `config.json`, логов.
+5. [ ] Создать Release `v0.2.0` и загрузить `RouteDeck-0.2.0-win-x64.zip` (+ `.sha256`)
+       и `RouteDeck-0.2.0-data-maps.zip` (см. команды в разделе 5.1).
+6. [ ] Опционально: задать своё `user.name`/`user.email` в локальном конфиге и
+       переатрибутировать первый коммит до push.
+7. [ ] Добавить в README инструкцию «скачать data-архив из Releases и распаковать в
+       `data\maps`».
+
+---
+
+**Итог для лида:** Git — `tools\git\cmd\git.exe` (2.56.1.windows.2), gh —
+`tools\gh\gh.exe` (2.108.0, не авторизован). `.gitignore` и `.gitattributes` готовы в
+корне. Локальный репозиторий `main` с первым коммитом создан; remote/push/auth не
+выполнялись. От пользователя нужны: владелец/имя/видимость репозитория и вход в GitHub
+(через `gh auth login --web` или PAT при push). Большие данные — в GitHub Releases
+(рекомендуется) или, опционально, в Git LFS.

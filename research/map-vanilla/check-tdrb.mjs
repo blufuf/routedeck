@@ -1,0 +1,11 @@
+﻿import fs from "node:fs";
+const graph = { n: 206744, ne: 260873 };
+const buf = fs.readFileSync(process.argv[2] + "/data/maps/local_ets2/route-graph-local_ets2-prefabs.bin");
+const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+const off = 16 + ((graph.ne + 3) & ~3);
+console.log("len", ab.byteLength, "off", off, "bytes", [...new Uint8Array(ab, off, 8)].map(x=>x.toString(16).padStart(2,"0")).join(" "));
+const dv = new DataView(ab);
+console.log("magic", String.fromCharCode(...new Uint8Array(ab, off, 4)), "n", dv.getUint32(off + 4, true));
+const marks = new Uint8Array(ab, off + 8, graph.ne);
+let c=0; for (let i=0;i<marks.length;i++) if(marks[i]) c++;
+console.log("marks", c);

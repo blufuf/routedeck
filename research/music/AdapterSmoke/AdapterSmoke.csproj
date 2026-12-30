@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <WindowsSdkPackageVersion>10.0.19041.56</WindowsSdkPackageVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RoadDeck.Music\RoadDeck.Music.csproj" />
+    <!-- Compile the adapter against the ACTUAL main-project contract, without
+         modifying or referencing the (concurrently changing) main executable. -->
+    <Compile Include="..\..\..\src\RouteDeck\Core\Models.cs" Link="MainModels.cs" />
+    <Compile Include="..\..\..\src\RouteDeck\Core\MusicContracts.cs" Link="MainMusicContracts.cs" />
+    <Compile Include="..\Integration\SmtcMusicService.cs" Link="SmtcMusicService.cs" />
+  </ItemGroup>
+
+</Project>

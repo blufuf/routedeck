@@ -1,0 +1,22 @@
+﻿2026-12-30 16:52:59.987 [INF] RouteDeck 0.1.0 запускается. Папка данных: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\tests\autoroute-state\live; карты: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps; игра: C:\Games\Euro Truck Simulator 2; демо: False.
+2026-12-30 16:53:00.370 [WRN] [map] [roaddeck-map] loaded route-graph-local_ets2-v3.bin from C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps\local_ets2: 321504 nodes, 401909 edges, 5567 components, 257 ms
+2026-12-30 16:53:00.390 [WRN] [map] [roaddeck-map] listening on http://127.0.0.1:51983 (data: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps\local_ets2)
+2026-12-30 16:53:00.398 [INF] Сервис карты запущен: 127.0.0.1:51983 (node 19052), данные C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps.
+2026-12-30 16:53:00.399 [INF] Локальный граф маршрутов подключён.
+2026-12-30 16:53:00.408 [INF] Телеметрия: слушаю UDP 127.0.0.1:48166 (RouteDeckBridge).
+2026-12-30 16:53:00.413 [WRN] UDP-порт 48152 недоступен (AddressAlreadyInUse); источник PrismTruckOS отключён.
+2026-12-30 16:53:00.545 [INF] Веб-сервер RouteDeck запущен: http://0.0.0.0:17344/
+2026-12-30 16:53:00.604 [INF] Телефонный адрес: http://192.168.1.109:17344/?k=0084163977dc
+2026-12-30 16:53:00.623 [INF] LOCAL_URL http://127.0.0.1:17344/?k=0084163977dc
+2026-12-30 16:53:00.623 [INF] LAN_URL http://192.168.1.109:17344/?k=0084163977dc
+2026-12-30 16:53:01.278 [INF] Маршрут построен (job/job): «Liebherr» · Duisburg, 262,0 км, из [-6983,7, 1597,0].
+2026-12-30 16:53:04.340 [INF] Телепорт: позиция изменилась на 20224 м; перестроение маршрута через 1,5 с.
+2026-12-30 16:53:05.936 [INF] Телепорт: перестраиваю маршрут из [13016,3, 4597,0] к «Liebherr».
+2026-12-30 16:53:05.985 [INF] Маршрут построен (job/reroute): «Liebherr» · Duisburg, 707,5 км, из [13016,3, 4597,0].
+2026-12-30 16:53:09.592 [INF] Маршрут построен (job/job): «HOCHTIEF» · Berlin, 339,6 км, из [13016,3, 4597,0].
+2026-12-30 16:53:12.692 [INF] Маршрут построен (job/job): «ITCC» · Köln, 611,7 км, из [13016,3, 4597,0].
+2026-12-30 16:53:12.817 [INF] Маршрут построен (manual/manual): «Dresden» · Dresden, 147,3 км, из [13016,3, 4597,0].
+2026-12-30 16:53:15.249 [INF] Телепорт: позиция изменилась на 20224 м; перестроение маршрута через 1,5 с.
+2026-12-30 16:53:16.784 [INF] Телепорт: перестраиваю маршрут из [-6983,7, 1597,0] к «Dresden».
+2026-12-30 16:53:16.794 [INF] Маршрут построен (manual/reroute): «Dresden» · Dresden, 476,3 км, из [-6983,7, 1597,0].
+2026-12-30 16:53:20.371 [INF] Маршрут построен (job/job): «Dresden» · Dresden, 152,3 км, из [18016,3, -3403,0].

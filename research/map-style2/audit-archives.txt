@@ -1,0 +1,296 @@
+﻿
+##### VEC: vector\local_ets2.pmtiles
+header: z4-13 type=1 compression=2 tiles=343329 addressed=343329 clusters=true size=86.9MB
+metadata: {"name":"ets2","format":"pbf","generator":"truckdash-builder tiles.ts","vector_layers":[{"id":"ets2","minzoom":4,"maxzoom":13,"fields":{"type":"String","dlcGuard":"String","zIndex":"String","height":"String","hidden":"String","secret":"String","poiType":"String","poiName":"String","sprite":"String","scaleRank":"String","capital":"String","roadType":"String","color":"String","name":"String"}}]}
+
+== brussel (Brussels) @ 3.624,50.808
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   860KB  road/local=14112 road/freeway=13128 road/divided=3750 type/city=255 ferry=71 type/poi=55 ferry_pts_2=38 type/country=24 ferry_pts_10+=23 train=6 ferry_pts_5=4 ferry_pts_3=3 ferry_pts_8=2 ferry_pts_9=1
+  z 6: tiles 9/9   419KB  road/freeway=6584 road/local=5840 road/divided=2210 type/city=85 ferry=23 ferry_pts_2=19 type/poi=16 type/country=9 train=5 ferry_pts_3=2 ferry_pts_6=2
+  z 7: tiles 9/9   287KB  road/local=2902 type/prefab=2233 type/poi=2054 road/freeway=1528 road/divided=586 type/mapArea=565 type/city=25 ferry=12 ferry_pts_2=12 train=12 type/traffic=6 type/country=4
+  z 8: tiles 9/9   112KB  road/local=1453 type/poi=757 type/prefab=653 type/mapArea=338 road/freeway=272 road/divided=100 train=10 type/city=9 ferry=6 ferry_pts_2=6 type/country=2 type/traffic=1
+  z 9: tiles 9/9    46KB  road/local=658 type/poi=314 type/prefab=167 type/mapArea=113 road/freeway=53 road/divided=42 train=8 type/city=3 type/country=1
+  z10: tiles 9/9    13KB  road/local=191 type/prefab=45 type/poi=42 type/mapArea=14 train=7 type/city=2
+  z11: tiles 9/9     4KB  road/local=51 type/poi=9 train=7 type/prefab=3
+  z12: tiles 6/9     1KB  road/local=14 train=3 type/poi=1
+  z13: tiles 3/9     0KB  road/local=5
+
+== dijon (Dijon) @ 4.605,47.355
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   926KB  road/freeway=15424 road/local=13854 road/divided=4225 type/city=272 ferry=72 type/poi=54 ferry_pts_2=28 ferry_pts_10+=26 type/country=25 ferry_pts_3=6 train=6 ferry_pts_5=3 ferry_pts_7=3 ferry_pts_9=3 ferry_pts_8=2 ferry_pts_6=1
+  z 6: tiles 9/9   509KB  road/freeway=8960 road/local=6923 road/divided=2103 type/city=100 ferry=22 type/poi=17 ferry_pts_2=11 type/country=10 train=5 ferry_pts_10+=4 ferry_pts_3=2 ferry_pts_6=2 ferry_pts_5=2 ferry_pts_9=1
+  z 7: tiles 9/9   375KB  type/prefab=3875 road/freeway=3538 road/local=2498 type/poi=2222 road/divided=600 type/mapArea=328 type/city=26 type/traffic=16 train=6 type/country=4
+  z 8: tiles 9/9    65KB  type/prefab=664 road/freeway=483 road/local=361 type/poi=324 road/divided=118 type/mapArea=105 type/traffic=7 type/city=2
+  z 9: tiles 8/9    18KB  road/freeway=171 type/prefab=141 type/poi=81 road/local=77 road/divided=16 type/traffic=2 type/city=1
+  z10: tiles 7/9    11KB  type/prefab=114 road/freeway=79 road/local=39 type/poi=39 road/divided=14 type/city=1
+  z11: tiles 4/9     6KB  type/prefab=82 type/poi=31 road/local=17 road/freeway=13 road/divided=10 type/city=1
+  z12: tiles 2/9     2KB  type/prefab=25 type/poi=16 road/local=6 road/divided=3 type/city=1
+  z13: tiles 0/9     0KB  
+
+== frankfurt (Frankfurt am Main) @ 8.400,50.261
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   860KB  road/local=14112 road/freeway=13128 road/divided=3750 type/city=255 ferry=71 type/poi=55 ferry_pts_2=38 type/country=24 ferry_pts_10+=23 train=6 ferry_pts_5=4 ferry_pts_3=3 ferry_pts_8=2 ferry_pts_9=1
+  z 6: tiles 9/9   455KB  road/local=6801 road/freeway=6518 road/divided=2512 type/city=92 ferry=23 type/poi=17 ferry_pts_2=15 type/country=12 train=8 ferry_pts_10+=6 ferry_pts_6=2
+  z 7: tiles 9/9   338KB  road/local=2896 type/prefab=2658 type/poi=2299 road/freeway=2054 road/divided=993 type/mapArea=606 type/city=27 type/traffic=12 train=9 type/country=6 ferry=3 ferry_pts_2=3
+  z 8: tiles 9/9   108KB  type/prefab=807 road/freeway=730 road/local=685 type/poi=551 road/divided=424 type/mapArea=154 type/city=8 train=5 type/country=3 type/traffic=1
+  z 9: tiles 9/9    27KB  road/freeway=208 type/prefab=198 road/local=123 type/poi=111 road/divided=77 type/mapArea=12 type/city=2 type/traffic=1
+  z10: tiles 9/9    12KB  road/freeway=114 road/divided=42 type/prefab=37 type/poi=25 road/local=24 type/mapArea=5
+  z11: tiles 6/9     5KB  road/freeway=40 type/prefab=16 road/local=13 type/poi=7 road/divided=6 type/mapArea=1
+  z12: tiles 7/9     3KB  road/freeway=23 type/prefab=15 road/divided=6 type/poi=5 road/local=3
+  z13: tiles 7/9     2KB  road/freeway=11 road/divided=4 type/prefab=3 type/poi=2
+
+== berlin (Berlin) @ 12.717,52.680
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   972KB  road/local=17486 road/freeway=13048 road/divided=4566 type/city=320 ferry=68 type/poi=55 ferry_pts_2=37 type/country=30 ferry_pts_10+=22 train=8 ferry_pts_5=4 ferry_pts_8=2 ferry_pts_9=1 ferry_pts_3=1 road/train=1 ferry_pts_4=1
+  z 6: tiles 9/9   271KB  road/local=5072 road/freeway=2271 road/divided=1917 type/city=72 ferry=33 ferry_pts_2=19 type/poi=18 train=7 type/country=6 ferry_pts_10+=4 ferry_pts_3=3 ferry_pts_9=2 ferry_pts_6=2 ferry_pts_8=2 ferry_pts_4=1
+  z 7: tiles 9/9   203KB  type/prefab=1956 road/local=1510 type/poi=1253 road/divided=940 road/freeway=926 type/mapArea=256 type/city=23 ferry=15 type/traffic=10 ferry_pts_2=7 train=7 ferry_pts_10+=4 ferry_pts_5=2 ferry_pts_4=2 type/country=1
+  z 8: tiles 9/9    61KB  type/prefab=659 type/poi=329 road/freeway=308 road/local=297 road/divided=283 type/mapArea=36 type/city=5 train=5 type/traffic=2
+  z 9: tiles 8/9    27KB  road/divided=186 road/freeway=174 type/prefab=139 road/local=119 type/poi=93 type/mapArea=19 train=4 type/city=2
+  z10: tiles 9/9    17KB  road/divided=149 road/freeway=88 road/local=64 type/prefab=60 type/poi=48 type/mapArea=8 train=4 type/city=1
+  z11: tiles 9/9     4KB  road/freeway=44 road/divided=20 train=3
+  z12: tiles 5/9     1KB  road/freeway=15
+  z13: tiles 3/9     1KB  road/freeway=7
+
+== koln (Cologne) @ 6.388,51.047
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   860KB  road/local=14112 road/freeway=13128 road/divided=3750 type/city=255 ferry=71 type/poi=55 ferry_pts_2=38 type/country=24 ferry_pts_10+=23 train=6 ferry_pts_5=4 ferry_pts_3=3 ferry_pts_8=2 ferry_pts_9=1
+  z 6: tiles 9/9   455KB  road/local=6801 road/freeway=6518 road/divided=2512 type/city=92 ferry=23 type/poi=17 ferry_pts_2=15 type/country=12 train=8 ferry_pts_10+=6 ferry_pts_6=2
+  z 7: tiles 9/9   311KB  road/local=3093 type/prefab=2212 type/poi=2066 road/freeway=1624 road/divided=931 type/mapArea=653 type/city=29 type/traffic=12 train=9 ferry=8 ferry_pts_2=6 type/country=6 ferry_pts_4=2
+  z 8: tiles 9/9   126KB  road/local=1331 type/poi=864 type/prefab=645 type/mapArea=420 road/freeway=373 road/divided=329 type/city=9 train=8 type/country=4 type/traffic=1
+  z 9: tiles 9/9    44KB  road/freeway=274 road/divided=241 road/local=225 type/prefab=213 type/poi=185 type/mapArea=67 train=6 type/city=3 type/traffic=1
+  z10: tiles 9/9    22KB  road/divided=131 road/freeway=112 type/prefab=96 road/local=96 type/poi=75 type/mapArea=37 train=5 type/city=2
+  z11: tiles 7/9     5KB  road/divided=43 type/poi=18 type/prefab=13 road/local=11 type/mapArea=6 road/freeway=5 train=1
+  z12: tiles 4/9     2KB  road/divided=16 type/poi=10 type/prefab=6 road/local=6 type/mapArea=5
+  z13: tiles 4/9     1KB  road/divided=10
+
+== amsterdam (Amsterdam) @ 4.521,52.286
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   860KB  road/local=14112 road/freeway=13128 road/divided=3750 type/city=255 ferry=71 type/poi=55 ferry_pts_2=38 type/country=24 ferry_pts_10+=23 train=6 ferry_pts_5=4 ferry_pts_3=3 ferry_pts_8=2 ferry_pts_9=1
+  z 6: tiles 9/9   419KB  road/freeway=6584 road/local=5840 road/divided=2210 type/city=85 ferry=23 ferry_pts_2=19 type/poi=16 type/country=9 train=5 ferry_pts_3=2 ferry_pts_6=2
+  z 7: tiles 9/9   287KB  road/local=2902 type/prefab=2233 type/poi=2054 road/freeway=1528 road/divided=586 type/mapArea=565 type/city=25 ferry=12 ferry_pts_2=12 train=12 type/traffic=6 type/country=4
+  z 8: tiles 9/9   112KB  road/local=1594 type/poi=715 type/prefab=495 type/mapArea=395 road/divided=208 road/freeway=142 type/city=9 ferry=5 ferry_pts_2=5 train=5 type/country=2
+  z 9: tiles 9/9    35KB  road/local=501 type/poi=206 type/mapArea=148 type/prefab=130 ferry=4 ferry_pts_2=3 type/city=2 ferry_pts_3=1 type/country=1
+  z10: tiles 9/9    17KB  road/local=247 type/prefab=85 type/poi=64 type/mapArea=30 type/city=2 ferry=1 ferry_pts_2=1
+  z11: tiles 9/9    12KB  road/local=182 type/prefab=60 type/poi=33 type/mapArea=15 type/city=1
+  z12: tiles 8/9     6KB  road/local=91 type/prefab=16 type/poi=6 type/city=1
+  z13: tiles 3/9     0KB  road/local=4 type/city=1
+
+== paris (Paris) @ 1.921,48.839
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   926KB  road/freeway=15424 road/local=13854 road/divided=4225 type/city=272 ferry=72 type/poi=54 ferry_pts_2=28 ferry_pts_10+=26 type/country=25 ferry_pts_3=6 train=6 ferry_pts_5=3 ferry_pts_7=3 ferry_pts_9=3 ferry_pts_8=2 ferry_pts_6=1
+  z 6: tiles 9/9   509KB  road/freeway=8960 road/local=6923 road/divided=2103 type/city=100 ferry=22 type/poi=17 ferry_pts_2=11 type/country=10 train=5 ferry_pts_10+=4 ferry_pts_3=2 ferry_pts_6=2 ferry_pts_5=2 ferry_pts_9=1
+  z 7: tiles 9/9   349KB  type/prefab=3962 road/freeway=3619 road/local=2331 type/poi=1969 road/divided=287 type/mapArea=122 type/city=25 type/traffic=22 train=5 type/country=2
+  z 8: tiles 9/9   130KB  type/prefab=1649 road/freeway=1494 road/local=601 type/poi=580 road/divided=34 type/traffic=6 type/city=5 type/mapArea=1
+  z 9: tiles 9/9    59KB  road/freeway=836 type/prefab=621 road/local=201 type/poi=196 road/divided=14 type/city=1
+  z10: tiles 9/9    13KB  road/freeway=183 type/prefab=83 road/local=45 type/poi=33 road/divided=6 type/city=1
+  z11: tiles 6/9     2KB  road/freeway=37 road/local=4
+  z12: tiles 4/9     1KB  road/freeway=29
+  z13: tiles 3/9     1KB  road/freeway=12
+
+== zurich (Zürich) @ 8.113,47.555
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   926KB  road/freeway=15424 road/local=13854 road/divided=4225 type/city=272 ferry=72 type/poi=54 ferry_pts_2=28 ferry_pts_10+=26 type/country=25 ferry_pts_3=6 train=6 ferry_pts_5=3 ferry_pts_7=3 ferry_pts_9=3 ferry_pts_8=2 ferry_pts_6=1
+  z 6: tiles 9/9   560KB  road/freeway=9289 road/local=7852 road/divided=2513 type/city=111 ferry=30 type/poi=17 type/country=13 ferry_pts_10+=13 ferry_pts_2=8 train=7 ferry_pts_6=2 ferry_pts_5=2 ferry_pts_4=2 ferry_pts_9=1 ferry_pts_8=1 ferry_pts_3=1
+  z 7: tiles 9/9   334KB  type/prefab=3135 road/freeway=2728 road/local=2273 type/poi=2041 road/divided=839 type/mapArea=406 type/city=23 type/traffic=11 type/country=6 train=3
+  z 8: tiles 9/9   101KB  type/prefab=851 road/freeway=657 road/local=590 type/poi=548 road/divided=328 type/mapArea=216 type/city=5 type/traffic=2 type/country=1
+  z 9: tiles 9/9    32KB  road/freeway=231 type/prefab=228 type/poi=182 road/local=129 road/divided=66 type/mapArea=60 type/city=1
+  z10: tiles 9/9    16KB  road/freeway=96 type/prefab=94 road/local=64 type/poi=56 road/divided=36 type/mapArea=24 type/city=1
+  z11: tiles 8/9     6KB  road/freeway=44 road/local=38 type/prefab=20 type/poi=14 road/divided=12 type/mapArea=3 type/city=1
+  z12: tiles 7/9     2KB  road/freeway=17 road/local=9 type/prefab=8 type/poi=5
+  z13: tiles 6/9     1KB  road/freeway=11 type/poi=3
+
+== reykjavik (Reykjavík) @ -14.788,61.185
+  z 4: tiles 7/9   380KB  road/freeway=10984 road/divided=2550 type/city=294 ferry=80 type/poi=71 ferry_pts_2=39 type/country=28 ferry_pts_10+=20 ferry_pts_9=4 ferry_pts_4=4 ferry_pts_6=4 train=4 ferry_pts_5=3 ferry_pts_3=2 ferry_pts_7=2 ferry_pts_8=2 road/train=1
+  z 5: tiles 6/9    68KB  road/local=938 road/freeway=856 road/divided=490 type/city=36 ferry=20 ferry_pts_2=13 type/poi=8 type/country=3 ferry_pts_6=3 ferry_pts_3=2 ferry_pts_7=1 ferry_pts_5=1 train=1
+  z 6: tiles 7/9    23KB  road/local=685 type/city=15 ferry=14 ferry_pts_2=10 type/poi=4 ferry_pts_8=2 type/country=1 ferry_pts_7=1 ferry_pts_3=1
+  z 7: tiles 5/9    52KB  road/local=818 type/poi=320 type/mapArea=287 type/prefab=248 type/city=11 ferry=4 ferry_pts_2=2 ferry_pts_6=1 type/country=1 ferry_pts_10+=1
+  z 8: tiles 9/9    42KB  road/local=639 type/prefab=221 type/poi=202 type/mapArea=184 type/city=6 ferry=4 ferry_pts_2=2 ferry_pts_5=1 ferry_pts_9=1
+  z 9: tiles 7/9    20KB  road/local=303 type/prefab=124 type/poi=90 type/mapArea=67 type/city=3 ferry=1 ferry_pts_5=1
+  z10: tiles 5/9    12KB  road/local=194 type/prefab=67 type/poi=49 type/mapArea=31 type/city=2
+  z11: tiles 5/9     4KB  road/local=40 type/prefab=33 type/mapArea=12 type/poi=5
+  z12: tiles 3/9     2KB  type/prefab=13 road/local=13 type/mapArea=6 type/poi=3
+  z13: tiles 2/9     0KB  type/prefab=7
+
+== akureyri (Akureyri) @ -12.445,62.384
+  z 4: tiles 7/9   380KB  road/freeway=10984 road/divided=2550 type/city=294 ferry=80 type/poi=71 ferry_pts_2=39 type/country=28 ferry_pts_10+=20 ferry_pts_9=4 ferry_pts_4=4 ferry_pts_6=4 train=4 ferry_pts_5=3 ferry_pts_3=2 ferry_pts_7=2 ferry_pts_8=2 road/train=1
+  z 5: tiles 5/9    23KB  road/local=556 road/divided=83 road/freeway=80 type/city=20 ferry=13 ferry_pts_2=8 type/poi=4 ferry_pts_6=3 type/country=2 ferry_pts_7=1 ferry_pts_5=1
+  z 6: tiles 4/9    22KB  road/local=685 type/city=15 ferry=7 type/poi=4 ferry_pts_2=3 ferry_pts_8=2 type/country=1 ferry_pts_7=1 ferry_pts_3=1
+  z 7: tiles 8/9    66KB  road/local=970 type/poi=405 type/mapArea=385 type/prefab=305 type/city=14 ferry=6 ferry_pts_2=2 ferry_pts_9=2 ferry_pts_6=1 type/country=1 ferry_pts_10+=1
+  z 8: tiles 7/9    22KB  road/local=284 type/mapArea=169 type/poi=110 type/prefab=64 type/city=4
+  z 9: tiles 7/9    17KB  road/local=220 type/mapArea=135 type/poi=73 type/prefab=56 type/city=3
+  z10: tiles 6/9     8KB  road/local=112 type/mapArea=30 type/poi=28 type/prefab=26 type/city=1
+  z11: tiles 6/9     3KB  road/local=58 type/poi=10 type/mapArea=5 type/prefab=5 type/city=1
+  z12: tiles 6/9     1KB  road/local=13 type/poi=1
+  z13: tiles 4/9     1KB  road/local=4
+
+== kaliningrad (Kaliningrad) @ 20.448,54.728
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   972KB  road/local=17486 road/freeway=13048 road/divided=4566 type/city=320 ferry=68 type/poi=55 ferry_pts_2=37 type/country=30 ferry_pts_10+=22 train=8 ferry_pts_5=4 ferry_pts_8=2 ferry_pts_9=1 ferry_pts_3=1 road/train=1 ferry_pts_4=1
+  z 6: tiles 9/9   241KB  road/local=4803 road/freeway=1942 road/divided=1617 type/city=70 ferry=23 ferry_pts_2=15 type/poi=11 train=7 type/country=6 ferry_pts_10+=3 ferry_pts_8=2 ferry_pts_3=2 ferry_pts_4=1 road/unknown=1
+  z 7: tiles 9/9   191KB  type/prefab=2110 road/local=1571 type/poi=1175 road/freeway=728 road/divided=548 type/mapArea=472 type/traffic=27 type/city=15 ferry=14 ferry_pts_2=6 train=5 ferry_pts_4=3 ferry_pts_5=2 ferry_pts_3=2 ferry_pts_10+=1 type/country=1
+  z 8: tiles 9/9    60KB  type/prefab=604 type/mapArea=403 road/local=376 type/poi=315 road/divided=161 road/freeway=53 type/traffic=9 type/city=4 train=4 ferry=3 ferry_pts_2=3
+  z 9: tiles 7/9    27KB  type/mapArea=254 type/prefab=241 road/local=174 type/poi=109 road/divided=25 road/freeway=22 type/traffic=5 type/city=1
+  z10: tiles 7/9    11KB  type/prefab=127 road/local=103 type/poi=58 road/freeway=20 road/divided=13 type/traffic=4 type/city=1
+  z11: tiles 5/9     3KB  road/local=25 type/prefab=21 type/poi=6 road/divided=3 type/traffic=1 type/city=1
+  z12: tiles 2/9     1KB  road/local=9 type/prefab=7 type/traffic=1 type/city=1
+  z13: tiles 1/9     0KB  type/city=1
+
+== gdansk (Gdańsk) @ 18.369,54.497
+  z 4: tiles 9/9   717KB  road/freeway=19152 road/divided=6412 type/city=701 ferry=126 type/poi=111 ferry_pts_2=55 type/country=44 ferry_pts_10+=35 road/train=12 road/tram=11 ferry_pts_4=8 ferry_pts_6=8 train=7 ferry_pts_7=6 road/unknown=6 ferry_pts_9=5 ferry_pts_5=5 ferry_pts_3=2 ferry_pts_8=2
+  z 5: tiles 9/9   972KB  road/local=17486 road/freeway=13048 road/divided=4566 type/city=320 ferry=68 type/poi=55 ferry_pts_2=37 type/country=30 ferry_pts_10+=22 train=8 ferry_pts_5=4 ferry_pts_8=2 ferry_pts_9=1 ferry_pts_3=1 road/train=1 ferry_pts_4=1
+  z 6: tiles 9/9   241KB  road/local=4803 road/freeway=1942 road/divided=1617 type/city=70 ferry=23 ferry_pts_2=15 type/poi=11 train=7 type/country=6 ferry_pts_10+=3 ferry_pts_8=2 ferry_pts_3=2 ferry_pts_4=1 road/unknown=1
+  z 7: tiles 9/9   117KB  type/prefab=1232 road/local=1083 type/poi=759 type/mapArea=512 road/divided=224 road/freeway=132 ferry=16 type/traffic=16 type/city=10 ferry_pts_2=6 train=4 ferry_pts_10+=3 ferry_pts_4=3 ferry_pts_5=2 ferry_pts_3=2
+  z 8: tiles 9/9    51KB  type/prefab=464 type/mapArea=402 road/local=292 type/poi=290 road/divided=113 road/freeway=53 ferry=8 ferry_pts_2=5 type/traffic=5 train=3 type/city=3 ferry_pts_4=2 ferry_pts_3=1
+  z 9: tiles 8/9    20KB  type/prefab=159 type/poi=138 type/mapArea=99 road/local=75 road/divided=52 road/freeway=33 ferry=4 ferry_pts_2=4 type/city=1 train=1
+  z10: tiles 8/9    12KB  type/prefab=110 type/poi=71 road/local=52 road/divided=50 road/freeway=19 ferry=6 ferry_pts_2=6 type/city=1
+  z11: tiles 8/9     4KB  road/divided=31 type/prefab=20 road/local=16 type/poi=12 road/freeway=9 ferry=4 ferry_pts_2=4
+  z12: tiles 6/9     2KB  road/divided=24 road/freeway=4
+  z13: tiles 4/9     1KB  road/divided=10
+
+##### DETAIL: enriched\roads.pmtiles
+header: z2-13 type=1 compression=2 tiles=204681 addressed=204681 clusters=true size=52.0MB
+metadata: {"name":"roaddeck-roads","format":"pbf","generator":"roaddeck research/map-render build-roads.mjs","description":"Dense road network from the TruckDash route graph (one line per carriageway pair). c=3 speed>=80 km/h, c=2 >=55, c=1 local. z2-3: c=3 only; z8-9: c>=2; z10+: all.","vector_layers":[{"id":"roads","minzoom":2,"maxzoom":13,"fields":{"c":"Number"}}]}
+
+== brussel (Brussels) @ 3.624,50.808
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 8/9    92KB  c2=3366 c3=452
+  z 9: tiles 9/9    65KB  c1=1319 c2=1313 c3=70
+  z10: tiles 9/9    20KB  c2=397 c1=394
+  z11: tiles 7/9     5KB  c2=106 c1=93
+  z12: tiles 5/9     1KB  c2=15 c1=12
+  z13: tiles 2/9     0KB  c2=3
+
+== dijon (Dijon) @ 4.605,47.355
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9    46KB  c2=961 c3=886
+  z 9: tiles 8/9    21KB  c1=320 c3=303 c2=206
+  z10: tiles 6/9     9KB  c1=130 c3=114 c2=78
+  z11: tiles 4/9     3KB  c1=50 c2=44 c3=10
+  z12: tiles 2/9     1KB  c1=21 c2=15 c3=2
+  z13: tiles 0/9     0KB  
+
+== frankfurt (Frankfurt am Main) @ 8.400,50.261
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9   101KB  c3=2586 c2=1545
+  z 9: tiles 9/9    43KB  c1=773 c3=664 c2=323
+  z10: tiles 9/9    20KB  c1=352 c3=344 c2=71
+  z11: tiles 5/9     6KB  c1=119 c3=101 c2=11
+  z12: tiles 6/9     3KB  c3=41 c1=41 c2=5
+  z13: tiles 7/9     1KB  c3=12 c1=11 c2=1
+
+== berlin (Berlin) @ 12.717,52.680
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9    46KB  c3=1282 c2=689
+  z 9: tiles 8/9    48KB  c1=963 c3=823 c2=230
+  z10: tiles 9/9    29KB  c1=623 c3=403 c2=155
+  z11: tiles 9/9     7KB  c3=160 c1=91 c2=14
+  z12: tiles 4/9     1KB  c3=33 c1=14
+  z13: tiles 3/9     1KB  c3=17
+
+== koln (Cologne) @ 6.388,51.047
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9   123KB  c2=3369 c3=1708
+  z 9: tiles 9/9    73KB  c1=1264 c3=1134 c2=560
+  z10: tiles 9/9    31KB  c1=599 c3=402 c2=216
+  z11: tiles 7/9     5KB  c1=122 c2=48 c3=33
+  z12: tiles 4/9     2KB  c1=42 c2=28 c3=13
+  z13: tiles 4/9     1KB  c1=16 c3=5 c2=5
+
+== amsterdam (Amsterdam) @ 4.521,52.286
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9   105KB  c2=3641 c3=732
+  z 9: tiles 9/9    54KB  c2=1169 c1=1043
+  z10: tiles 9/9    22KB  c2=455 c1=394
+  z11: tiles 9/9    15KB  c2=287 c1=278
+  z12: tiles 7/9     6KB  c2=128 c1=101
+  z13: tiles 2/9     0KB  c2=4 c1=2
+
+== paris (Paris) @ 1.921,48.839
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9    64KB  c3=1584 c2=1020
+  z 9: tiles 9/9    46KB  c3=795 c1=776 c2=296
+  z10: tiles 9/9    11KB  c1=186 c3=165 c2=59
+  z11: tiles 6/9     2KB  c1=35 c3=30 c2=15
+  z12: tiles 4/9     1KB  c1=27 c3=23
+  z13: tiles 3/9     1KB  c1=15 c3=13
+
+== zurich (Zürich) @ 8.113,47.555
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 9/9    94KB  c3=2260 c2=1595
+  z 9: tiles 9/9    48KB  c1=790 c3=787 c2=367
+  z10: tiles 9/9    24KB  c3=430 c1=404 c2=82
+  z11: tiles 8/9     8KB  c1=144 c3=127 c2=41
+  z12: tiles 7/9     2KB  c3=48 c1=25 c2=4
+  z13: tiles 6/9     1KB  c3=30 c1=4
+
+== reykjavik (Reykjavík) @ -14.788,61.185
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 7/9    17KB  c2=704
+  z 9: tiles 5/9    23KB  c1=520 c2=428
+  z10: tiles 5/9    12KB  c1=251 c2=204
+  z11: tiles 4/9     3KB  c1=64 c2=54
+  z12: tiles 2/9     1KB  c2=15 c1=12
+  z13: tiles 1/9     0KB  c1=1
+
+== akureyri (Akureyri) @ -12.445,62.384
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 6/9     6KB  c2=255
+  z 9: tiles 7/9    20KB  c1=642 c2=171
+  z10: tiles 6/9    11KB  c1=361 c2=83
+  z11: tiles 5/9     4KB  c1=124 c2=14
+  z12: tiles 6/9     1KB  c1=38
+  z13: tiles 4/9     0KB  c1=7
+
+== kaliningrad (Kaliningrad) @ 20.448,54.728
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 8/9    24KB  c2=769 c3=203
+  z 9: tiles 6/9    20KB  c1=531 c2=233 c3=72
+  z10: tiles 6/9    13KB  c1=365 c2=115 c3=51
+  z11: tiles 4/9     3KB  c1=80 c2=26
+  z12: tiles 1/9     1KB  c1=29 c2=4
+  z13: tiles 0/9     0KB  
+
+== gdansk (Gdańsk) @ 18.369,54.497
+  z 4: tiles 0/9     0KB  
+  z 5: tiles 0/9     0KB  
+  z 6: tiles 0/9     0KB  
+  z 7: tiles 0/9     0KB  
+  z 8: tiles 7/9    17KB  c2=545 c3=135
+  z 9: tiles 7/9     9KB  c2=151 c1=131 c3=49
+  z10: tiles 6/9     5KB  c1=103 c2=65 c3=34
+  z11: tiles 6/9     2KB  c1=38 c2=22 c3=15
+  z12: tiles 6/9     1KB  c3=10 c2=9 c1=9
+  z13: tiles 4/9     0KB  c3=5 c1=2 c2=2

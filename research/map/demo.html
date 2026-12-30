@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoadDeck — карта и маршрут (demo)</title>
+  <link rel="stylesheet" href="vendor/maplibre-gl-5.24.0.css" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #1e2228; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #map { position: absolute; inset: 0; }
+    .panel { position: absolute; z-index: 2; left: 12px; top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(20, 23, 28, .86);
+      color: #f0f2f5; font-size: 13px; line-height: 1.5; box-shadow: 0 2px 14px rgba(0,0,0,.35); max-width: 340px; }
+    .panel a { color: #8ab4ff; text-decoration: none; margin-right: 10px; }
+    .panel a.active { color: #fff; font-weight: 600; }
+    .panel .dim { color: #9aa3b2; }
+    .err { color: #ffb4a8; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div class="panel">
+    <div><b>RoadDeck · local_ets2</b></div>
+    <div>Тема: <a id="theme-dark" href="?theme=dark">тёмная</a><a id="theme-light" href="?theme=light">светлая</a></div>
+    <div id="status" class="dim">Загрузка карты…</div>
+  </div>
+  <script src="vendor/maplibre-gl-5.24.0.js"></script>
+  <script src="vendor/pmtiles-4.5.0.js"></script>
+  <script>
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      const theme = params.get('theme') === 'light' ? 'light' : 'dark';
+      document.getElementById('theme-' + theme).classList.add('active');
+      const status = document.getElementById('status');
+      try {
+        const style = await (await fetch(`style-${theme}.json`)).json();
+        const pmUrl = new URL('local_ets2.pmtiles', location.href).href;
+        style.sources.vec.url = 'pmtiles://' + pmUrl;
+        maplibregl.addProtocol('pmtiles', new pmtiles.Protocol().tile);
+        const map = new maplibregl.Map({
+          container: 'map', style, center: [10.84, 51.60], zoom: 7.2,
+          attributionControl: { compact: true },
+        });
+        map.addControl(new maplibregl.NavigationControl(), 'top-right');
+        map.on('error', (e) => console.warn('[demo] map error', e && (e.error || e.sourceId || e)));
+        map.on('load', async () => {
+          status.textContent = 'Стиль загружен. Рисую маршрут…';
+          try {
+            const route = await (await fetch('test/demo-route.json')).json();
+            const geom = route.polyline || route.geometry || [];
+            if (geom.length < 2) throw new Error('empty route geometry');
+            map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: geom } } });
+            map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: { 'line-color': theme === 'light' ? '#ffffff' : '#0d1014', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 4.5, 10, 7, 14, 10] } });
+            map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+              paint: { 'line-color': '#2f7cf6', 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 2.4, 10, 4, 14, 6] } });
+            map.addSource('route-points', { type: 'geojson', data: { type: 'FeatureCollection', features: [
+              { type: 'Feature', properties: { k: 'start' }, geometry: { type: 'Point', coordinates: geom[0] } },
+              { type: 'Feature', properties: { k: 'end' }, geometry: { type: 'Point', coordinates: geom[geom.length - 1] } },
+            ] } });
+            map.addLayer({ id: 'route-points', type: 'circle', source: 'route-points', paint: {
+              'circle-radius': 6, 'circle-color': ['match', ['get', 'k'], 'start', '#2ecc71', '#e74c3c'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
+            const b = new maplibregl.LngLatBounds(); for (const c of geom) b.extend(c);
+            map.fitBounds(b, { padding: 60, duration: 0, maxZoom: 13 });
+            const km = route.gameKm != null ? route.gameKm : (route.gameDistanceMeters != null ? route.gameDistanceMeters / 1000 : (route.distanceMeters != null ? route.distanceMeters / 1000 : null));
+            const hrs = route.etaSeconds != null ? route.etaSeconds / 3600 : (route.durationSeconds != null ? route.durationSeconds / 3600 : null);
+            status.innerHTML = `Маршрут: <b>${geom.length}</b> точек` + (km != null ? `, <b>${km.toFixed(1)} км</b> (игровые)` : '') +
+              (hrs != null ? `, ~<b>${hrs.toFixed(1)} ч</b>` : '') + `<br><span class="dim">Демо-старт: 2180, −5340 (×19/×3 масштаб) · ${theme === 'light' ? 'светлая' : 'тёмная'} тема</span>`;
+          } catch (e) {
+            console.warn('[demo] no route overlay', e);
+            status.innerHTML = 'Карта загружена. Маршрут не найден: <span class="err">' + String(e.message || e) + '</span>';
+          }
+        });
+        window.__roaddeckDemo = map;
+      } catch (e) {
+        console.error(e);
+        status.innerHTML = '<span class="err">Ошибка: ' + String(e.message || e) + '</span>';
+      }
+    })();
+  </script>
+</body>
+</html>

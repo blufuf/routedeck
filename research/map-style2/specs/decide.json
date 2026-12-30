@@ -1,0 +1,22 @@
+﻿{"shots":[
+ {"id":"belgium-z8","style":"mixed8-dark","theme":"dark","center":[4.2,50.85],"zoom":8},
+ {"id":"germany-z8","style":"mixed8-dark","theme":"dark","center":[8.6,51.0],"zoom":8},
+ {"id":"dijon-z8","style":"mixed8-dark","theme":"dark","center":[4.6,47.36],"zoom":8},
+ {"id":"belgium-z8","style":"mixed9-dark","theme":"dark","center":[4.2,50.85],"zoom":8},
+ {"id":"germany-z8","style":"mixed9-dark","theme":"dark","center":[8.6,51.0],"zoom":8},
+ {"id":"dijon-z8","style":"mixed9-dark","theme":"dark","center":[4.6,47.36],"zoom":8},
+ {"id":"belgium-z9","style":"vec-dark","theme":"dark","center":[4.2,50.85],"zoom":9},
+ {"id":"belgium-z9","style":"mixed9-dark","theme":"dark","center":[4.2,50.85],"zoom":9},
+ {"id":"belgium-z9","style":"baseline-dark","theme":"dark","center":[4.2,50.85],"zoom":9},
+ {"id":"belgium-z11","style":"vec-dark","theme":"dark","center":[4.2,50.85],"zoom":11},
+ {"id":"belgium-z11","style":"mixed11-dark","theme":"dark","center":[4.2,50.85],"zoom":11},
+ {"id":"belgium-z11","style":"baseline-dark","theme":"dark","center":[4.2,50.85],"zoom":11},
+ {"id":"frankfurt-z10","style":"vec-dark","theme":"dark","center":[8.4,50.26],"zoom":10},
+ {"id":"frankfurt-z10","style":"mixed10-dark","theme":"dark","center":[8.4,50.26],"zoom":10},
+ {"id":"frankfurt-z10","style":"baseline-dark","theme":"dark","center":[8.4,50.26],"zoom":10},
+ {"id":"frankfurt-z11","style":"vec-dark","theme":"dark","center":[8.4,50.26],"zoom":11},
+ {"id":"frankfurt-z11","style":"mixed11-dark","theme":"dark","center":[8.4,50.26],"zoom":11},
+ {"id":"frankfurt-z11","style":"baseline-dark","theme":"dark","center":[8.4,50.26],"zoom":11},
+ {"id":"brussels-interchange-z12","style":"vec-dark","theme":"dark","center":[4.35,50.88],"zoom":12},
+ {"id":"brussels-interchange-z12","style":"baseline-dark","theme":"dark","center":[4.35,50.88],"zoom":12}
+]}

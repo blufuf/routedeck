@@ -1,0 +1,11 @@
+﻿2026-12-30 16:52:50.421 [INF] RouteDeck 0.1.0 запускается. Папка данных: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\tests\autoroute-state\demo; карты: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps; игра: C:\Games\Euro Truck Simulator 2; демо: True.
+2026-12-30 16:52:50.729 [WRN] [map] [roaddeck-map] loaded route-graph-local_ets2-v3.bin from C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps\local_ets2: 321504 nodes, 401909 edges, 5567 components, 192 ms
+2026-12-30 16:52:50.747 [WRN] [map] [roaddeck-map] listening on http://127.0.0.1:51973 (data: C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps\local_ets2)
+2026-12-30 16:52:50.754 [INF] Сервис карты запущен: 127.0.0.1:51973 (node 18588), данные C:\Users\Blufuf\Documents\deepseek-harness\default-workspace\roaddeck\data\maps.
+2026-12-30 16:52:50.754 [INF] Локальный граф маршрутов подключён.
+2026-12-30 16:52:50.852 [INF] Веб-сервер RouteDeck запущен: http://0.0.0.0:17343/
+2026-12-30 16:52:50.874 [INF] Телефонный адрес: http://192.168.1.109:17343/?k=aeb793ca853a
+2026-12-30 16:52:50.886 [INF] LOCAL_URL http://127.0.0.1:17343/?k=aeb793ca853a
+2026-12-30 16:52:50.886 [INF] LAN_URL http://192.168.1.109:17343/?k=aeb793ca853a
+2026-12-30 16:52:50.991 [INF] Маршрут построен (job/job): «Berlin» · Berlin, 523,3 км, из [27643,0, -21539,7].
+2026-12-30 16:52:53.800 [INF] Маршрут построен (manual/manual): «Dresden» · Dresden, 640,1 км, из [27407,5, -21604,3].

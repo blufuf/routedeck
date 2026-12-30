@@ -1,0 +1,6 @@
+﻿{"shots":[
+ {"id":"frankfurt-z11","theme":"dark","center":[8.4,50.26],"zoom":11,"probe":["pm-road-freeway","pm-road-divided","pm-road-local","detail-road-3","detail-road-2","detail-road-1"]},
+ {"id":"brussel-z11","theme":"dark","center":[4.2,50.85],"zoom":11},
+ {"id":"frankfurt-z13","theme":"dark","center":[8.4,50.26],"zoom":13},
+ {"id":"brussel-z12","theme":"dark","center":[4.2,50.85],"zoom":12}
+]}

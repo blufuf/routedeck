@@ -1,0 +1,105 @@
+# ============================================================================
+# RouteDeck .gitignore
+#
+# Policy: the repository keeps sources, reports and small reproducibility
+# scripts. Build outputs, dependencies, map data, vendor binaries, logs,
+# local state and secrets are NOT committed. Large runtime data / archives
+# belong in GitHub Releases (optional: Git LFS). See research/git/REPORT.md.
+# ============================================================================
+
+# --- Secrets and local user state -------------------------------------------
+config.json
+.env
+.env.*
+!.env.example
+secrets.json
+credentials.json
+*.pem
+*.key
+*.pfx
+*.p12
+*.user
+*.suo
+*.userprefs
+
+# --- Toolchains, build outputs, dependencies --------------------------------
+/tools/*
+!/tools/dotnet-install.ps1
+/dist/
+/bin/
+/obj/
+bin/
+obj/
+node_modules/
+.vs/
+.idea/
+.vscode/
+*.tsbuildinfo
+
+# --- Runtime map data (233 MB; delivered as a Release asset) ----------------
+/data/
+
+# --- Vendored third-party content -------------------------------------------
+# Upstream sources are tracked; binary runtimes / packages / prebuilt libs are not.
+/vendor/node/*
+!/vendor/node/NODE-LICENSE.txt
+/vendor/nuget/
+/vendor/*.zip
+/vendor/prism/**/Lib/*.lib
+
+# --- Archives and binaries (never store these in ordinary Git) --------------
+*.zip
+*.7z
+*.rar
+*.nupkg
+*.msi
+*.exe
+*.dll
+*.pdb
+*.lib
+*.obj
+*.exp
+*.ilk
+*.so
+*.dylib
+*.pmtiles
+*.bin
+
+# --- Logs, PID/port files, temp and OS junk ---------------------------------
+*.log
+*.pid
+*.port
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Tests: scripts at tests/ root are sources; all state is local ----------
+/tests/*
+!/tests/*.mjs
+!/tests/*.ps1
+!/tests/*.md
+
+# --- Native: build outputs and live evidence belong in Releases / LFS -------
+/native/build/
+/native/bin/
+
+# --- Research: keep REPORT.md, sources and small scripts; drop artifacts ----
+# Ignored: work/, backup/, shots/, logs/, browser profiles, build dirs,
+#          NuGet package caches and local state.
+/research/**/work/
+/research/**/backup/
+/research/**/backups/
+/research/**/shots/
+/research/**/logs/
+/research/**/_before/
+/research/**/.local/
+/research/**/.packages/
+/research/**/bin/
+/research/**/obj/
+/research/**/node_modules/
+/research/**/edge-profile*/
+
+# --- Empty helper dirs are ignored only if they contain artifacts -----------
+/research/**/*.orig

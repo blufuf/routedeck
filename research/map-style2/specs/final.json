@@ -1,0 +1,288 @@
+{
+ "shots": [
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "europe-z4",
+   "center": [
+    10.5,
+    50.5
+   ],
+   "zoom": 4
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "europe-z4",
+   "center": [
+    10.5,
+    50.5
+   ],
+   "zoom": 4
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-local",
+    "pm-road-freeway",
+    "detail-road-3",
+    "detail-road-2",
+    "ferry-line"
+   ]
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "belgium-z8",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 8
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "belgium-z10",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 10
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "germany-z8",
+   "center": [
+    8.6,
+    51
+   ],
+   "zoom": 8
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "germany-z10",
+   "center": [
+    6.5,
+    51.35
+   ],
+   "zoom": 10,
+   "probe": [
+    "pm-road-freeway",
+    "pm-road-divided",
+    "pm-road-local",
+    "detail-road-3",
+    "detail-road-2",
+    "detail-road-1"
+   ]
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8,
+   "probe": [
+    "pm-road-freeway",
+    "pm-road-local",
+    "detail-road-3",
+    "detail-road-2"
+   ]
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "dijon-z8",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 8
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "dijon-z10",
+   "center": [
+    4.6,
+    47.36
+   ],
+   "zoom": 10,
+   "probe": [
+    "pm-road-freeway",
+    "pm-road-local",
+    "detail-road-3",
+    "detail-road-2",
+    "detail-road-1"
+   ]
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "iceland-z6",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 6
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7,
+   "probe": [
+    "iceland-land",
+    "city-label",
+    "pm-road-local",
+    "detail-c3-overzoom",
+    "ferry-line"
+   ]
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "iceland-z8",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 8,
+   "probe": [
+    "iceland-land",
+    "city-label",
+    "pm-road-local"
+   ]
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "frankfurt-z11",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 11,
+   "probe": [
+    "pm-road-freeway",
+    "pm-road-divided",
+    "pm-road-local",
+    "detail-road-3",
+    "detail-road-2",
+    "detail-road-1"
+   ]
+  },
+  {
+   "theme": "light",
+   "w": 1280,
+   "h": 720,
+   "id": "frankfurt-z11",
+   "center": [
+    8.4,
+    50.26
+   ],
+   "zoom": 11
+  },
+  {
+   "theme": "dark",
+   "w": 1280,
+   "h": 720,
+   "id": "amsterdam-z11",
+   "center": [
+    4.6,
+    52.36
+   ],
+   "zoom": 12,
+   "probe": [
+    "poi-fuel",
+    "poi-company",
+    "poi-service",
+    "poi-parking",
+    "poi-viewpoint",
+    "poi-bus",
+    "poi-label-company",
+    "city-label",
+    "pm-road-local",
+    "pm-road-divided",
+    "detail-road-2",
+    "detail-road-1"
+   ]
+  },
+  {
+   "theme": "dark",
+   "w": 390,
+   "h": 844,
+   "mobile": true,
+   "id": "belgium-z9",
+   "center": [
+    4.2,
+    50.85
+   ],
+   "zoom": 9
+  },
+  {
+   "theme": "light",
+   "w": 390,
+   "h": 844,
+   "mobile": true,
+   "id": "iceland-z7",
+   "center": [
+    -14.8,
+    61.2
+   ],
+   "zoom": 7
+  }
+ ]
+}
