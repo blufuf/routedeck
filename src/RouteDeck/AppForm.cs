@@ -422,15 +422,15 @@ public sealed class AppForm : Form
                 Log.Warn("WebView2 ProcessFailed: " + e.ProcessFailedKind);
             };
             core.Navigate(_host.Urls.LocalUrl + "&desktop=1");
-            // The shared-memory mirror was pre-empting the native WGC window
-            // capture even when RouteDeck was visible on a second monitor. It
-            // only manages ~8 fps, so the cabin looked dead/choppy and the
-            // capture work competed with the map. Use WGC by default; opt in to
-            // the mirror only for the minimized-window fallback experiments.
-            if (Environment.GetEnvironmentVariable("ROUTEDECK_SHARED_FRAMES") == "1")
-                StartFramePublisher(core);
+            // Shared memory is the reliable primary path: WGC can freeze on its
+            // first frame when ETS 2 is fullscreen (or the window is covered /
+            // moved to another monitor). The native bridge still keeps WGC as
+            // an automatic fallback. ROUTEDECK_SHARED_FRAMES=0 is a debug escape
+            // hatch to go back to WGC-only capture.
+            if (Environment.GetEnvironmentVariable("ROUTEDECK_SHARED_FRAMES") == "0")
+                Log.Info("Мост в кабину: shared-memory отключён переменной ROUTEDECK_SHARED_FRAMES=0; используется только WGC-захват окна.");
             else
-                Log.Info("Мост в кабину: используется WGC-захват окна; shared-memory зеркало отключено.");
+                StartFramePublisher(core);
         }
         catch (Exception ex)
         {

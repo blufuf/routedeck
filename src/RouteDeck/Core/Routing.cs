@@ -68,6 +68,9 @@ public sealed class NavigationService : IDisposable
     /// <summary>How long the new position is allowed to settle before the route is rebuilt.</summary>
     private static readonly TimeSpan TeleportDebounce = TimeSpan.FromSeconds(1.5);
 
+    /// <summary>Retry delay after a transient local map-service failure.</summary>
+    private const long AutoRouteRetryDelayMs = 3000;
+
     /// <summary>Off-route detection: rebuild once when the truck is far from the line, but do not
     /// loop forever if the router keeps snapping the start to the same distant graph road.</summary>
     private const double OffRouteThresholdMeters = 100;
@@ -83,6 +86,7 @@ public sealed class NavigationService : IDisposable
     private CancellationTokenSource? _routeCts;
     private int _seq; // increments on every route request/cancel; completions with an older seq are ignored
     private string? _jobKey; // last active job key the automatic router has handled
+    private long _autoRouteRetryAtMs;
     private string? _suppressedJobKey; // job key cancelled by the user: no auto route until the key changes
     private bool _positionKnown;
     private double _lastX, _lastZ;
@@ -130,8 +134,18 @@ public sealed class NavigationService : IDisposable
     }
 
     /// <summary>Manual destination choice (POST /api/route). It wins over the automatic job route.</summary>
-    public Task<NavigationState> SetDestinationAsync(Place destination, CancellationToken ct = default) =>
-        BuildRouteAsync(destination, "manual", "manual", null, ct);
+    public Task<NavigationState> SetDestinationAsync(Place destination, CancellationToken ct = default)
+    {
+        lock (_gate)
+        {
+            // A manual choice wins over the automatic job route, including
+            // while a transient auto-route retry is waiting for the map service.
+            _autoRouteRetryAtMs = 0;
+            var jobKey = JobKeyOf(_telemetry.Snapshot().Job);
+            if (jobKey is not null) _jobKey = jobKey;
+        }
+        return BuildRouteAsync(destination, "manual", "manual", null, ct);
+    }
 
     /// <summary>
     /// One monitor tick (called ~every 500 ms): starts an automatic route for a new active job
@@ -166,6 +180,7 @@ public sealed class NavigationService : IDisposable
                 // (even an identical one) is routed again.
                 _jobKey = null;
                 _suppressedJobKey = null;
+                _autoRouteRetryAtMs = 0;
                 return false;
             }
             if (_suppressedJobKey is not null && _suppressedJobKey != key) _suppressedJobKey = null;
@@ -178,11 +193,13 @@ public sealed class NavigationService : IDisposable
             if (!telemetry.HasPosition) return false; // retry as soon as the game reports a position
             if (!_router.IsAvailable)
             {
-                _jobKey = key;
+                _autoRouteRetryAtMs = Environment.TickCount64 + AutoRouteRetryDelayMs;
                 Log.Warn("Авто-маршрут по заказу: локальная карта маршрутов недоступна.");
                 return false;
             }
+            if (Environment.TickCount64 < _autoRouteRetryAtMs) return false;
             _jobKey = key;
+            _autoRouteRetryAtMs = 0;
             seq = _seq;
         }
 
@@ -197,6 +214,14 @@ public sealed class NavigationService : IDisposable
         }
         catch (Exception ex)
         {
+            lock (_gate)
+            {
+                // Retry a transient map-service failure on a later monitor tick,
+                // but only if a manual route/cancel did not happen meanwhile.
+                if (_jobKey == key && _seq == seq)
+                    _jobKey = null;
+                _autoRouteRetryAtMs = Environment.TickCount64 + AutoRouteRetryDelayMs;
+            }
             Log.Warn($"Не удалось определить пункт назначения заказа («{job.DestCity}» / «{job.DestCompany}»): {ex.Message}");
             return false;
         }

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
@@ -83,14 +84,27 @@ public sealed class FramePublisher : IDisposable
             if (_disposed) return false;
             using var ms = new MemoryStream(bytes, false);
             using var bitmap = new Bitmap(ms);
+            Bitmap? resized = null;
+            var source = bitmap;
             if (bitmap.Width != Width || bitmap.Height != Height)
             {
-                // Keep the last valid 1280x720 frame; WGC handles the resized window.
-                MarkInactive();
-                return false;
+                // The cabin texture always expects 1280x720. If the user resizes
+                // the desktop window, letterbox the captured image instead of
+                // freezing the last good frame.
+                resized = new Bitmap(Width, Height, PixelFormat.Format32bppArgb);
+                using (var g = Graphics.FromImage(resized))
+                {
+                    g.Clear(Color.FromArgb(11, 13, 18));
+                    g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                    var scale = Math.Min((float)Width / bitmap.Width, (float)Height / bitmap.Height);
+                    var w = Math.Max(1, (int)Math.Round(bitmap.Width * scale));
+                    var h = Math.Max(1, (int)Math.Round(bitmap.Height * scale));
+                    g.DrawImage(bitmap, new Rectangle((Width - w) / 2, (Height - h) / 2, w, h));
+                }
+                source = resized;
             }
 
-            var data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            var data = source.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
             try
             {
                 if (data.Stride == Stride)
@@ -105,7 +119,8 @@ public sealed class FramePublisher : IDisposable
             }
             finally
             {
-                bitmap.UnlockBits(data);
+                source.UnlockBits(data);
+                resized?.Dispose();
             }
             Publish();
             return true;
