@@ -440,3 +440,36 @@ Git LFS имеет смысл, только если данные карты д�
 
 Скрипт с теми же шагами: `scripts\release.ps1 -Version <версия>` (нужен установленный Inno Setup 6.7+).
 Для проверки артефактов без публикации: `scripts\release.ps1 -Version <версия> -StageOnly`.
+
+---
+
+## 12. RouteDeck 0.4.0: установщик и чистая установка (2026-12-31)
+
+- Из интерфейса, README, THIRD-PARTY-NOTICES, native-документации и упаковочных скриптов
+  убраны все упоминания RoadBoard; `git grep -i roadboard` по отслеживаемым файлам пуст.
+  В «Настройках» вместо ссылки на сторонний проект теперь короткий текст о локальных данных;
+  подсказка про экран в кабине переписана без технических деталей.
+- Версия поднята до **0.4.0**. Коммит `5e0d499` (после rebase на пользовательское
+  исправление README `96d1018`), тег **v0.4.0**.
+- Установщик: `packaging\installer\RouteDeck.iss` (Inno Setup 6.7.3), мастер на русском,
+  тёмная тема `modern dark polar`, фирменные изображения `packaging\installer\assets`
+  (сгенерированы вручную, 1192×864 фон, 404×772 боковая панель, иконка `.ico`).
+  Мастер сам находит ETS 2, копирует `RouteDeckBridge.dll` и `RouteDeckBridge.ini` в plugins,
+  создаёт ярлыки и (по отмеченной задаче) запускает `AllowPhone.ps1` для правила брандмауэра.
+- Сборка и публикация:
+  `scripts\release.ps1 -Version 0.4.0 -StageOnly` → установщик
+  `dist\RouteDeck-Setup-0.4.0.exe` (151 464 347 байт, SHA-256
+  `1412afbd10ed705e6e0bf8c78c8a833b8a62440cbc6fc959d471a7d82355c98d`) и
+  `dist\RouteDeck-win-x64.zip` (191 541 605 байт, SHA-256
+  `a9fd818098bfb1c03975205a14d22a61e1d44d6ba83f749d00283eeb8f90902d`).
+  GitHub Release **RouteDeck 0.4.0** опубликован как latest с этими четырьмя ассетами.
+- Проверено: silent-установка из `C:\Temp` (вне рабочей папки), `UNINSTALL_EXIT=0`,
+  установленная версия `0.4.0`, плагин и ini в папке игры, ярлыки и ключ реестра;
+  приложение запускается, `/api/health` возвращает `0.4.0`, «Настройки» показывают новые
+  тексты без RoadBoard. Штатный uninstaller удалил приложение, плагин, ini, ярлыки и запись
+  Uninstall; оставшиеся `%LOCALAPPDATA%\RouteDeck` и пустой ключ реестра удалены вручную.
+- После проверки установленная копия полностью удалена с компьютера: нет
+  `%LOCALAPPDATA%\Programs\RouteDeck`, `%LOCALAPPDATA%\RouteDeck`, ярлыков, плагина,
+  `Documents\Euro Truck Simulator 2\RouteDeckBridge`, ключа `HKCU\Software\RouteDeck`
+  и процессов RouteDeck. Правило брандмауэра `RouteDeck (local phone mode)` оставлено
+  (для его удаления нужны права администратора); новый установщик обновит его при установке.
