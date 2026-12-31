@@ -448,7 +448,10 @@ public sealed class BugReportDialog : Form
         {
             _sending = false;
             _status.ForeColor = ErrorColor;
-            _status.Text = "Не удалось отправить отчёт: " + ex.Message;
+            var reason = ex.Message.Contains("535", StringComparison.Ordinal)
+                ? "Почта Яндекса отклонила вход. Проверьте, что пароль приложения активен и разрешён доступ по IMAP/SMTP."
+                : ex.Message;
+            _status.Text = "Не удалось отправить отчёт: " + reason;
             Log.Warn("Не удалось отправить отчёт о баге: " + ex.Message);
         }
         finally
