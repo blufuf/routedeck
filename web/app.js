@@ -100,7 +100,7 @@
     musicRefresh: $('#musicRefresh'),
     btnLocate: $('#btnLocate'), btnZoomIn: $('#btnZoomIn'), btnZoomOut: $('#btnZoomOut'),
     btnMinimize: $('#btnMinimize'), btnMaximize: $('#btnMaximize'), btnClose: $('#btnClose'),
-    themeToggle: $('#themeToggle'), followToggle: $('#followToggle'), btnCheckUpdate: $('#btnCheckUpdate'), phoneUrl: $('#phoneUrl'), qrBox: $('#qrBox'),
+    themeToggle: $('#themeToggle'), followToggle: $('#followToggle'), btnCheckUpdate: $('#btnCheckUpdate'), btnReportBug: $('#btnReportBug'), phoneUrl: $('#phoneUrl'), qrBox: $('#qrBox'),
     altUrls: $('#altUrls'), noLanNotice: $('#noLanNotice'), btnCopyUrl: $('#btnCopyUrl'), btnRefreshNet: $('#btnRefreshNet'),
     settingsModeChip: $('#settingsModeChip'), mapsSettingText: $('#mapsSettingText'), mapsSettingChip: $('#mapsSettingChip'),
     aboutVersion: $('#aboutVersion'), aboutTelemetry: $('#aboutTelemetry'), aboutDisplay: $('#aboutDisplay'),
@@ -1032,6 +1032,7 @@
     el.btnMaximize?.addEventListener('click', () => send('maximize'));
     el.btnClose?.addEventListener('click', () => send('close'));
     el.btnCheckUpdate?.addEventListener('click', () => send('check-update'));
+    el.btnReportBug?.addEventListener('click', () => send('report-bug'));
     el.titlebar.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
       if (event.target.closest('button, a, input, [data-no-drag]')) return;

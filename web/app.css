@@ -125,7 +125,8 @@ body.host .titlebar { cursor: default; }
 .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center; filter: drop-shadow(0 6px 14px rgba(255, 160, 40, .22)); flex: 0 0 auto; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.08; }
-.brand-text strong { font-size: 16.5px; font-weight: 720; letter-spacing: .01em; }
+.brand-text strong { display: flex; align-items: center; gap: 7px; font-size: 16.5px; font-weight: 720; letter-spacing: .01em; }
+.beta-badge { display: inline-flex; align-items: center; padding: 2px 6px; border: 1px solid rgba(243, 168, 59, .44); border-radius: 999px; background: rgba(243, 168, 59, .12); color: var(--accent); font-size: 8px; font-weight: 750; letter-spacing: .13em; line-height: 1.1; }
 .brand-text small { margin-top: 3px; font-size: 8.5px; font-weight: 650; letter-spacing: .19em; color: var(--dim); }
 .title-status { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; }
 .status-pill {

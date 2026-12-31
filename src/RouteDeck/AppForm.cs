@@ -537,11 +537,27 @@ public sealed class AppForm : Form
             case "check-update":
                 _ = CheckForUpdatesAsync(true);
                 break;
+            case "report-bug":
+                ShowBugReport();
+                break;
             case "drag":
                 if (WindowState == FormWindowState.Maximized) return;
                 ReleaseCapture();
                 SendMessage(Handle, WmNcLButtonDown, (IntPtr)HtCaption, IntPtr.Zero);
                 break;
+        }
+    }
+
+    private void ShowBugReport()
+    {
+        try
+        {
+            using var dialog = new BugReportDialog(_host.Paths);
+            dialog.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Не удалось открыть окно сообщения о баге: " + ex.Message);
         }
     }
 
