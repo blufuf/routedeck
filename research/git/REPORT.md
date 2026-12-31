@@ -382,3 +382,49 @@ Git LFS имеет смысл, только если данные карты д�
 выполнялись. От пользователя нужны: владелец/имя/видимость репозитория и вход в GitHub
 (через `gh auth login --web` или PAT при push). Большие данные — в GitHub Releases
 (рекомендуется) или, опционально, в Git LFS.
+
+---
+
+## 11. Публикация 0.3.0 и автообновление (2026-12-31)
+
+Раздел выше описывает состояние на 2026-12-30; с тех пор всё выполнено:
+
+- GitHub CLI авторизован как **blufuf**; конфигурация хранится в `tools\gh-config`
+  (`GH_CONFIG_DIR`), потому что `%APPDATA%\GitHub CLI` недоступен для записи.
+- Создан публичный репозиторий **https://github.com/blufuf/routedeck**, remote `origin`
+  подключён, ветка `main` запушена.
+- Коммиты: `5571fe7` (initial import 0.2.0), `90b67e6` (docs(git)),
+  `30f4314` (`feat: RouteDeck 0.3.0 with stable cabin screen and self-update`).
+- Тег **v0.3.0** соответствует коммиту `30f4314`; GitHub Release
+  **RouteDeck 0.3.0** опубликован как latest: https://github.com/blufuf/routedeck/releases/tag/v0.3.0
+- Ассеты релиза:
+  - `RouteDeck-win-x64.zip` — плоское дерево приложения для автообновления,
+    191 528 961 байт, SHA-256 `600e77ee4077eada57c475e9aac042355dbb5f6e7b9347ec3bc775ae6bbc1008`;
+  - `RouteDeck-0.3.0-win-x64.zip` — установочный архив с папкой `app`, `Install.cmd` и
+    упаковкой, 203 634 385 байт, SHA-256 `84f56f73552053fcfa2436a28e2e3665564f20057705ea0bfd54b08f6b8892ce`;
+  - у каждого архива рядом лежит `.sha256`.
+- В приложение добавлен `Core\UpdateService.cs`: проверка `releases/latest`,
+  загрузка стабильного ассета, проверка контрольной суммы, PowerShell-скрипт
+  `updates\apply-update-<tag>.ps1`, ожидание PID, распаковка `tar.exe -xf` поверх папки
+  установки и перезапуск. Автопроверка — через 3,5 с после старта, вручную — кнопкой в
+  «Настройках». `AppHost.SyncBundledPlugin()` обновляет `RouteDeckBridge.dll` в папке игры,
+  если он изменился (при запущенной игре копирование откладывается).
+- Проверка обновления выполнена вживую: установлена тестовая сборка `0.2.9` (тот же код,
+  временный override версии), она нашла `v0.3.0`, скачала 191 528 961 байт, подтвердила
+  SHA-256, установила архив и перезапустилась как `0.3.0`. Журнал установщика:
+  `waiting for RouteDeck PID` → `extracting` → `files extracted, starting RouteDeck` → `done`.
+  После обновления `/api/health` вернул `version: 0.3.0`.
+
+### Как выпускать следующие версии
+
+1. Поднять версию в `src\RouteDeck\RouteDeck.csproj` (`Version`, `InformationalVersion`),
+   `src\RouteDeck\Core\Models.cs` и заголовке README.
+2. Закоммитить и запушить изменения в `main`.
+3. Собрать self-contained publish в `dist\app`, синхронизировать `web`, `runtime\map-service`,
+   `native\RouteDeckBridge.dll` и `data\maps`.
+4. Упаковать `dist\RouteDeck-win-x64.zip` (плоское содержимое `dist\app`) и
+   `dist\RouteDeck-<версия>-win-x64.zip` (папка `app` + файлы `packaging`), создать `.sha256`.
+5. Создать тег `v<версия>`, запушить его и выполнить
+   `gh release create v<версия> ... --latest` с четырьмя ассетами.
+
+Скрипт с теми же шагами: `scripts\release.ps1 -Version <версия>`.

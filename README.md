@@ -161,6 +161,7 @@ RouteDeck — самостоятельное Windows-приложение и н�
 
 ## Проверка
 
+- **0.3.0, оконная сборка и автообновление (2026-12-31).** Self-contained publish `0.3.0` — 0 ошибок. Автообновление проверено на реальной установке: временная сборка `0.2.9` из того же кода через 3,5 с нашла релиз `v0.3.0`, скачала `RouteDeck-win-x64.zip` (191 528 961 байт), подтвердила SHA-256 (`600e77ee…`), установщик распаковал архив поверх `%LOCALAPPDATA%\Programs\RouteDeck` и перезапустил приложение. Журнал: `Скачивание обновления…` → `SHA-256 подтверждён` → `Обновление v0.3.0 скачано; запущен установщик` → `files extracted, starting RouteDeck` → `done`; после перезапуска `/api/health` и журнал показывают `0.3.0`, SHA-256 `RouteDeck.dll` совпадает с `dist\app`.
 - Сборка Release и self-contained publish 0.2.0: 0 ошибок; запуск опубликованного `RouteDeck.exe` без .NET/`DOTNET_ROOT` проверен.
 - Авто-маршрут: 17 unit/HTTP-тестов + 34 e2e-проверки (`research\autoroute\e2e-output.txt`): демо-заказ, ручной приоритет, отмена, смена заказа, телепорт +20,2 км (перестройка через ~2 с, без повторов), телепорт+смена заказа одним пакетом.
 - Карта, старый отчёт: `research\map-render\tools\selftest-libs.mjs`; 26/26 скриншотов готовы, ошибок консоли/сети нет (`research\map-render\shots\report.json`), `enriched\roads.pmtiles` проверен встроенным PMTiles-reader.
@@ -194,7 +195,7 @@ roaddeck/
   data\maps-vanilla\    исходный ванильный набор для сборки
   native\               RouteDeckBridge: WGC/shared-memory источник, телеметрия
   packaging\            Install.cmd, install.ps1, AllowPhone.*, Uninstall.*
-  dist\                 опубликованное приложение, архив 0.2.0
+  dist\                 опубликованное приложение, релизные архивы и контрольные суммы
   docs\                 скриншоты
   research\             отчёты: map, map-render, autoroute, music, native
   tests\                логи и скриншоты проверок
