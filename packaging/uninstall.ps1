@@ -2,7 +2,7 @@
     [string]$InstallDir = "",
     [string]$GameDir = "",
     [switch]$RemoveUserData,
-    [switch]$RestoreRoadBoardPrism,
+    [switch]$RestoreLegacyPrism,
     [switch]$FirewallOnly,
     [switch]$NonInteractive
 )
@@ -67,7 +67,11 @@ if ($GameDir) {
         try { Remove-Item -LiteralPath $bridge -Force -ErrorAction Stop; Write-Host "Мост удалён из plugins." -ForegroundColor Green }
         catch { Write-Host "Не удалось удалить RouteDeckBridge.dll (закройте ETS 2): $($_.Exception.Message)" -ForegroundColor Yellow }
     }
-    if ($RestoreRoadBoardPrism) {
+    foreach ($bridgeFile in @("RouteDeckBridge.ini")) {
+        $p = Join-Path $plugins $bridgeFile
+        if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
+    }
+    if ($RestoreLegacyPrism) {
         $backupDir = Join-Path $stateDir "backup\game-plugins"
         if (Test-Path -LiteralPath $backupDir) {
             $latest = Get-ChildItem -LiteralPath $backupDir -Filter "PrismTextureStreamerFB.*.dll.bak" | Sort-Object LastWriteTime -Descending | Select-Object -First 1

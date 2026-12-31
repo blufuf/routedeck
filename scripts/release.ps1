@@ -1,15 +1,15 @@
-#Requires -Version 7.0
+#Requires -Version 5.1
 <#
 .SYNOPSIS
 Builds and publishes a RouteDeck release to GitHub.
 
 .DESCRIPTION
 The version must already be bumped in RouteDeck.csproj and committed on main.
-The script publishes dist\app, creates:
-  dist\RouteDeck-win-x64.zip          flat app tree used by the updater
-  dist\RouteDeck-<version>-win-x64.zip installer archive (app/ + packaging)
+The script publishes dist\app and creates:
+  dist\RouteDeck-Setup-<version>.exe    Inno Setup installer for a fresh install
+  dist\RouteDeck-win-x64.zip            flat app tree used by the auto-updater
 and both .sha256 files, then tags the current commit, pushes the tag and creates
-a GitHub release. Use -StageOnly to only build the archives and inspect them.
+a GitHub release. Use -StageOnly to only build the artifacts and inspect them.
 
 .EXAMPLE
 pwsh -File scripts\release.ps1 -Version 0.3.1 -NotesFile dist\release\notes-0.3.1.md
@@ -19,7 +19,9 @@ param(
     [string]$Version,
     [string]$NotesFile = "",
     [switch]$StageOnly,
-    [switch]$SkipNativeCopy
+    [switch]$SkipNativeCopy,
+    [string]$InnoCompiler = "",
+    [string]$Compression = "lzma2/max"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,6 +31,16 @@ $gh = Join-Path $proj 'tools\gh\gh.exe'
 $dotnet = Join-Path $proj 'tools\dotnet\dotnet.exe'
 $node = Join-Path $proj 'vendor\node\node.exe'
 $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
+if (-not $InnoCompiler) {
+    $InnoCompiler = @(
+        (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'),
+        (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+        (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+}
+if (-not $InnoCompiler -or -not (Test-Path -LiteralPath $InnoCompiler)) {
+    throw "Inno Setup 6.7+ compiler (ISCC.exe) not found. Install it or pass -InnoCompiler <path>."
+}
 $env:GH_CONFIG_DIR = Join-Path $proj 'tools\gh-config'
 $env:PATH = "$proj\tools\gh;$proj\tools\git\cmd;$env:PATH"
 $env:GIT_TERMINAL_PROMPT = '0'
@@ -94,33 +106,23 @@ if (-not $SkipNativeCopy) {
     New-Item -ItemType Directory -Force -Path $nativeDst | Out-Null
     Copy-Item $nativeBin (Join-Path $nativeDst 'RouteDeckBridge.dll') -Force
 }
+Copy-Item (Join-Path $proj 'packaging\RouteDeckBridge.ini') (Join-Path $appDir 'native\RouteDeckBridge.ini') -Force
 
 $dist = Join-Path $proj 'dist'
 $stableZip = Join-Path $dist 'RouteDeck-win-x64.zip'
-$versionedZip = Join-Path $dist "RouteDeck-$Version-win-x64.zip"
-foreach ($z in @($stableZip, $versionedZip)) { if (Test-Path -LiteralPath $z) { Remove-Item -LiteralPath $z -Force } }
+$installerExe = Join-Path $dist "RouteDeck-Setup-$Version.exe"
+foreach ($z in @($stableZip, $installerExe)) { if (Test-Path -LiteralPath $z) { Remove-Item -LiteralPath $z -Force } }
 
 & $tar -a -cf $stableZip -C $appDir .
 if ($LASTEXITCODE -ne 0) { throw "tar failed creating $stableZip." }
 
-$relRoot = Join-Path $dist 'release'
-$stage = Join-Path $relRoot "RouteDeck-$Version-win-x64"
-if (Test-Path -LiteralPath $stage) {
-    $resolved = (Resolve-Path -LiteralPath $stage).Path
-    if (-not $resolved.StartsWith($relRoot, [StringComparison]::OrdinalIgnoreCase)) { throw "Unexpected staging path: $resolved" }
-    Remove-Item -LiteralPath $resolved -Recurse -Force
-}
-New-Item -ItemType Directory -Force -Path (Join-Path $stage 'app') | Out-Null
-& $robocopy $appDir (Join-Path $stage 'app') /E /NFL /NDL /NJH /NJS /NP | Out-Null
-if ($LASTEXITCODE -gt 7) { throw "robocopy of app staging failed with $LASTEXITCODE." }
-Copy-Item (Join-Path $proj 'packaging\*') $stage -Force
-Copy-Item (Join-Path $proj 'README.md'), (Join-Path $proj 'THIRD-PARTY-NOTICES.md') $stage -Force
-Copy-Item (Join-Path $proj 'docs') (Join-Path $stage 'docs') -Recurse -Force
-& $tar -a -cf $versionedZip -C $relRoot "RouteDeck-$Version-win-x64"
-if ($LASTEXITCODE -ne 0) { throw "tar failed creating $versionedZip." }
+$iss = Join-Path $proj 'packaging\installer\RouteDeck.iss'
+& $InnoCompiler /Qp "/DAppVersion=$Version" "/DSourceApp=$appDir" "/DOutputDir=$dist" "/DCompressionMode=$Compression" $iss
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE." }
+if (-not (Test-Path -LiteralPath $installerExe)) { throw "Installer was not created: $installerExe" }
 
 $hashLines = @()
-foreach ($z in @($stableZip, $versionedZip)) {
+foreach ($z in @($installerExe, $stableZip)) {
     $name = Split-Path -Leaf $z
     $hash = (Get-FileHash -LiteralPath $z -Algorithm SHA256).Hash.ToLowerInvariant()
     $line = "$hash  $name"
@@ -129,7 +131,7 @@ foreach ($z in @($stableZip, $versionedZip)) {
     Write-Host $line
 }
 if ($StageOnly) {
-    Write-Host "StageOnly: archives built in $dist; tag and release were not created."
+    Write-Host "StageOnly: installer and update archive built in $dist; tag and release were not created."
     exit 0
 }
 
@@ -144,8 +146,8 @@ if (-not (Test-Path -LiteralPath $NotesFile)) { throw "Notes file not found: $No
 Invoke-Git tag -a $tag -m "RouteDeck $Version"
 Invoke-Git push origin $tag
 $assets = @(
-    $stableZip, "$stableZip.sha256",
-    $versionedZip, "$versionedZip.sha256"
+    $installerExe, "$installerExe.sha256",
+    $stableZip, "$stableZip.sha256"
 )
 & $gh release create $tag @assets --title "RouteDeck $Version" --notes-file $NotesFile --latest
 if ($LASTEXITCODE -ne 0) { throw "gh release create failed with $LASTEXITCODE." }

@@ -192,7 +192,7 @@ LoadLibrary OK; scs_telemetry_init=present; scs_telemetry_shutdown=present
 означает наличие тех же байтов в памяти. Это статическое подтверждение, а не проверка в работе.
 
 Наблюдение из последнего `game.log.txt` (не наши логи): установленный форк `PrismTextureStreamerFB.dll` после
-`[RoadBoard] Screen changes applied; active screen is reloading` несколько раз писал
+`[Legacy GPS plugin] Screen changes applied; active screen is reloading` несколько раз писал
 `pure_call_handler ... Pure virtual function call` — то есть автоматическая перезагрузка экрана у форка
 приводила к сбоям. Мы этот путь не используем: live-текстура привязывается при загрузке через
 `memserver_texture_queue`, команда `game` автоматически не вызывается.
@@ -280,10 +280,10 @@ LoadLibrary OK; scs_telemetry_init=present; scs_telemetry_shutdown=present
 2. Быстрая проверка UDP без игры: `native\build\tests\telemetry_udp_test.exe` (пишет в порт 48157) и
    `python native\tools\parse_udp_test.py`.
 3. План Б, если WGC не заработает: в `RouteDeckBridge.ini` поставить `legacy=1` (GDI PrintWindow);
-   либо (крайний случай) временно вернуть `PrismTextureStreamerFB.dll` и вручную выбрать окно RoadBoard/RouteDeck
+   либо (крайний случай) временно вернуть `PrismTextureStreamerFB.dll` и вручную выбрать окно старого приложения/RouteDeck
    в его меню — но тогда наш телеметрический отправитель не работает (в форке свой формат `TRUCKOS_TELEMETRY,...`
-   на 48152 и другой контракт). Переименование `RouteDeck.exe` в `RoadBoard.exe` не рекомендуется: форк
-   привязывается к имени процесса RoadBoard.exe и шлёт несовместимый формат; наш плагин в этом не нуждается.
+   на 48152 и другой контракт). Переименование `RouteDeck.exe` в имя старого приложения не рекомендуется: форк
+   привязывается к имени его процесса и шлёт несовместимый формат; наш плагин в этом не нуждается.
 
 ## 9. Карта файлов
 

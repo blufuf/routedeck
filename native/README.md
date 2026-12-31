@@ -10,7 +10,7 @@
 
 Основано на [PrismTextureStreamer](https://github.com/Baldywaldy09/PrismTextureStreamer) (Baldywaldy09,
 папка `vendor\prism\PrismTextureStreamer-main`). Оригинальный README сохранён в
-[`src/UPSTREAM_README.md`](src/UPSTREAM_README.md). Проприетарный форк RoadBoard не копировался: из
+[`src/UPSTREAM_README.md`](src/UPSTREAM_README.md). Проприетарные сторонние форки не копировались: из
 установленной `PrismTextureStreamerFB.dll` были изучены только строки (формат пакета, имена каналов,
 поведение логов), сам код моста написан заново.
 

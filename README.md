@@ -11,12 +11,12 @@
 
 <img alt="Windows 10 и 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-2f81f7?style=flat-square&logo=windows&logoColor=white">
 <img alt="Euro Truck Simulator 2" src="https://img.shields.io/badge/Euro%20Truck%20Simulator%202-1.62%2B-f3a83b?style=flat-square">
-<img alt="Версия" src="https://img.shields.io/badge/версия-0.3.0-22c55e?style=flat-square">
+<img alt="Версия" src="https://img.shields.io/badge/версия-0.4.0-22c55e?style=flat-square">
 
 <br><br>
 
 <a href="https://github.com/blufuf/routedeck/releases/latest">
-  <img alt="Скачать RouteDeck" src="https://img.shields.io/badge/⬇%20Скачать%20RouteDeck-0.3.0-f3a83b?style=for-the-badge">
+  <img alt="Скачать RouteDeck" src="https://img.shields.io/badge/⬇%20Скачать%20RouteDeck-0.4.0-f3a83b?style=for-the-badge">
 </a>
 
 </div>
@@ -57,11 +57,11 @@
 
 ## ⬇️ Установка
 
-1. Скачайте архив **RouteDeck 0.3.0** на странице [Releases](https://github.com/blufuf/routedeck/releases/latest).
-2. Распакуйте его и запустите `Install.cmd`.
+1. Скачайте установщик **RouteDeck 0.4.0** на странице [Releases](https://github.com/blufuf/routedeck/releases/latest).
+2. Запустите его и следуйте подсказкам мастера.
 3. Запустите RouteDeck, затем Euro Truck Simulator 2.
 
-Обновления приходят сами: приложение проверяет новые версии на GitHub и предлагает установить их в один клик. Проверить вручную можно в **«Настройках» → «Обновления» → «Проверить»**.
+Установщик сам найдёт игру, подготовит экран в кабине и создаст ярлыки. Обновления приходят сами: приложение проверяет новые версии на GitHub и предлагает установить их в один клик. Проверить вручную можно в **«Настройках» → «Обновления» → «Проверить»**.
 
 **Требования:** Windows 10/11, WebView2 Runtime (обычно уже установлен), Euro Truck Simulator 2 1.62+.
 

@@ -150,7 +150,7 @@ if (-not $GameDir -or -not (Test-Path -LiteralPath (Join-Path $GameDir "bin\win_
             $backupName = "PrismTextureStreamerFB.{0}.dll.bak" -f (Get-Date -Format "yyyyMMdd-HHmmss")
             Copy-Item -LiteralPath $conflict -Destination (Join-Path $backupDir $backupName) -Force
             Remove-Item -LiteralPath $conflict -Force -ErrorAction Stop
-            Write-Step "Найден PrismTextureStreamerFB.dll (RoadBoard). Он убран из plugins, копия сохранена: $(Join-Path $backupDir $backupName)." "Yellow"
+            Write-Step "Найден несовместимый сторонний GPS-плагин PrismTextureStreamerFB.dll. Он убран из plugins, копия сохранена: $(Join-Path $backupDir $backupName)." "Yellow"
             Write-Step "Два этих плагина нельзя загружать одновременно: у них общие DX11/Prism-хуки." "Yellow"
         }
         $same = $false
@@ -171,6 +171,11 @@ if (-not $GameDir -or -not (Test-Path -LiteralPath (Join-Path $GameDir "bin\win_
                 Write-Step "ВНИМАНИЕ: не удалось скопировать RouteDeckBridge.dll в plugins: $($_.Exception.Message)" "Red"
                 Write-Step "Если игра запущена — закройте её и повторите установку. Приложение и телефонный режим установлены." "Yellow"
             }
+        }
+        $bridgeIniSource = Join-Path $SourceDir "native\RouteDeckBridge.ini"
+        $bridgeIniTarget = Join-Path $plugins "RouteDeckBridge.ini"
+        if ((Test-Path -LiteralPath $bridgeIniSource) -and -not (Test-Path -LiteralPath $bridgeIniTarget)) {
+            try { Copy-Item -LiteralPath $bridgeIniSource -Destination $bridgeIniTarget -Force; Write-Step "Настройки моста по умолчанию установлены в RouteDeckBridge.ini." "Green" } catch { Write-Step "Не удалось скопировать RouteDeckBridge.ini: $($_.Exception.Message)" "Yellow" }
         }
     }
 }

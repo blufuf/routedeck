@@ -430,10 +430,13 @@ Git LFS имеет смысл, только если данные карты д�
    `src\RouteDeck\Core\Models.cs` и заголовке README.
 2. Закоммитить и запушить изменения в `main`.
 3. Собрать self-contained publish в `dist\app`, синхронизировать `web`, `runtime\map-service`,
-   `native\RouteDeckBridge.dll` и `data\maps`.
-4. Упаковать `dist\RouteDeck-win-x64.zip` (плоское содержимое `dist\app`) и
-   `dist\RouteDeck-<версия>-win-x64.zip` (папка `app` + файлы `packaging`), создать `.sha256`.
+   `native\RouteDeckBridge.dll`, `native\RouteDeckBridge.ini` и `data\maps`.
+4. Собрать установщик Inno Setup `dist\RouteDeck-Setup-<версия>.exe`
+   (`packaging\installer\RouteDeck.iss`) и `dist\RouteDeck-win-x64.zip` для автообновления,
+   создать `.sha256` для обоих файлов.
 5. Создать тег `v<версия>`, запушить его и выполнить
-   `gh release create v<версия> ... --latest` с четырьмя ассетами.
+   `gh release create v<версия> ... --latest` с четырьмя ассетами: установщиком,
+   его `.sha256`, zip автообновления и его `.sha256`.
 
-Скрипт с теми же шагами: `scripts\release.ps1 -Version <версия>`.
+Скрипт с теми же шагами: `scripts\release.ps1 -Version <версия>` (нужен установленный Inno Setup 6.7+).
+Для проверки артефактов без публикации: `scripts\release.ps1 -Version <версия> -StageOnly`.

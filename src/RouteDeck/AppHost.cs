@@ -129,9 +129,23 @@ public sealed class AppHost : IAsyncDisposable
             var destination = Path.Combine(pluginsDir, "RouteDeckBridge.dll");
             var sourceBytes = File.ReadAllBytes(source);
             var currentBytes = File.Exists(destination) ? File.ReadAllBytes(destination) : Array.Empty<byte>();
-            if (currentBytes.AsSpan().SequenceEqual(sourceBytes)) return;
-            File.Copy(source, destination, true);
-            Log.Info("Плагин RouteDeckBridge.dll установлен или обновлён в папке игры.");
+            var changed = false;
+            if (!currentBytes.AsSpan().SequenceEqual(sourceBytes))
+            {
+                File.Copy(source, destination, true);
+                changed = true;
+            }
+            // The bridge ships a default .ini (WGC frame source, 30 fps, telemetry).
+            // Only create it when missing so a user's custom settings survive updates.
+            var iniSource = Path.Combine(Paths.AppRoot, "native", "RouteDeckBridge.ini");
+            var iniDestination = Path.Combine(pluginsDir, "RouteDeckBridge.ini");
+            if (File.Exists(iniSource) && !File.Exists(iniDestination))
+            {
+                File.Copy(iniSource, iniDestination, true);
+                changed = true;
+            }
+            if (changed)
+                Log.Info("Плагин RouteDeckBridge.dll установлен или обновлён в папке игры.");
         }
         catch (Exception ex)
         {

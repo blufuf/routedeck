@@ -49,7 +49,7 @@ public sealed class TelemetryService : IAsyncDisposable
         _started = true;
 
         Bind(TelemetryPort, "RouteDeckBridge");
-        // Compatibility is best-effort: RoadBoard or Truck Dash may already own this port.
+        // Compatibility is best-effort: another ETS 2 companion app may already own this port.
         Bind(CompatibilityPort, "PrismTruckOS");
     }
 
