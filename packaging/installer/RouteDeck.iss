@@ -82,7 +82,7 @@ Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "GameDir
 Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "Version"; ValueData: "{#AppVersion}"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\packaging\AllowPhone.ps1"" -ExePath ""{app}\RouteDeck.exe"""; StatusMsg: "Настраиваю доступ с телефона…"; Flags: runhidden runasoriginaluser ignoreerrors; Tasks: firewall
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\packaging\AllowPhone.ps1"" -ExePath ""{app}\RouteDeck.exe"""; StatusMsg: "Настраиваю доступ с телефона…"; Flags: runhidden runasoriginaluser; Tasks: firewall
 Filename: "{app}\{#AppExe}"; Description: "Запустить RouteDeck"; Flags: nowait postinstall skipifsilent
 
 [Code]
