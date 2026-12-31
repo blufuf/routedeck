@@ -257,16 +257,26 @@ public sealed class AppForm : Form
             if (release is null)
             {
                 if (manual)
-                    MessageBox.Show(this, $"Установлена последняя версия RouteDeck {UpdateService.CurrentVersionText()}.", "Обновления",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                {
+                    using var notice = new NoticeDialog(
+                        "Установлена последняя версия",
+                        $"RouteDeck {UpdateService.CurrentVersionText()} — обновляться не нужно. У вас уже самая свежая версия.",
+                        NoticeKind.Success);
+                    notice.ShowDialog(this);
+                }
                 return;
             }
             if (!IsInstalledLayout())
             {
                 Log.Info($"Доступно обновление RouteDeck {release.Tag}, но приложение запущено не из установленной папки — автоустановка пропущена.");
                 if (manual)
-                    MessageBox.Show(this, $"Доступна версия {release.Tag}, но RouteDeck запущен не из установленной папки — обновление можно установить вручную.",
-                        "Обновления", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                {
+                    using var notice = new NoticeDialog(
+                        "Доступно обновление",
+                        $"RouteDeck {release.Tag} уже вышла, но приложение запущено не из установленной папки. Скачайте установщик со страницы релизов.",
+                        NoticeKind.Info);
+                    notice.ShowDialog(this);
+                }
                 return;
             }
             using var dialog = new UpdateDialog(release, UpdateService.CurrentVersionText());
@@ -310,8 +320,13 @@ public sealed class AppForm : Form
         {
             Log.Warn("Ошибка проверки или установки обновления: " + ex.Message);
             if (manual)
-                MessageBox.Show(this, "Не удалось проверить или установить обновление:\n" + ex.Message, "Обновления",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            {
+                using var notice = new NoticeDialog(
+                    "Не удалось проверить обновления",
+                    ex.Message,
+                    NoticeKind.Error);
+                notice.ShowDialog(this);
+            }
         }
         finally
         {
