@@ -139,10 +139,23 @@ test('real fork right at 30°: no "slight", classified as exit-right', () => {
 test('prefab seam: no turn/exit when every forward branch is the same next prefab', () => {
   // Road -> prefab piece 1 -> node where prefab piece 2 has two forward branches.
   // Both branches belong to piece 2; this is an internal interchange seam, not a turn.
-  const g = buildGraph([[0, 0], [0, 100], [0, -100], [60, -80], [-60, -80], [120, -160], [-120, -160]], [
-    { a: 0, b: 1 }, { a: 0, b: 2 }, { a: 0, b: 3 }, { a: 0, b: 4 }, { a: 3, b: 5 }, { a: 4, b: 6 },
+  const g = buildGraph([[0, 0], [0, 100], [0, -100], [13.9, -98.6], [0, -200], [27.8, -197.2]], [
+    { a: 0, b: 1 }, { a: 0, b: 2 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 3, b: 5 },
   ], [1, 2, 2, 2, 2, 2]);
   assert.deepEqual(moves(stepsFor(g, [1, 0, 3, 5])), []);
+});
+
+test('prefab seam: a real exit ramp that bends away stays exit-right', () => {
+  // Same prefab seam, but the displayed route really leaves the straight mainline:
+  // chosen branch bends 36.9° right while the alternative continues straight.
+  const g = buildGraph([[0, 0], [0, 100], [0, -100], [60, -80], [0, -200], [120, -160]], [
+    { a: 0, b: 1 }, { a: 0, b: 2 }, { a: 0, b: 3 }, { a: 2, b: 4 }, { a: 3, b: 5 },
+  ], [1, 2, 2, 2, 2, 2]);
+  const m = moves(stepsFor(g, [1, 0, 3, 5]));
+  assert.equal(m.length, 1, JSON.stringify(m));
+  assert.equal(m[0].type, 'exit');
+  assert.equal(m[0].direction, 'right');
+  assert.equal(m[0].node, 0);
 });
 
 test('route following the straightest branch (mainline) at a junction: NO exit even at 30°', () => {

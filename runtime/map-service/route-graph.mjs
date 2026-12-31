@@ -783,6 +783,14 @@ function detectJunctionManeuvers(points, cum, total, graph) {
     }
     return { isLoop: abs >= STEP_LOOP_MIN_TURN && minRatio <= STEP_LOOP_CHORD_RATIO, abs, net };
   };
+  // Wide geometric look at the actual displayed polyline. Short prefab edges can
+  // make the 10 m graph heading jump around; five vertices (~a few hundred metres)
+  // shows whether the route really bends away from the road it came on.
+  const geometryTurn = (i, look = 5) => {
+    const a = points[Math.max(0, i - look)], b = points[i], c = points[Math.min(n - 1, i + look)];
+    if (!a || !b || !c || a === b || b === c) return 0;
+    return normAngle(bearingOf(b.x, b.z, c.x, c.z) - bearingOf(a.x, a.z, b.x, b.z));
+  };
 
   // Prefab roundabout runs (TDRB): the geometric cycle finder cannot see these (parallel edges
   // between prefab nodes), so they are handled explicitly before any geometry-based detection.
@@ -851,7 +859,8 @@ function detectJunctionManeuvers(points, cum, total, graph) {
     // instruction; the real road action is announced at the prefab boundary.
     const inPrefab = graph.prefabs ? (graph.prefabs[inEdge] ?? 0) : 0;
     const outPrefab = graph.prefabs ? (graph.prefabs[outEdge] ?? 0) : 0;
-    if (inPrefab !== 0 && outPrefab !== 0 && inPrefab !== outPrefab) {
+    const prefabSeam = inPrefab !== 0 && outPrefab !== 0 && inPrefab !== outPrefab;
+    if (prefabSeam) {
       let allForwardSamePrefab = true;
       for (let k = csr[node]; k < csr[node + 1]; k++) {
         const e = adjEdge[k], nb = adjTo[k];
@@ -862,7 +871,10 @@ function detectJunctionManeuvers(points, cum, total, graph) {
           break;
         }
       }
-      if (allForwardSamePrefab) continue;
+      // A seam whose chosen route is geometrically almost straight is just an
+      // internal lane/connector change. If the displayed route really bends away
+      // (a genuine exit ramp), keep it for the normal exit/turn classification.
+      if (allForwardSamePrefab && Math.abs(geometryTurn(i)) < 10) continue;
     }
 
     // Real fork: there must be an alternative outgoing arc besides the way back and the chosen one.
@@ -887,7 +899,8 @@ function detectJunctionManeuvers(points, cum, total, graph) {
     // Exit = the route does NOT take the straightest branch. This catches exits that initially
     // continue almost straight (delta < 22°), loop ramps, and gentle forks. If the route follows
     // the straightest branch it is the mainline: no exit, however gently the road bends.
-    const leavesMainline = mainAlt.dev < abs - STEP_MAINLINE_TOL_DEG;
+    const mainlineTolerance = prefabSeam ? 0.2 : STEP_MAINLINE_TOL_DEG;
+    const leavesMainline = mainAlt.dev < abs - mainlineTolerance;
     // A loop ramp is a branch even when it starts collinear with the main road (the loop betrays
     // it); a plain mainline curve that does not loop is never an exit.
     const exitLike = (leavesMainline && abs <= STEP_EXIT_MAX_DEG) || (loop.isLoop && abs < 160);
@@ -897,7 +910,9 @@ function detectJunctionManeuvers(points, cum, total, graph) {
     let type, direction;
     if (exitLike) {
       const speed = graphEdgeSpeedKph(graph, inEdge);
-      const slowEdge = Number.isFinite(speed) && speed < STEP_HIGHWAY_MIN_SPEED_KPH;
+      // Prefab connector edges are short, so their length/time speed is not a
+      // road-speed signal. A real seam exit must stay an exit, not become a turn.
+      const slowEdge = !prefabSeam && Number.isFinite(speed) && speed < STEP_HIGHWAY_MIN_SPEED_KPH;
       const urban = junctionDensity(graph, node) >= STEP_URBAN_JUNCTIONS_MIN;
       if (slowEdge || urban) {
         // City / industrial zone or a local (slow) road: an ordinary turn, not a highway exit.
