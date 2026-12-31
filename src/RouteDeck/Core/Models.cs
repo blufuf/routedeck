@@ -164,7 +164,7 @@ public sealed class MusicState
 
 public sealed class ServerInfo
 {
-    public string Version { get; set; } = "0.4.1";
+    public string Version { get; set; } = "0.4.2";
     public bool Demo { get; set; }
     public bool Desktop { get; set; }
     public string? GameDir { get; set; }
