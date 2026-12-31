@@ -51,7 +51,7 @@ public sealed class NoticeDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         KeyPreview = true;
-        TopMost = true;
+        TopMost = false;
         BackColor = BgBottom;
         AutoScaleMode = AutoScaleMode.None;
         Text = "RouteDeck — " + subtitle;

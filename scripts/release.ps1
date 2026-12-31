@@ -20,6 +20,7 @@ param(
     [string]$NotesFile = "",
     [switch]$StageOnly,
     [switch]$SkipNativeCopy,
+    [switch]$FullUpdate,
     [string]$InnoCompiler = "",
     [string]$Compression = "lzma2/max"
 )
@@ -121,8 +122,39 @@ $stableZip = Join-Path $dist 'RouteDeck-win-x64.zip'
 $installerExe = Join-Path $dist "RouteDeck-Setup-$Version.exe"
 foreach ($z in @($stableZip, $installerExe)) { if (Test-Path -LiteralPath $z) { Remove-Item -LiteralPath $z -Force } }
 
-& $tar -a -cf $stableZip -C $appDir .
-if ($LASTEXITCODE -ne 0) { throw "tar failed creating $stableZip." }
+if ($FullUpdate) {
+    & $tar -a -cf $stableZip -C $appDir .
+    if ($LASTEXITCODE -ne 0) { throw "tar failed creating $stableZip." }
+} else {
+    # Lean app-layer update archive: fast download for existing installations.
+    # Large unchanged payloads (runtime/, data/, .NET runtime, Node) stay in
+    # place. Pass -FullUpdate when a release changes those payloads. The full
+    # clean-install archive is always the separate Setup exe.
+    $updateStage = Join-Path $dist 'release\update-package'
+    if (Test-Path -LiteralPath $updateStage) {
+        $resolved = (Resolve-Path -LiteralPath $updateStage).Path
+        if (-not $resolved.StartsWith((Join-Path $dist 'release'), [StringComparison]::OrdinalIgnoreCase)) { throw "Unexpected update staging path: $resolved" }
+        Remove-Item -LiteralPath $resolved -Recurse -Force
+    }
+    New-Item -ItemType Directory -Force -Path $updateStage | Out-Null
+    foreach ($file in @('RouteDeck.exe', 'RouteDeck.dll', 'RouteDeck.deps.json', 'RouteDeck.runtimeconfig.json', 'bugreport.json')) {
+        $src = Join-Path $appDir $file
+        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $updateStage $file) -Force }
+    }
+    foreach ($dir in @('web', 'assets', 'runtimes', 'native', 'packaging')) {
+        $src = Join-Path $appDir $dir
+        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $updateStage $dir) -Recurse -Force }
+    }
+    $mapSrc = Join-Path $appDir 'runtime\map-service'
+    $mapDst = Join-Path $updateStage 'runtime\map-service'
+    if (Test-Path -LiteralPath $mapSrc) {
+        New-Item -ItemType Directory -Force -Path $mapDst | Out-Null
+        Copy-Item -Path (Join-Path $mapSrc '*') -Destination $mapDst -Recurse -Force
+    }
+    & $tar -a -cf $stableZip -C $updateStage .
+    if ($LASTEXITCODE -ne 0) { throw "tar failed creating $stableZip." }
+    Remove-Item -LiteralPath $updateStage -Recurse -Force
+}
 
 $iss = Join-Path $proj 'packaging\installer\RouteDeck.iss'
 & $InnoCompiler /Qp "/DAppVersion=$Version" "/DSourceApp=$appDir" "/DOutputDir=$dist" "/DCompressionMode=$Compression" $iss

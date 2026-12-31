@@ -32,6 +32,7 @@ public sealed class UpdateDialog : Form
     private readonly RoundedButton _primaryButton;
     private readonly RoundedButton _secondaryButton;
     private readonly RoundedButton _closeButton;
+    private readonly RoundedButton _minimizeButton;
 
     private DialogState _state = DialogState.Prompt;
     private string _status = "";
@@ -73,11 +74,11 @@ public sealed class UpdateDialog : Form
                  ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterParent;
-        ShowInTaskbar = false;
+        ShowInTaskbar = true;
         MaximizeBox = false;
         MinimizeBox = false;
         KeyPreview = true;
-        TopMost = true;
+        TopMost = false;
         BackColor = BgBottom;
         AutoScaleMode = AutoScaleMode.None;
         Text = "Обновление RouteDeck";
@@ -125,13 +126,24 @@ public sealed class UpdateDialog : Form
             TabStop = false,
             TabIndex = 2,
         };
+        _minimizeButton = new RoundedButton
+        {
+            Text = "—",
+            Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point),
+            CloseStyle = true,
+            SurfaceColor = Color.FromArgb(10, 17, 29),
+            TabStop = false,
+            TabIndex = 3,
+        };
         Controls.Add(_primaryButton);
         Controls.Add(_secondaryButton);
         Controls.Add(_closeButton);
+        Controls.Add(_minimizeButton);
 
         _primaryButton.Click += (_, _) => OnPrimaryClicked();
         _secondaryButton.Click += (_, _) => OnSecondaryClicked();
         _closeButton.Click += (_, _) => OnCloseClicked();
+        _minimizeButton.Click += (_, _) => WindowState = FormWindowState.Minimized;
 
         _timer = new System.Windows.Forms.Timer { Interval = 30 };
         _timer.Tick += (_, _) =>
@@ -450,6 +462,8 @@ public sealed class UpdateDialog : Form
         _secondaryButton.Location = new Point(_primaryButton.Left - I(12) - _secondaryButton.Width, _primaryButton.Top);
         _closeButton.Size = new Size(I(30), I(30));
         _closeButton.Location = new Point(Width - I(18) - _closeButton.Width, I(16));
+        _minimizeButton.Size = new Size(I(30), I(30));
+        _minimizeButton.Location = new Point(_closeButton.Left - I(8) - _minimizeButton.Width, I(16));
     }
 
     private void OnPrimaryClicked()
@@ -661,6 +675,7 @@ public sealed class UpdateDialog : Form
             _primaryButton.Dispose();
             _secondaryButton.Dispose();
             _closeButton.Dispose();
+            _minimizeButton.Dispose();
         }
         base.Dispose(disposing);
     }
