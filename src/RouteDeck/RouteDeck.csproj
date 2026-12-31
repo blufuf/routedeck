@@ -13,8 +13,8 @@
     <RootNamespace>RouteDeck</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
-    <Version>0.4.9</Version>
-    <InformationalVersion>0.4.9</InformationalVersion>
+    <Version>0.4.10</Version>
+    <InformationalVersion>0.4.10</InformationalVersion>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
     <RestoreSources>$(MSBuildThisFileDirectory)..\..\vendor\nuget</RestoreSources>

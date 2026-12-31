@@ -7,7 +7,8 @@ Builds and publishes a RouteDeck release to GitHub.
 The version must already be bumped in RouteDeck.csproj and committed on main.
 The script publishes dist\app and creates:
   dist\RouteDeck-Setup-<version>.exe    Inno Setup installer for a fresh install
-  dist\RouteDeck-win-x64.zip            flat app tree used by the auto-updater
+  dist\RouteDeck-win-x64.zip            lean app-layer archive used by the auto-updater
+                                        (or a full app archive with -FullUpdate)
 and both .sha256 files, then tags the current commit, pushes the tag and creates
 a GitHub release. Use -StageOnly to only build the artifacts and inspect them.
 
@@ -22,7 +23,7 @@ param(
     [switch]$SkipNativeCopy,
     [switch]$FullUpdate,
     [string]$InnoCompiler = "",
-    [string]$Compression = "lzma2/max"
+    [string]$Compression = "lzma2/ultra64"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -86,6 +87,94 @@ $appDir = Join-Path $proj 'dist\app'
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
 $fileVersion = (Get-Item (Join-Path $appDir 'RouteDeck.dll')).VersionInfo.FileVersion
 if ($fileVersion -ne "$Version.0") { throw "Published RouteDeck.dll is $fileVersion, expected $Version.0." }
+
+# RouteDeck is a WinForms app with a minimal-API web server. The self-contained
+# runtime packs also carry WPF, WinForms designer and MVC/Razor/SignalR/etc.
+# assemblies that are never loaded here. Keeping them would add ~63 MB raw
+# (about 25 MB in the compressed installer) for no benefit.
+function Remove-PublishFiles {
+    param(
+        [string]$Directory,
+        [string]$Include,
+        [string[]]$Patterns
+    )
+    $removed = 0
+    Get-ChildItem -LiteralPath $Directory -File -Filter $Include | ForEach-Object {
+        $name = $_.Name
+        $drop = $false
+        foreach ($pattern in $Patterns) {
+            if ($name -match $pattern) { $drop = $true; break }
+        }
+        if ($drop) {
+            $removed += $_.Length
+            Remove-Item -LiteralPath $_.FullName -Force
+        }
+    }
+    return $removed
+}
+$unusedDesktopPatterns = @(
+    '^Presentation.*\.dll$',
+    '^ReachFramework\.dll$',
+    '^System\.Printing\.dll$',
+    '^WindowsBase\.dll$',
+    '^WindowsFormsIntegration\.dll$',
+    '^wpfgfx.*\.dll$',
+    '^DirectWriteForwarder\.dll$',
+    '^PenImc.*\.dll$',
+    '^D3DCompiler.*\.dll$',
+    '^System\.Xaml\.dll$',
+    '^System\.Windows\.Controls\.Ribbon\.dll$',
+    '^System\.Windows\.Forms\.Design.*\.dll$',
+    '^System\.Windows\.Input\.Manipulations\.dll$',
+    '^System\.Windows\.Presentation\.dll$',
+    '^Microsoft\.Web\.WebView2\.Wpf\.dll$'
+)
+$unusedAspNetPatterns = @(
+    '^Microsoft\.AspNetCore\.Mvc(\.|$)',
+    '^Microsoft\.AspNetCore\.Components(\.|$)',
+    '^Microsoft\.AspNetCore\.SignalR(\.|$)',
+    '^Microsoft\.AspNetCore\.Razor(\.|$)',
+    '^Microsoft\.AspNetCore\.Identity$',
+    '^Microsoft\.AspNetCore\.DataProtection(\.|$)',
+    '^Microsoft\.AspNetCore\.Diagnostics(\.|$)',
+    '^Microsoft\.AspNetCore\.Localization(\.|$)',
+    '^Microsoft\.AspNetCore\.ResponseCaching(\.|$)',
+    '^Microsoft\.AspNetCore\.Authentication$',
+    '^Microsoft\.AspNetCore\.Authentication\.(BearerToken|Cookies|Core|OAuth)$',
+    '^Microsoft\.AspNetCore\.Http\.Connections(\.|$)',
+    '^Microsoft\.AspNetCore\.Server\.IIS(Integration)?$',
+    '^Microsoft\.AspNetCore\.Server\.HttpSys$',
+    '^Microsoft\.AspNetCore\.Server\.Kestrel\.Transport\.Quic$',
+    '^Microsoft\.AspNetCore\.Antiforgery$',
+    '^Microsoft\.AspNetCore\.Authorization\.Policy$',
+    '^Microsoft\.AspNetCore\.CookiePolicy$',
+    '^Microsoft\.AspNetCore\.Cors$',
+    '^Microsoft\.AspNetCore\.Cryptography(\.|$)',
+    '^Microsoft\.AspNetCore\.Html\.Abstractions$',
+    '^Microsoft\.AspNetCore\.HttpLogging$',
+    '^Microsoft\.AspNetCore\.HttpsPolicy$',
+    '^Microsoft\.AspNetCore\.OutputCaching$',
+    '^Microsoft\.AspNetCore\.RateLimiting$',
+    '^Microsoft\.AspNetCore\.RequestDecompression$',
+    '^Microsoft\.AspNetCore\.ResponseCompression$',
+    '^Microsoft\.AspNetCore\.Rewrite$',
+    '^Microsoft\.AspNetCore\.Session$'
+)
+$prunedBytes = 0
+$prunedBytes += Remove-PublishFiles -Directory $appDir -Include '*.dll' -Patterns $unusedDesktopPatterns
+$prunedBytes += Remove-PublishFiles -Directory $appDir -Include 'Microsoft.AspNetCore*.dll' -Patterns $unusedAspNetPatterns
+$prunedBytes += Remove-PublishFiles -Directory $appDir -Include '*.xml' -Patterns @('\.xml$')
+foreach ($debugFile in @('RouteDeck.pdb')) {
+    $debugPath = Join-Path $appDir $debugFile
+    if (Test-Path -LiteralPath $debugPath) {
+        $prunedBytes += (Get-Item -LiteralPath $debugPath).Length
+        Remove-Item -LiteralPath $debugPath -Force
+    }
+}
+foreach ($required in @('RouteDeck.exe', 'RouteDeck.dll', 'System.Windows.Forms.dll', 'Microsoft.Windows.SDK.NET.dll', 'Microsoft.AspNetCore.Server.Kestrel.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $appDir $required))) { throw "Publish pruning removed a required file: $required" }
+}
+Write-Host "Pruned unused runtime files: $([math]::Round($prunedBytes / 1MB, 1)) MB"
 
 # Keep the runtime tree in dist\app in sync with the working tree.
 $webDst = Join-Path $appDir 'web'

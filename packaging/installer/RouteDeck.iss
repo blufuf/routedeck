@@ -2,7 +2,7 @@
 ; Build: iscc.exe /DAppVersion=0.4.0 /DSourceApp=<dist\app> /DOutputDir=<dist> RouteDeck.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.4.9"
+  #define AppVersion "0.4.10"
 #endif
 #ifndef SourceApp
   #define SourceApp "..\..\dist\app"
@@ -11,7 +11,7 @@
   #define OutputDir "..\..\dist"
 #endif
 #ifndef CompressionMode
-  #define CompressionMode "lzma2/max"
+#define CompressionMode "lzma2/ultra64"
 #endif
 
 #define AppName "RouteDeck"
@@ -82,7 +82,7 @@ Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "GameDir
 Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "Version"; ValueData: "{#AppVersion}"; Flags: uninsdeletevalue
 
 [Run]
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\packaging\AllowPhone.ps1"" -ExePath ""{app}\RouteDeck.exe"""; StatusMsg: "Настраиваю доступ с телефона…"; Flags: runhidden runasoriginaluser; Tasks: firewall
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\packaging\AllowPhone.ps1"" -ExePath ""{app}\RouteDeck.exe"""; StatusMsg: "Настраиваю доступ с телефона…"; Flags: runhidden waituntilterminated runasoriginaluser ignoreerrors; Tasks: firewall
 Filename: "{app}\{#AppExe}"; Description: "Запустить RouteDeck"; Flags: nowait postinstall skipifsilent
 
 [Code]
