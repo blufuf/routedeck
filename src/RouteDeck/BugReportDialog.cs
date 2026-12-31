@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.IO.Compression;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -81,7 +82,7 @@ public sealed class BugReportDialog : Form
 
         using (var graphics = CreateGraphics())
             _scale = Math.Max(1f, graphics.DpiX / 96f);
-        ClientSize = new Size(I(660), I(640));
+        ClientSize = new Size(I(660), I(700));
         MinimumSize = ClientSize;
         MaximumSize = ClientSize;
 
@@ -307,7 +308,7 @@ public sealed class BugReportDialog : Form
         _extraInfo.Location = new Point(I(200), I(441));
         _extraInfo.Size = new Size(I(430), I(22));
         _status.Location = new Point(I(30), I(530));
-        _status.Size = new Size(I(600), I(36));
+        _status.Size = new Size(I(600), I(82));
         _sendButton.Size = new Size(I(160), I(44));
         _sendButton.Location = new Point(Width - I(30) - _sendButton.Width, Height - I(30) - _sendButton.Height);
         _cancelButton.Size = new Size(I(112), I(44));
@@ -448,10 +449,18 @@ public sealed class BugReportDialog : Form
         {
             _sending = false;
             _status.ForeColor = ErrorColor;
-            var reason = ex.Message.Contains("535", StringComparison.Ordinal)
-                ? "Почта Яндекса отклонила вход. Проверьте, что пароль приложения активен и разрешён доступ по IMAP/SMTP."
-                : ex.Message;
-            _status.Text = "Не удалось отправить отчёт: " + reason;
+            if (ex.Message.Contains("535", StringComparison.Ordinal))
+            {
+                _status.Text = "Не удалось отправить отчёт: почта Яндекса отклонила вход. Проверьте, что пароль приложения активен и разрешён доступ по IMAP/SMTP.";
+            }
+            else if (IsNetworkFailure(ex))
+            {
+                _status.Text = "Не удалось подключиться к почтовому серверу. Проверьте, не включён ли у вас VPN — он может блокировать отправку. Попробуйте отключить VPN и отправить отчёт ещё раз.";
+            }
+            else
+            {
+                _status.Text = "Не удалось отправить отчёт: " + ex.Message;
+            }
             Log.Warn("Не удалось отправить отчёт о баге: " + ex.Message);
         }
         finally
@@ -460,6 +469,17 @@ public sealed class BugReportDialog : Form
             UseWaitCursor = false;
             UpdateControls();
         }
+    }
+
+    private static bool IsNetworkFailure(Exception ex)
+    {
+        for (Exception? e = ex; e is not null; e = e.InnerException)
+        {
+            if (e is SocketException or IOException) return true;
+        }
+        return ex.Message.Contains("соединени", StringComparison.OrdinalIgnoreCase) ||
+               ex.Message.Contains("отклик", StringComparison.OrdinalIgnoreCase) ||
+               ex.Message.Contains("адрес", StringComparison.OrdinalIgnoreCase);
     }
 
     private static string ShortTitle(string description)

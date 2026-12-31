@@ -57,7 +57,11 @@ public static class BugReportMailer
         timeout.CancelAfter(TimeSpan.FromSeconds(75));
         var token = timeout.Token;
 
-        using var tcp = new TcpClient();
+        // Yandex SMTP is reachable over IPv4 here. The default dual-mode
+        // TcpClient opens an IPv6 socket first, which fails on this network
+        // (WSAEADDRNOTAVAIL / connection timeout) even though the IPv4 TCP
+        // connection succeeds instantly.
+        using var tcp = new TcpClient(AddressFamily.InterNetwork);
         await tcp.ConnectAsync(settings.Host, settings.Port, token).ConfigureAwait(false);
         Stream stream = tcp.GetStream();
         SslStream? ssl = null;
