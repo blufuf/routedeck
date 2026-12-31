@@ -66,6 +66,6 @@
 **Требования:** Windows 10/11, WebView2 Runtime (обычно уже установлен), Euro Truck Simulator 2 1.62+.
 
 <div align="center">
-<sub>Сделано для Euro Truck Simulator 2. RouteDeck — независимый проект, не является продуктом SCS Software, Яндекс или RoadBoard.<br>
+<sub>Сделано для Euro Truck Simulator 2. RouteDeck — независимый проект, не является продуктом SCS Software или Яндекс.<br>
 Сторонние компоненты и лицензии — в <a href="THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>.</sub>
 </div>
