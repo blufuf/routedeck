@@ -2,7 +2,7 @@
 ; Build: iscc.exe /DAppVersion=0.4.0 /DSourceApp=<dist\app> /DOutputDir=<dist> RouteDeck.iss
 
 #ifndef AppVersion
-  #define AppVersion "0.4.0"
+  #define AppVersion "0.4.3"
 #endif
 #ifndef SourceApp
   #define SourceApp "..\..\dist\app"

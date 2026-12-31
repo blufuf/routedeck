@@ -269,19 +269,42 @@ public sealed class AppForm : Form
                         "Обновления", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            var answer = MessageBox.Show(this,
-                $"Доступна новая версия RouteDeck {release.Version} (установлена {UpdateService.CurrentVersionText()}).\n\n" +
-                "Установить сейчас? Приложение закроется, обновится и запустится снова.",
-                "Обновление RouteDeck", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-            if (answer != DialogResult.Yes) return;
-
-            var updatesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RouteDeck", "updates");
-            Log.Info($"Скачивание обновления RouteDeck {release.Tag} ({release.Size} байт)…");
-            var zip = await UpdateService.DownloadAsync(release, updatesDir);
-            var script = UpdateService.WriteUpdaterScript(release, zip, AppContext.BaseDirectory, updatesDir);
-            UpdateService.LaunchUpdater(script);
-            Log.Info($"Обновление {release.Tag} скачано; запущен установщик, RouteDeck закрывается для замены файлов.");
-            Close();
+            using var dialog = new UpdateDialog(release, UpdateService.CurrentVersionText());
+            dialog.UpdateRequested += async (_, _) =>
+            {
+                var ct = dialog.CancellationToken;
+                try
+                {
+                    var updatesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RouteDeck", "updates");
+                    Log.Info($"Скачивание обновления RouteDeck {release.Tag} ({release.Size} байт)…");
+                    var progress = new Progress<UpdateDownloadProgress>(dialog.SetProgress);
+                    var zip = await UpdateService.DownloadAsync(release, updatesDir, ct, progress);
+                    ct.ThrowIfCancellationRequested();
+                    dialog.SetStatus("Проверяем обновление…", true, "Сверяем SHA-256");
+                    await Task.Delay(300, ct);
+                    var script = UpdateService.WriteUpdaterScript(release, zip, AppContext.BaseDirectory, updatesDir);
+                    dialog.SetStatus("Запускаем установку…", true, "Готовим файлы к замене");
+                    await Task.Delay(350, ct);
+                    UpdateService.LaunchUpdater(script);
+                    Log.Info($"Обновление {release.Tag} скачано; запущен установщик, RouteDeck закрывается для замены файлов.");
+                    dialog.SetCompleted();
+                    await Task.Delay(850);
+                    dialog.CloseFromHost();
+                }
+                catch (OperationCanceledException)
+                {
+                    Log.Info("Обновление отменено.");
+                    dialog.CloseFromHost();
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn("Ошибка установки обновления: " + ex.Message);
+                    dialog.ShowError(ex.Message);
+                }
+            };
+            dialog.ShowDialog(this);
+            if (dialog.UpdateLaunched)
+                Close();
         }
         catch (Exception ex)
         {

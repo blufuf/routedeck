@@ -7,6 +7,7 @@ using System.Text.Json;
 namespace RouteDeck.Core;
 
 public sealed record UpdateRelease(string Version, string Tag, string ZipUrl, string? Sha256Url, string Notes, long Size);
+public sealed record UpdateDownloadProgress(long ReceivedBytes, long TotalBytes);
 
 /// <summary>
 /// Self-update from public GitHub Releases. The app checks the latest release,
@@ -102,47 +103,64 @@ public static class UpdateService
         return new UpdateRelease(versionText, tag, zipUrl, shaUrl, notes, zipSize);
     }
 
-    public static async Task<string> DownloadAsync(UpdateRelease release, string updatesDir, CancellationToken ct = default)
+    public static async Task<string> DownloadAsync(UpdateRelease release, string updatesDir, CancellationToken ct = default,
+        IProgress<UpdateDownloadProgress>? progress = null)
     {
         Directory.CreateDirectory(updatesDir);
         var zipPath = Path.Combine(updatesDir, UpdateZipName);
         var partPath = zipPath + ".part";
         if (File.Exists(partPath)) File.Delete(partPath);
-        using (var response = await Http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
+        try
         {
-            response.EnsureSuccessStatusCode();
-            await using var output = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, useAsync: true);
-            await response.Content.CopyToAsync(output, ct).ConfigureAwait(false);
-        }
-
-        if (!string.IsNullOrEmpty(release.Sha256Url))
-        {
-            try
+            using (var response = await Http.GetAsync(release.ZipUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
             {
-                var text = await Http.GetStringAsync(release.Sha256Url, ct).ConfigureAwait(false);
-                var expected = text.Trim().Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-                if (expected is not { Length: 64 })
-                    throw new InvalidDataException("Файл контрольной суммы обновления повреждён");
-                if (expected is { Length: 64 })
+                response.EnsureSuccessStatusCode();
+                var total = response.Content.Headers.ContentLength ?? release.Size;
+                await using var output = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 20, useAsync: true);
+                await using var input = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                var buffer = new byte[1 << 20];
+                long received = 0;
+                int read;
+                while ((read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), ct).ConfigureAwait(false)) > 0)
                 {
-                    await using var input = File.OpenRead(partPath);
-                    var actual = Convert.ToHexString(await SHA256.HashDataAsync(input, ct).ConfigureAwait(false));
-                    if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
-                    {
-                        File.Delete(partPath);
-                        throw new InvalidDataException("Контрольная сумма скачанного обновления не совпадает");
-                    }
-                    Log.Info($"Обновление {release.Tag}: SHA-256 подтверждён");
+                    await output.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
+                    received += read;
+                    progress?.Report(new UpdateDownloadProgress(received, total > 0 ? total : release.Size));
                 }
             }
-            catch (Exception ex) when (ex is not InvalidDataException)
-            {
-                Log.Warn("Не удалось проверить SHA-256 обновления: " + ex.Message);
-            }
-        }
 
-        File.Move(partPath, zipPath, true);
-        return zipPath;
+            if (!string.IsNullOrEmpty(release.Sha256Url))
+            {
+                try
+                {
+                    var text = await Http.GetStringAsync(release.Sha256Url, ct).ConfigureAwait(false);
+                    var expected = text.Trim().Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                    if (expected is not { Length: 64 })
+                        throw new InvalidDataException("Файл контрольной суммы обновления повреждён");
+                    if (expected is { Length: 64 })
+                    {
+                        await using var input = File.OpenRead(partPath);
+                        var actual = Convert.ToHexString(await SHA256.HashDataAsync(input, ct).ConfigureAwait(false));
+                        if (!actual.Equals(expected, StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("Контрольная сумма скачанного обновления не совпадает");
+                        Log.Info($"Обновление {release.Tag}: SHA-256 подтверждён");
+                    }
+                }
+                catch (Exception ex) when (ex is not InvalidDataException)
+                {
+                    Log.Warn("Не удалось проверить SHA-256 обновления: " + ex.Message);
+                }
+            }
+
+            File.Move(partPath, zipPath, true);
+            return zipPath;
+        }
+        catch
+        {
+            try { if (File.Exists(partPath)) File.Delete(partPath); }
+            catch { /* best effort cleanup */ }
+            throw;
+        }
     }
 
     private static string PsQuote(string value) => "'" + value.Replace("'", "''") + "'";
