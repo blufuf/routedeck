@@ -31,9 +31,16 @@
 
 ## 🚛 Взгляд из кабины
 
-<div align="center">
-<img src="docs/showcase/cabin.png" alt="RouteDeck на штатном экране в кабине" width="900">
-</div>
+<table>
+<tr>
+<td align="center" width="50%"><img src="docs/showcase/cabin-map.png" alt="RouteDeck на экране в кабине: карта и маршрут" width="100%"></td>
+<td align="center" width="50%"><img src="docs/showcase/cabin-driving.png" alt="RouteDeck на экране в кабине: подсказка манёвра" width="100%"></td>
+</tr>
+<tr>
+<td align="center"><sub>Карта и маршрут на штатном экране</sub></td>
+<td align="center"><sub>Подсказка манёвра в движении</sub></td>
+</tr>
+</table>
 
 ## 🎧 Музыка и телефон
 
