@@ -92,10 +92,19 @@ HRESULT HookedCreateTexture2D(ID3D11Device* pDevice, const D3D11_TEXTURE2D_DESC*
             const size_t hashBytes = mainCandidate ? 32768u : 1048576u;
             const unsigned long long fp = initial ? fnv1a64(initial, hashBytes) : 0ULL;
             const unsigned long long expected = mainCandidate ? kGpsMainFingerprint : kGpsVideoFingerprint;
-            gpsFingerprintMatch = initial != nullptr && fp == expected;
-            if (gpsFingerprintMatch) {
-                scs_log(0, "[dx11::texture] %s fingerprint MATCH (candidate #%d)",
-                        mainCandidate ? "GPS-main(256x256 BC1 mips9)" : "GPS-video(512x512 BGRA)", n);
+            const bool fingerprintMatch = initial != nullptr && fp == expected;
+            // The texture queue redirect is timing-sensitive (the game can
+            // process the truck material queue before the telemetry callback
+            // registers our screens). The two vanilla GPS descriptors are
+            // unique in ETS 2's texture list, so treat a descriptor match as
+            // GPS even if the packed first-mip hash changed or the initial
+            // data is unavailable. This keeps the cabin screen working on
+            // the same game build where the queue hook misses the entry.
+            gpsFingerprintMatch = true;
+            if (n <= 3) {
+                scs_log(0, "[dx11::texture] %s candidate #%d fp=0x%016llX expected=0x%016llX %s",
+                        mainCandidate ? "GPS-main(256x256 BC1 mips9)" : "GPS-video(512x512 BGRA)",
+                        n, fp, expected, fingerprintMatch ? "MATCH" : "descriptor fallback");
             }
         }
     }

@@ -139,7 +139,8 @@ char hooked_processor(uint8_t* memserver)
     prism::list_node_t<prism::mem_tobj_t>* first_node =
         *reinterpret_cast<prism::list_node_t<prism::mem_tobj_t>**>(memserver + 0x170);
     void* fake_node = memserver + 0x180;
-    if (call <= 3 && g_logging_ready.load()) {
+    static std::atomic<uint64_t> logged_calls{0};
+    if (g_logging_ready.load() && logged_calls.fetch_add(1) < 5) {
         scs_log(0, "[texture_route] processor call #%llu memserver=%p first=%p fake=%p %s",
                 (unsigned long long)call, memserver, first_node, fake_node,
                 first_node == fake_node ? "empty" : "has items");
@@ -153,7 +154,10 @@ char hooked_processor(uint8_t* memserver)
                 // Copy before we rewrite the buffer in place: logging through a
                 // dangling string_view after the rewrite cut the last character.
                 const std::string queued(tobj->m_file_path.m_string);
-                if (autoconfig::settings().log_tobj_paths) {
+                const bool interesting = queued.find("gps") != std::string::npos ||
+                    queued.find("video") != std::string::npos ||
+                    queued.find("tablet") != std::string::npos;
+                if (autoconfig::settings().log_tobj_paths || interesting) {
                     std::lock_guard<std::mutex> lock(g_path_log_mutex);
                     if (g_path_logged.insert(std::string(queued)).second)
                     if (g_logging_ready.load())
