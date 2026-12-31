@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=20261231-8">
 </head>
 <body class="booting">
   <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -50,10 +50,29 @@
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="2"/><path d="M16 8V6.5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H8"/></symbol>
       <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
       <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4M5.5 10.5 12 4l6.5 6.5"/></symbol>
-      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M8.5 20V9.5h10M18.5 9.5 13.5 4.5M18.5 9.5l-5 5"/></symbol>
-      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="M15.5 20V9.5h-10M5.5 9.5l5-5M5.5 9.5l5 5"/></symbol>
+      <symbol id="i-straight" viewBox="0 0 24 24"><path d="M12 21V3.5M5.5 10 12 3.5l6.5 6.5"/></symbol>
+      <!-- Maneuver arrows: ids describe what is drawn. A positive turn (right) bends to the
+           right side of the glyph, a negative one (left) to the left. -->
+      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M16 20V9.5H6.5M6.5 9.5l5-5M6.5 9.5l5 5"/></symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="M8 20V9.5h9.5M17.5 9.5l-5-5M17.5 9.5l-5 5"/></symbol>
+      <symbol id="i-slight-left" viewBox="0 0 24 24"><path d="M13.5 20v-8.2c0-2.1-.9-3.7-2.5-4.9L5 3M5 3l5.2.8M5 3l.8 5.2"/></symbol>
+      <symbol id="i-slight-right" viewBox="0 0 24 24"><path d="M10.5 20v-8.2c0-2.1.9-3.7 2.5-4.9L19 3M19 3l-5.2.8M19 3l-.8 5.2"/></symbol>
+      <symbol id="i-sharp-left" viewBox="0 0 24 24"><path d="M16 20V10L6 15M6 15l5.8 1.2M6 15l3.2-4.7"/></symbol>
+      <symbol id="i-sharp-right" viewBox="0 0 24 24"><path d="M8 20V10l10 5M18 15l-5.8 1.2M18 15l-3.2-4.7"/></symbol>
+      <symbol id="i-uturn" viewBox="0 0 24 24"><path d="M7 20V9a5 5 0 0 1 10 0v11M12 15l5 5 5-5"/></symbol>
+      <!-- Exit / keep right-left: straight main road plus the branching ramp on the correct side. -->
+      <symbol id="i-exit-right" viewBox="0 0 24 24"><path d="M9 21V4M5 8l4-4.5 4 4.5"/><path d="M9 14.5c3.6 0 5.6-1.4 7.6-4.2L19 6.5M19 6.5l-4.8.7M19 6.5l-.5 4.8"/></symbol>
+      <symbol id="i-exit-left" viewBox="0 0 24 24"><path d="M15 21V4M11 8l4-4.5 4 4.5"/><path d="M15 14.5c-3.6 0-5.6-1.4-7.6-4.2L5 6.5M5 6.5l4.8.7M5 6.5l.5 4.8"/></symbol>
       <symbol id="i-roundabout" viewBox="0 0 24 24"><path d="M12 13.5V7M9.5 9.5 12 7l2.5 2.5"/><path d="M20 14.5a8 8 0 1 1-4.2-7"/><path d="m16.5 3.4 4 4.2-4.8 2.8"/></symbol>
+      <!-- Roundabout with the exit number in the middle (first … sixth exit). -->
+      <symbol id="i-roundabout-1" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">1</text></symbol>
+      <symbol id="i-roundabout-2" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">2</text></symbol>
+      <symbol id="i-roundabout-3" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">3</text></symbol>
+      <symbol id="i-roundabout-4" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">4</text></symbol>
+      <symbol id="i-roundabout-5" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">5</text></symbol>
+      <symbol id="i-roundabout-6" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3.5v4.3h-4.3"/><text x="12" y="15.3" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none">6</text></symbol>
       <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h12l-2.6 4L17 13H5"/></symbol>
+      <symbol id="i-arrive" viewBox="0 0 24 24"><path d="M5 21V4M5 5h12l-2.6 4L17 13H5"/></symbol>
       <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0M5.6 12.1a10.3 10.3 0 0 1 12.8 0M8.8 15.6a5.4 5.4 0 0 1 6.4 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor" stroke="none"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
       <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
@@ -295,6 +314,10 @@
                 <div class="setting-copy"><strong>Следовать за грузовиком</strong><span>Карта автоматически центрируется на машине</span></div>
                 <button id="followToggle" class="switch" role="switch" aria-checked="true" type="button" aria-label="Следовать за грузовиком"><span></span></button>
               </div>
+              <div class="setting-row">
+                <div class="setting-copy"><strong>Обновления</strong><span>Проверка и установка новых версий с GitHub</span></div>
+                <button id="btnCheckUpdate" class="btn btn-ghost" type="button">Проверить</button>
+              </div>
               <div class="setting-row readonly">
                 <div class="setting-copy"><strong>Карта ETS 2</strong><span id="mapsSettingText">Проверяем данные карты…</span></div>
                 <span id="mapsSettingChip" class="chip">—</span>
@@ -356,6 +379,6 @@
   <script src="vendor/maplibre-gl.js"></script>
   <script src="vendor/pmtiles.js"></script>
   <script src="vendor/qrcode.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261231-8"></script>
 </body>
 </html>

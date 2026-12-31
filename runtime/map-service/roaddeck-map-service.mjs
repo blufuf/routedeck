@@ -133,10 +133,16 @@ function placeOr404(id) {
   return p;
 }
 const MANEUVER = { depart: 'depart', arrive: 'arrive', uturn: 'uturn' };
+const ORDINAL_RU = ['', 'первый', 'второй', 'третий', 'четвёртый', 'пятый', 'шестой', 'седьмой', 'восьмой', 'девятый', 'десятый'];
+function roundaboutInstruction(n) {
+  return n >= 1 && n <= 10 ? `Круговое движение — ${ORDINAL_RU[n]} съезд` : `Круговое движение — съезд ${n}`;
+}
 function maneuverOf(step) {
   if (step.type === 'turn') return step.direction === 'left' ? 'left' : 'right';
   if (step.type === 'slight') return step.direction === 'left' ? 'slight-left' : 'slight-right';
   if (step.type === 'sharp') return step.direction === 'left' ? 'sharp-left' : 'sharp-right';
+  if (step.type === 'exit') return step.direction === 'left' ? 'exit-left' : 'exit-right';
+  if (step.type === 'roundabout') return `roundabout-${Math.max(1, Number(step.exitNumber) || 1)}`;
   return MANEUVER[step.type] || 'straight';
 }
 const INSTRUCTION = {
@@ -145,8 +151,16 @@ const INSTRUCTION = {
   'slight-left': 'Плавно возьмите левее', 'slight-right': 'Плавно возьмите правее',
   left: 'Поверните налево', right: 'Поверните направо',
   'sharp-left': 'Резко поверните налево', 'sharp-right': 'Резко поверните направо',
+  'exit-left': 'Держитесь левее, съезд', 'exit-right': 'Держитесь правее, съезд',
+  'keep-left': 'Держитесь левее, съезд', 'keep-right': 'Держитесь правее, съезд',
   uturn: 'Развернитесь',
 };
+function instructionOf(step, maneuver) {
+  if (INSTRUCTION[maneuver]) return INSTRUCTION[maneuver];
+  const rb = /^roundabout-(\d+)$/.exec(maneuver);
+  if (rb) return roundaboutInstruction(Number(rb[1]));
+  return 'Двигайтесь вперёд';
+}
 function countFerryLegs(points) {
   let n = 0;
   for (let i = 1; i < points.length; i++) if (points[i].ferry && !points[i - 1].ferry) n++;
@@ -181,6 +195,8 @@ function buildRoute(body) {
   const center = [(minLng + maxLng) / 2, (minLat + maxLat) / 2];
 
   // steps in contract format; distanceMeters is game-scale metres from the previous maneuver point
+  // (buildSteps detects real graph junctions/forks/roundabouts; single-road bends are not steps;
+  //  `index` is the geometry vertex of the junction where the maneuver starts)
   const steps = [];
   for (let k = 0; k < r.steps.length; k++) {
     const s = r.steps[k];
@@ -189,10 +205,13 @@ function buildRoute(body) {
     const dist = k === 0 ? 0 : map.cityScale.distance(segment);
     const maneuver = maneuverOf(s);
     steps.push({
-      instruction: INSTRUCTION[maneuver] || 'Двигайтесь вперёд',
+      instruction: instructionOf(s, maneuver),
       maneuver,
       distanceMeters: Math.round(dist),
       at: [s.lng, s.lat],
+      ...(maneuver.startsWith('roundabout-')
+        ? { exitNumber: Math.max(1, Number(s.exitNumber) || Number(maneuver.slice('roundabout-'.length)) || 1) }
+        : {}),
       // extras for debugging / custom UI
       type: s.type, direction: s.direction, angleDeg: s.angleDeg,
       index: s.index, node: s.node,

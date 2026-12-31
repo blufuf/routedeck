@@ -174,6 +174,7 @@ namespace sources {
                     std::lock_guard<std::mutex> lock(m_bufferMutex);
                     m_frameBuffer.resize(rowBytes * desc.Height);
 
+                    int minX = (int)desc.Width, minY = (int)desc.Height, maxX = -1, maxY = -1;
                     for (UINT y = 0; y < desc.Height; ++y)
                     {
                         const uint8_t* srcRow = static_cast<uint8_t*>(mapped.pData) + y * mapped.RowPitch;
@@ -181,20 +182,105 @@ namespace sources {
 
                         for (UINT x = 0; x < desc.Width; ++x)
                         {
-                            dstRow[x * 4 + 0] = srcRow[x * 4 + 2]; // R <- B
-                            dstRow[x * 4 + 1] = srcRow[x * 4 + 1]; // G <- G
-                            dstRow[x * 4 + 2] = srcRow[x * 4 + 0]; // B <- R
+                            float r = srcRow[x * 4 + 2]; // R <- B
+                            float g = srcRow[x * 4 + 1]; // G <- G
+                            float b = srcRow[x * 4 + 0]; // B <- R
+                            // Cabin-only colour correction: the truck's GPS
+                            // material washes the picture out with ambient light.
+                            // Compensate saturation and contrast here, only for
+                            // frames sent to the game; the desktop RouteDeck
+                            // window on the monitor stays untouched.
+                            const float lum = 0.299f * r + 0.587f * g + 0.114f * b;
+                            const float sat = 1.28f;
+                            r = lum + (r - lum) * sat;
+                            g = lum + (g - lum) * sat;
+                            b = lum + (b - lum) * sat;
+                            const float contrast = 1.13f, pivot = 120.0f, gain = 0.99f;
+                            r = ((r - pivot) * contrast + pivot) * gain;
+                            g = ((g - pivot) * contrast + pivot) * gain;
+                            b = ((b - pivot) * contrast + pivot) * gain;
+                            dstRow[x * 4 + 0] = static_cast<uint8_t>(r < 0 ? 0 : (r > 255 ? 255 : r));
+                            dstRow[x * 4 + 1] = static_cast<uint8_t>(g < 0 ? 0 : (g > 255 ? 255 : g));
+                            dstRow[x * 4 + 2] = static_cast<uint8_t>(b < 0 ? 0 : (b > 255 ? 255 : b));
                             dstRow[x * 4 + 3] = srcRow[x * 4 + 3]; // A <- A
+                            if (dstRow[x * 4 + 3] >= 250) {
+                                if ((int)x < minX) minX = (int)x;
+                                if ((int)x > maxX) maxX = (int)x;
+                                if ((int)y < minY) minY = (int)y;
+                                if ((int)y > maxY) maxY = (int)y;
+                            }
                         }
                     }
 
-                    m_width = desc.Width;
-                    m_height = desc.Height;
+                    // WGC window capture may contain transparent DWM rounded
+                    // corners/shadow margins around the opaque window surface.
+                    // Crop to the opaque rectangle so the tablet shows the app
+                    // edge to edge instead of as a framed picture. If the whole
+                    // frame is opaque this is a no-op.
+                    UINT outWidth = desc.Width;
+                    UINT outHeight = desc.Height;
+                    if (maxX >= minX && maxY >= minY &&
+                        (maxX - minX + 1) < (int)desc.Width && (maxY - minY + 1) < (int)desc.Height &&
+                        (maxX - minX + 1) > (int)desc.Width / 2 && (maxY - minY + 1) > (int)desc.Height / 2) {
+                        const UINT cropW = (UINT)(maxX - minX + 1);
+                        const UINT cropH = (UINT)(maxY - minY + 1);
+                        std::vector<uint8_t> cropped((size_t)cropW * cropH * 4);
+                        for (UINT y = 0; y < cropH; ++y) {
+                            memcpy(cropped.data() + (size_t)y * cropW * 4,
+                                   m_frameBuffer.data() + ((size_t)(minY + y) * desc.Width + minX) * 4,
+                                   (size_t)cropW * 4);
+                        }
+                        m_frameBuffer.swap(cropped);
+                        outWidth = cropW;
+                        outHeight = cropH;
+                    }
+                    // The app window has a 54 px title bar with minimize/maximize/
+                    // close. The in-cabin screen should not show desktop window
+                    // chrome, so crop it here (cabin-only; the monitor window keeps it).
+                    {
+                        const UINT titleH = 54;
+                        if (outHeight > titleH + 100 && outWidth >= 320) {
+                            const size_t rb = (size_t)outWidth * 4;
+                            std::vector<uint8_t> content((size_t)(outHeight - titleH) * rb);
+                            memcpy(content.data(), m_frameBuffer.data() + (size_t)titleH * rb, content.size());
+                            m_frameBuffer.swap(content);
+                            outHeight -= titleH;
+                        }
+                    }
+                    static std::atomic<uint32_t> geometry_logged{0};
+                    if (geometry_logged.fetch_add(1) == 0) {
+                        scs_log(0, "[WgcWindowSource] frame %ux%u, opaque bbox (%d,%d)-(%d,%d) -> cabin output %ux%u",
+                                desc.Width, desc.Height, minX, minY, maxX, maxY, outWidth, outHeight);
+                    }
+                    // The truck's GPS material clamps/replicates the texture edge
+                    // over the bezel area around the screen; it used to take the
+                    // colour of whatever touched the frame edge (background, road
+                    // line, ...). Paint a thin opaque-black border into the frames
+                    // sent to the game only, so that bezel is always black.
+                    {
+                        const int edge = 8;
+                        const UINT w = outWidth, h = outHeight;
+                        auto blackPixel = [](uint8_t* p) { p[0] = 0; p[1] = 0; p[2] = 0; p[3] = 255; };
+                        for (UINT y = 0; y < h; ++y) {
+                            uint8_t* row = m_frameBuffer.data() + (size_t)y * w * 4;
+                            if (y < (UINT)edge || y >= h - (UINT)edge) {
+                                for (UINT x = 0; x < w; ++x) blackPixel(row + (size_t)x * 4);
+                            } else {
+                                for (int x = 0; x < edge && x < (int)w; ++x) {
+                                    blackPixel(row + (size_t)x * 4);
+                                    blackPixel(row + (size_t)(w - 1 - x) * 4);
+                                }
+                            }
+                        }
+                    }
+                    m_width = outWidth;
+                    m_height = outHeight;
                     ctx->Unmap(staging.get(), 0);
                     m_haveFrame = true;
                     static std::atomic<uint32_t> first_frame_logged{0};
-                    if (first_frame_logged.fetch_add(1) == 0)
+                    if (first_frame_logged.fetch_add(1) == 0) {
                         scs_log(0, "[WgcWindowSource] First frame captured: %ux%u (%s)", desc.Width, desc.Height, m_apptitle ? m_apptitle : "NO_TITLE");
+                    }
                 }
                 else {
                     static std::atomic<uint32_t> map_failure_logged{0};
@@ -244,13 +330,18 @@ namespace sources {
         {
             try {
                 if (!IsWindow(m_apphwnd)) { scs_log(2, "[WgcWindowSource] Application %s not found at source startup", m_apptitle ? m_apptitle : "NO_TITLE"); return false; }
+                scs_log(0, "[WgcWindowSource] Start %s hwnd=%p", m_apptitle ? m_apptitle : "NO_TITLE", m_apphwnd);
 
                 m_d3dDevice = CreateWgcCaptureDevice(m_apphwnd);
+                scs_log(0, "[WgcWindowSource] capture device ready");
 
                 m_wgcDevice = CreateD3DDeviceForWgc(m_d3dDevice.get());
+                scs_log(0, "[WgcWindowSource] winrt device ready");
                 m_item = CreateCaptureItemForWindow(m_apphwnd);
+                scs_log(0, "[WgcWindowSource] capture item created");
 
                 m_lastSize = m_item.Size();
+                scs_log(0, "[WgcWindowSource] item size %dx%d", m_lastSize.Width, m_lastSize.Height);
                 if (m_lastSize.Width == 0 || m_lastSize.Height == 0) {
                     scs_log(2, "[WgcWindowSource] target window has zero size, deferring start");
                     return false;
@@ -262,12 +353,20 @@ namespace sources {
                     2,
                     m_lastSize
                 );
+                scs_log(0, "[WgcWindowSource] frame pool created");
 
                 m_session = m_framePool.CreateCaptureSession(m_item);
+                scs_log(0, "[WgcWindowSource] session created");
+                // Never draw the mouse pointer into the captured app frames:
+                // it used to appear on the in-cabin tablet whenever the cursor
+                // was over the RouteDeck window.
+                m_session.IsCursorCaptureEnabled(false);
+                scs_log(0, "[WgcWindowSource] cursor capture disabled");
                 m_frameArrivedRevoker = m_framePool.FrameArrived(winrt::auto_revoke, { this, &WgcWindowSource::OnFrameArrived });
 
                 m_lastFrameTimeMs = GetTickCount64();
                 m_session.StartCapture();
+                scs_log(0, "[WgcWindowSource] StartCapture returned");
                 //m_session.IsBorderRequired(false); // Disable the windows orange border from capturing
 
                 scs_log(0, "[WgcWindowSource] Source for %s has started", m_apptitle ? m_apptitle : "NO_TITLE");
@@ -277,6 +376,16 @@ namespace sources {
             catch (const winrt::hresult_error& e)
             {
                 scs_log(2, "[WgcWindowSource] Start failed: 0x%08X %ls", e.code().value, e.message().c_str());
+                return false;
+            }
+            catch (const std::exception& e)
+            {
+                scs_log(2, "[WgcWindowSource] Start failed (std): %s", e.what());
+                return false;
+            }
+            catch (...)
+            {
+                scs_log(2, "[WgcWindowSource] Start failed: unknown exception");
                 return false;
             }
         }

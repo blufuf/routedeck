@@ -68,6 +68,14 @@ public sealed class NavigationService : IDisposable
     /// <summary>How long the new position is allowed to settle before the route is rebuilt.</summary>
     private static readonly TimeSpan TeleportDebounce = TimeSpan.FromSeconds(1.5);
 
+    /// <summary>Off-route detection: rebuild once when the truck is far from the line, but do not
+    /// loop forever if the router keeps snapping the start to the same distant graph road.</summary>
+    private const double OffRouteThresholdMeters = 100;
+    private const double OffRouteRetryMoveMeters = 40;
+    private const long OffRouteDebounceMs = 2500;
+    private const long OffRouteCooldownMs = 8000;
+
+
     private readonly object _gate = new();
     private readonly TelemetryService _telemetry;
     private readonly IRouter _router;
@@ -80,6 +88,14 @@ public sealed class NavigationService : IDisposable
     private double _lastX, _lastZ;
     private bool _teleportPending;
     private long _teleportDueAtMs;
+    private long _offRouteSinceMs;
+    private long _lastOffRouteBuildMs;
+    private bool _offRouteAttemptKnown;
+    private double _lastOffRouteX, _lastOffRouteZ;
+    // Map-metre offset between the requested origin and the route's snapped first point:
+    // the off-route tolerance must be wider than this, otherwise a freshly built route that
+    // starts at the nearest graph node would immediately look "left".
+    private double _routeStartOffsetMeters;
     private bool _disposed;
 
     public NavigationService(TelemetryService telemetry, IRouter router, bool follow)
@@ -126,6 +142,7 @@ public sealed class NavigationService : IDisposable
         var changed = await TryAutoRouteForJobAsync(ct).ConfigureAwait(false);
         var telemetry = _telemetry.Snapshot();
         changed |= await CheckTeleportAsync(telemetry, ct).ConfigureAwait(false);
+        changed |= await CheckOffRouteAsync(telemetry, ct).ConfigureAwait(false);
         return changed;
     }
 
@@ -273,6 +290,95 @@ public sealed class NavigationService : IDisposable
     }
 
     /// <summary>
+    /// Rebuild the route when the truck has left its line. The attempt position is remembered so a
+    /// router that has to snap to a road far from the truck cannot cause an endless reroute loop;
+    /// a new attempt is made only after the truck has actually moved away.
+    /// </summary>
+    private async Task<bool> CheckOffRouteAsync(TelemetryState telemetry, CancellationToken ct)
+    {
+        if (!telemetry.HasPosition || !telemetry.Connected)
+        {
+            _offRouteSinceMs = 0;
+            return false;
+        }
+        if (!_router.TryGameToLngLat(telemetry.X, telemetry.Z, out var lng, out var lat))
+        {
+            _offRouteSinceMs = 0;
+            return false;
+        }
+        Place? destination;
+        string source, jobKey;
+        int seq;
+        long now = Environment.TickCount64;
+        lock (_gate)
+        {
+            if (_disposed || _teleportPending) return false;
+            if (!_state.Active || _state.Destination is null || _state.Route?.Geometry is not { Count: > 1 } geometry)
+            {
+                _offRouteSinceMs = 0;
+                return false;
+            }
+            var distance = DistanceMetersToRoute(lng, lat, geometry);
+            var tolerance = Math.Max(OffRouteThresholdMeters, _routeStartOffsetMeters * 1.5 + 25);
+            if (distance <= tolerance)
+            {
+                _offRouteSinceMs = 0;
+                _offRouteAttemptKnown = false;
+                return false;
+            }
+            if (_offRouteAttemptKnown
+                && Math.Sqrt((telemetry.X - _lastOffRouteX) * (telemetry.X - _lastOffRouteX)
+                    + (telemetry.Z - _lastOffRouteZ) * (telemetry.Z - _lastOffRouteZ)) < OffRouteRetryMoveMeters)
+                return false;
+            if (_offRouteSinceMs == 0)
+            {
+                _offRouteSinceMs = now;
+                return false;
+            }
+            if (now - _offRouteSinceMs < OffRouteDebounceMs) return false;
+            if (_lastOffRouteBuildMs != 0 && now - _lastOffRouteBuildMs < OffRouteCooldownMs) return false;
+            _offRouteSinceMs = 0;
+            _lastOffRouteBuildMs = now;
+            _offRouteAttemptKnown = true;
+            _lastOffRouteX = telemetry.X;
+            _lastOffRouteZ = telemetry.Z;
+            destination = _state.Destination;
+            source = _state.Source ?? "manual";
+            jobKey = source == "job" ? (_state.JobKey ?? "") : "";
+            seq = _seq;
+            Log.Info($"Уход с маршрута: текущая точка в {distance:F0} м от линии; перестраиваю маршрут к «{destination.Name}».");
+        }
+        await BuildRouteAsync(destination, source, "reroute", jobKey.Length == 0 ? null : jobKey, ct,
+            expectedSeq: seq, origin: new[] { telemetry.X, telemetry.Z }).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <summary>Approximate distance in metres from a lng/lat point to a route polyline.</summary>
+    private static double DistanceMetersToRoute(double lng, double lat, IReadOnlyList<double[]> geometry)
+    {
+        const double metersPerDegree = 111320.0;
+        double cos = Math.Cos(lat * Math.PI / 180.0);
+        double px = lng * cos * metersPerDegree, py = lat * metersPerDegree;
+        double best = double.PositiveInfinity;
+        for (int i = 1; i < geometry.Count; i++)
+        {
+            var a = geometry[i - 1];
+            var b = geometry[i];
+            if (a.Length < 2 || b.Length < 2) continue;
+            double ax = a[0] * cos * metersPerDegree, ay = a[1] * metersPerDegree;
+            double bx = b[0] * cos * metersPerDegree, by = b[1] * metersPerDegree;
+            double dx = bx - ax, dy = by - ay;
+            double len2 = dx * dx + dy * dy;
+            double t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+            t = Math.Max(0, Math.Min(1, t));
+            double qx = ax + dx * t, qy = ay + dy * t;
+            double d = Math.Sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
+            if (d < best) best = d;
+        }
+        return best;
+    }
+
+    /// <summary>
     /// Cancels the current route. If a job is active, its key is suppressed: the automatic
     /// router will not rebuild a route for that same job; a new/changed job key clears that.
     /// </summary>
@@ -284,6 +390,9 @@ public sealed class NavigationService : IDisposable
             _seq++;
             CancelRouteLocked();
             _teleportPending = false;
+            _offRouteSinceMs = 0;
+            _offRouteAttemptKnown = false;
+            _routeStartOffsetMeters = 0;
             if (jobKey is not null) _suppressedJobKey = jobKey;
             _state = new NavigationState { Follow = _state.Follow };
             return Clone(_state);
@@ -365,6 +474,7 @@ public sealed class NavigationService : IDisposable
                 if (seq != _seq) return Clone(_state);
                 if (route is null || route.Geometry.Count < 2)
                 {
+                    _routeStartOffsetMeters = 0;
                     _state = new NavigationState
                     {
                         Follow = _state.Follow,
@@ -381,6 +491,10 @@ public sealed class NavigationService : IDisposable
                 }
                 else
                 {
+                    var startOffset = 0.0;
+                    if (_router.TryGameToLngLat(start[0], start[1], out var startLng, out var startLat))
+                        startOffset = DistanceMetersToRoute(startLng, startLat, route.Geometry);
+                    _routeStartOffsetMeters = startOffset;
                     _state = new NavigationState
                     {
                         Follow = _state.Follow,

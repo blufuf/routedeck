@@ -1,0 +1,7 @@
+﻿import fs from "node:fs";
+const proj=process.argv[2];
+const gJSON=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/local_ets2/route-graph-local_ets2.json","utf8"));
+const nodes=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/parser/europe-nodes.json","utf8")); const nk=(x,y)=>Math.round(x*10)+","+Math.round(y*10); const byXY=new Map(); for(const n of nodes) byXY.set(nk(n.x,n.y),n); const uidOf=i=>byXY.get(nk(gJSON.nodes[i][0],gJSON.nodes[i][1]))?.uid;
+const prefabs=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/parser/europe-prefabs.json","utf8"));
+const descs=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/parser/europe-prefabDescriptions.json","utf8")); const byToken=new Map(descs.map(d=>[d.token,d]));
+for(const [name,ia,ib] of [["224227",165641,165646],["222964",163698,null]]){ const ua=uidOf(ia), ub=ib!=null?uidOf(ib):null; console.log("===",name,"ua",ua,"ub",ub); for(const p of prefabs){ if((p.nodeUids||[]).includes(ua) && (!ub || (p.nodeUids||[]).includes(ub))){ const d=byToken.get(p.token); let path=d?.path; if(path && path.includes("round")) console.log("  prefab",p.uid,"token",p.token,"path",path,"nodes",p.nodeUids,"origin",p.originNodeIndex,"navNodes",d.navNodes?.length,"navCurves",d.navCurves?.length,"mapPoints",d.mapPoints?.length); else if(!path?.includes("round")) console.log("  prefab",p.uid,"token",p.token,"path",path,"navNodes",d?.navNodes?.length,"navCurves",d?.navCurves?.length,"mapPoints",d?.mapPoints?.length); } } }

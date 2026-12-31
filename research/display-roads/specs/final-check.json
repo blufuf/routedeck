@@ -1,0 +1,8 @@
+{
+  "shots": [
+    { "id": "final-firenze-z12", "theme": "dark", "center": [11.240373, 43.809204], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900, "probe": ["pm-road", "pm-road-casing"] },
+    { "id": "final-firenze-z11", "theme": "dark", "center": [11.240373, 43.809204], "zoom": 11, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "final-firenze-ikea-rb-z12", "theme": "dark", "center": [11.25576, 43.78877], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "final-firenze-z12", "theme": "light", "center": [11.240373, 43.809204], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 }
+  ]
+}

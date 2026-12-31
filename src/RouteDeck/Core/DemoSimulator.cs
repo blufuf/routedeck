@@ -14,6 +14,7 @@ public sealed class DemoSimulator : IDisposable
     private double _simTime;
     private double _progress;
     private double _routeLengthMeters;
+    private double _remainingDisplayMeters;
     private string _routeKey = "";
 
     public DemoSimulator(AppHost host) => _host = host;
@@ -85,16 +86,23 @@ public sealed class DemoSimulator : IDisposable
                 for (var i = 1; i < route.Geometry.Count; i++)
                     _routeLengthMeters += Haversine(route.Geometry[i - 1], route.Geometry[i]);
                 _routeLengthMeters = Math.Max(1, _routeLengthMeters);
+                _remainingDisplayMeters = route.DistanceMeters > 0 ? route.DistanceMeters : _routeLengthMeters;
             }
 
-            // Demo speed is intentionally relaxed so a screenshot session can watch the marker move.
-            var metersPerSecond = 28.0;
-            _progress = Math.Min(1, _progress + dt * metersPerSecond / _routeLengthMeters);
+            var speed = _progress >= 1 ? 0 : 82 + 4 * Math.Sin(_simTime / 2.7);
+            // ETS2 compresses the map ~19x relative to truck metres: at 80 km/h
+            // the map marker moves ~420 map-metres per second, while the displayed
+            // route distance decreases at 80 km/h. The old 28 map-m/s made the
+            // demo look ~15x slower than the real game.
+            var realMps = speed / 3.6;
+            const double gameMapScale = 19.0;
+            _progress = Math.Min(1, _progress + dt * realMps * gameMapScale / _routeLengthMeters);
+            _remainingDisplayMeters = Math.Max(0, _remainingDisplayMeters - realMps * dt);
+            if (_progress >= 1) _remainingDisplayMeters = 0;
             var target = PointAlong(route.Geometry, _routeLengthMeters * _progress);
             var next = PointAlong(route.Geometry, Math.Min(_routeLengthMeters, _routeLengthMeters * _progress + 25));
             var heading = BearingDeg(target, next);
-            var remaining = Math.Max(0, _routeLengthMeters * (1 - _progress));
-            var speed = _progress >= 1 ? 0 : 82 + 4 * Math.Sin(_simTime / 2.7);
+            var remaining = _remainingDisplayMeters;
             _host.Telemetry.Update(s =>
             {
                 // Keep the last game coordinates in sync with the displayed route by asking the

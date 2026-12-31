@@ -19,6 +19,8 @@ public sealed class AppForm : Form
     private readonly AppHost _host;
     private readonly WebView2 _webView;
     private MusicWindow? _musicWindow;
+    private CabinWindow? _cabinWindow;
+    private CoreWebView2Environment? _environment;
     private Label? _fallbackLabel;
     private FramePublisher? _framePublisher;
     private System.Windows.Forms.Timer? _frameTimer;
@@ -30,6 +32,34 @@ public sealed class AppForm : Form
 
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    private const int HwndBottom = 1;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoActivate = 0x0010;
+    private const int WmSysCommand = 0x0112;
+    private const int ScMinimize = 0xF020;
+    private const int SwShowNoActivate = 4;
+    private const int SwShow = 5;
+    private const int SwRestore = 9;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out NativeRect lpRect);
+
+    private bool _parkedBehindGame;
+    private Rectangle _parkedBounds;
+    private FormWindowState _parkedWindowState = FormWindowState.Normal;
+    private System.Windows.Forms.Timer? _parkTimer;
+    private bool _updateBusy;
 
     public AppForm(AppHost host)
     {
@@ -60,11 +90,30 @@ public sealed class AppForm : Form
         FormClosing += (_, _) =>
         {
             _host.OpenMusicPlayerRequested -= OnOpenMusicPlayerRequested;
+            try { _parkTimer?.Stop(); _parkTimer?.Dispose(); } catch { /* ignore */ }
+            try { _cabinWindow?.Close(); } catch { /* ignore */ }
             try { _musicWindow?.Close(); } catch { /* ignore */ }
             try { _frameTimer?.Stop(); _frameTimer?.Dispose(); } catch { /* ignore */ }
             try { _framePublisher?.Dispose(); } catch { /* ignore */ }
         };
         _host.OpenMusicPlayerRequested += OnOpenMusicPlayerRequested;
+        Shown += async (_, _) =>
+        {
+            await Task.Delay(3500);
+            await CheckForUpdatesAsync(false);
+        };
+        Move += (_, _) => SyncCabinWindow();
+        Resize += (_, _) => SyncCabinWindow();
+        VisibleChanged += (_, _) => SyncCabinWindow();
+        Activated += (_, _) =>
+        {
+            // The user brought the parked window back (taskbar / Alt+Tab).
+            if (_parkedBehindGame)
+            {
+                _parkedBehindGame = false;
+                try { _parkTimer?.Stop(); } catch { /* ignore */ }
+            }
+        };
     }
 
     private void OnOpenMusicPlayerRequested()
@@ -99,13 +148,218 @@ public sealed class AppForm : Form
         _musicWindow.Show(this);
     }
 
+    private static bool FindGameWindow(out IntPtr hwnd, out Rectangle bounds)
+    {
+        hwnd = IntPtr.Zero;
+        bounds = Rectangle.Empty;
+        try
+        {
+            foreach (var process in Process.GetProcessesByName("eurotrucks2"))
+            {
+                var h = process.MainWindowHandle;
+                if (h == IntPtr.Zero) continue;
+                if (!GetWindowRect(h, out NativeRect r)) continue;
+                var rc = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
+                if (rc.Width < 320 || rc.Height < 200) continue;
+                hwnd = h;
+                bounds = rc;
+                return true;
+            }
+        }
+        catch { /* ignore */ }
+        return false;
+    }
+
+    /// <summary>
+    /// While ETS 2 is running, "minimize" parks the RouteDeck window behind the
+    /// game window instead of minimizing it. WGC does not capture minimized
+    /// windows, but it still captures an occluded (covered) window, so frames keep
+    /// flowing to the in-cabin screen while the user does not see a duplicate
+    /// window on the desktop.
+    /// </summary>
+    private bool TryParkBehindGame()
+    {
+        if (!FindGameWindow(out IntPtr gameHwnd, out Rectangle gameRect))
+            return false;
+        try
+        {
+            if (!_parkedBehindGame)
+            {
+                _parkedWindowState = WindowState == FormWindowState.Maximized
+                    ? FormWindowState.Maximized : FormWindowState.Normal;
+                _parkedBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+                if (_parkedBounds.Width < 300 || _parkedBounds.Height < 200)
+                    _parkedBounds = new Rectangle(0, 0, 1280, 720);
+            }
+            if (WindowState != FormWindowState.Normal)
+                WindowState = FormWindowState.Normal;
+            var size = new Size(Math.Min(_parkedBounds.Width, gameRect.Width),
+                                Math.Min(_parkedBounds.Height, gameRect.Height));
+            int x = gameRect.Left + (gameRect.Width - size.Width) / 2;
+            int y = gameRect.Top + (gameRect.Height - size.Height) / 2;
+            ShowWindow(Handle, SwShowNoActivate);
+            SetWindowPos(Handle, gameHwnd, x, y, size.Width, size.Height, SwpNoActivate);
+            _parkedBehindGame = true;
+            if (_parkTimer is null)
+            {
+                _parkTimer = new System.Windows.Forms.Timer { Interval = 1200 };
+                _parkTimer.Tick += (_, _) => RestoreIfGameClosed();
+            }
+            _parkTimer.Start();
+            Log.Info("Окно RouteDeck убрано за окно игры и продолжает передавать кадры в кабину.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Не удалось убрать окно RouteDeck за игру: " + ex.Message);
+            return false;
+        }
+    }
+
+    private void RestoreIfGameClosed()
+    {
+        if (!_parkedBehindGame)
+        {
+            _parkTimer?.Stop();
+            return;
+        }
+        if (FindGameWindow(out _, out _)) return;
+        _parkedBehindGame = false;
+        _parkTimer?.Stop();
+        try
+        {
+            if (_parkedWindowState == FormWindowState.Maximized)
+                WindowState = FormWindowState.Maximized;
+            else
+            {
+                WindowState = FormWindowState.Normal;
+                Bounds = _parkedBounds;
+            }
+            ShowWindow(Handle, SwRestore);
+            Log.Info("Игра закрыта — окно RouteDeck возвращено на прежнее место.");
+        }
+        catch { /* ignore */ }
+    }
+
+    private static bool IsInstalledLayout()
+    {
+        var dir = AppContext.BaseDirectory.TrimEnd('\\', '/');
+        return dir.Contains("\\Programs\\RouteDeck", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_updateBusy) return;
+        _updateBusy = true;
+        try
+        {
+            var release = await UpdateService.CheckLatestAsync();
+            if (release is null)
+            {
+                if (manual)
+                    MessageBox.Show(this, $"Установлена последняя версия RouteDeck {UpdateService.CurrentVersionText()}.", "Обновления",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (!IsInstalledLayout())
+            {
+                Log.Info($"Доступно обновление RouteDeck {release.Tag}, но приложение запущено не из установленной папки — автоустановка пропущена.");
+                if (manual)
+                    MessageBox.Show(this, $"Доступна версия {release.Tag}, но RouteDeck запущен не из установленной папки — обновление можно установить вручную.",
+                        "Обновления", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            var answer = MessageBox.Show(this,
+                $"Доступна новая версия RouteDeck {release.Version} (установлена {UpdateService.CurrentVersionText()}).\n\n" +
+                "Установить сейчас? Приложение закроется, обновится и запустится снова.",
+                "Обновление RouteDeck", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+            if (answer != DialogResult.Yes) return;
+
+            var updatesDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RouteDeck", "updates");
+            Log.Info($"Скачивание обновления RouteDeck {release.Tag} ({release.Size} байт)…");
+            var zip = await UpdateService.DownloadAsync(release, updatesDir);
+            var script = UpdateService.WriteUpdaterScript(release, zip, AppContext.BaseDirectory, updatesDir);
+            UpdateService.LaunchUpdater(script);
+            Log.Info($"Обновление {release.Tag} скачано; запущен установщик, RouteDeck закрывается для замены файлов.");
+            Close();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Ошибка проверки или установки обновления: " + ex.Message);
+            if (manual)
+                MessageBox.Show(this, "Не удалось проверить или установить обновление:\n" + ex.Message, "Обновления",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _updateBusy = false;
+        }
+    }
+
+    private void StartCabinWindow(CoreWebView2Environment environment)
+    {
+        try
+        {
+            if (_cabinWindow is { IsDisposed: false }) return;
+            _cabinWindow = new CabinWindow(_host, environment);
+            _cabinWindow.FormClosed += (_, _) => _cabinWindow = null;
+            SyncCabinWindow();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Не удалось открыть окно-зеркало кабины: " + ex.Message);
+        }
+    }
+
+    private void SyncCabinWindow()
+    {
+        if (_cabinWindow is null || _cabinWindow.IsDisposed) return;
+        try
+        {
+            if (!IsHandleCreated || !Visible || WindowState == FormWindowState.Minimized)
+            {
+                if (_cabinWindow.Visible) _cabinWindow.Hide();
+                return;
+            }
+            var bounds = Bounds;
+            if (!_cabinWindow.Visible)
+            {
+                _cabinWindow.Bounds = bounds;
+                _cabinWindow.Show();
+            }
+            else if (_cabinWindow.Bounds != bounds)
+            {
+                _cabinWindow.Bounds = bounds;
+            }
+            // Keep the mirror behind the main window at all times. WGC captures
+            // occluded windows, so the user still sees the normal interface.
+            SetWindowPos(_cabinWindow.Handle, new IntPtr(HwndBottom), 0, 0, 0, 0,
+                SwpNoSize | SwpNoMove | SwpNoActivate);
+        }
+        catch { /* mirror is optional; never break the main window because of it */ }
+    }
+
     private async Task InitializeWebViewAsync()
     {
         try
         {
             var userData = Path.Combine(_host.Paths.DataDir, "WebView2");
             Directory.CreateDirectory(userData);
-            var environment = await CoreWebView2Environment.CreateAsync(null, userData);
+            // Keep the map animating while ETS 2 is in front of RouteDeck. Chromium
+            // normally throttles rAF to ~1 fps for an occluded/minimized window; at
+            // 80+ km/h the marker then advanced only a few times per second and looked
+            // like a collapsing frame rate (especially in the in-cabin mirror).
+            var browserArguments =
+                "--disable-background-timer-throttling --disable-backgrounding-occluded-windows " +
+                "--disable-renderer-backgrounding --disable-features=CalculateNativeWinOcclusion";
+            var extraArguments = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+            if (!string.IsNullOrWhiteSpace(extraArguments)) browserArguments += " " + extraArguments;
+            var environmentOptions = new CoreWebView2EnvironmentOptions
+            {
+                AdditionalBrowserArguments = browserArguments,
+            };
+            var environment = await CoreWebView2Environment.CreateAsync(null, userData, environmentOptions);
+            _environment = environment;
             await _webView.EnsureCoreWebView2Async(environment);
             var core = _webView.CoreWebView2;
             var settings = core.Settings;
@@ -130,7 +384,15 @@ public sealed class AppForm : Form
                 Log.Warn("WebView2 ProcessFailed: " + e.ProcessFailedKind);
             };
             core.Navigate(_host.Urls.LocalUrl + "&desktop=1");
-            StartFramePublisher(core);
+            // The shared-memory mirror was pre-empting the native WGC window
+            // capture even when RouteDeck was visible on a second monitor. It
+            // only manages ~8 fps, so the cabin looked dead/choppy and the
+            // capture work competed with the map. Use WGC by default; opt in to
+            // the mirror only for the minimized-window fallback experiments.
+            if (Environment.GetEnvironmentVariable("ROUTEDECK_SHARED_FRAMES") == "1")
+                StartFramePublisher(core);
+            else
+                Log.Info("Мост в кабину: используется WGC-захват окна; shared-memory зеркало отключено.");
         }
         catch (Exception ex)
         {
@@ -170,6 +432,8 @@ public sealed class AppForm : Form
         try
         {
             _framePublisher = new FramePublisher();
+            // Capture is asynchronous and guarded by _frameCaptureBusy. Keep the
+            // mirror cost modest when the user is watching the window itself.
             _frameTimer = new System.Windows.Forms.Timer { Interval = 80 };
             _frameTimer.Tick += async (_, _) => await PublishFrameAsync(core);
             _frameTimer.Start();
@@ -235,7 +499,8 @@ public sealed class AppForm : Form
         switch (action)
         {
             case "minimize":
-                WindowState = FormWindowState.Minimized;
+                if (!TryParkBehindGame())
+                    WindowState = FormWindowState.Minimized;
                 break;
             case "maximize":
                 WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
@@ -245,6 +510,9 @@ public sealed class AppForm : Form
                 break;
             case "close":
                 Close();
+                break;
+            case "check-update":
+                _ = CheckForUpdatesAsync(true);
                 break;
             case "drag":
                 if (WindowState == FormWindowState.Maximized) return;
@@ -256,6 +524,14 @@ public sealed class AppForm : Form
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == WmSysCommand && ((m.WParam.ToInt64() & 0xFFF0) == ScMinimize))
+        {
+            if (TryParkBehindGame())
+            {
+                m.Result = IntPtr.Zero;
+                return;
+            }
+        }
         if (m.Msg == WmNcHitTest && WindowState == FormWindowState.Normal)
         {
             base.WndProc(ref m);

@@ -1,0 +1,974 @@
+﻿[
+    {
+        "name":  "eu-z4",
+        "center":  [
+                       10.5,
+                       50.5
+                   ],
+        "zoom":  4,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  71543,
+                       "detail-low":  71464,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  143007,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "eu-z5",
+        "center":  [
+                       10.5,
+                       50.5
+                   ],
+        "zoom":  5,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  35177,
+                       "detail-low":  35124,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  70301,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "eu-z6",
+        "center":  [
+                       10.5,
+                       50.5
+                   ],
+        "zoom":  6,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  13950,
+                       "detail-low":  13931,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  27881,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "scand-z4",
+        "center":  [
+                       11,
+                       61
+                   ],
+        "zoom":  4,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  29337,
+                       "detail-low":  29287,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  58624,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "scand-z5",
+        "center":  [
+                       11,
+                       61
+                   ],
+        "zoom":  5,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  10385,
+                       "detail-low":  10375,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  20760,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "scand-z6",
+        "center":  [
+                       12,
+                       59.5
+                   ],
+        "zoom":  6,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  5143,
+                       "detail-low":  5138,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  10281,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "baltic-z4",
+        "center":  [
+                       24.5,
+                       57.5
+                   ],
+        "zoom":  4,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  40420,
+                       "detail-low":  40375,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  80795,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "baltic-z5",
+        "center":  [
+                       25.5,
+                       57.5
+                   ],
+        "zoom":  5,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  12850,
+                       "detail-low":  12828,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  25678,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "baltic-z6",
+        "center":  [
+                       26.5,
+                       58.3
+                   ],
+        "zoom":  6,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  3389,
+                       "detail-low":  3387,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  6776,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "baltic-z7",
+        "center":  [
+                       26.5,
+                       58.2
+                   ],
+        "zoom":  7,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  1100,
+                       "detail-low":  1098,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  2198,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "baltic-z8",
+        "center":  [
+                       25.5,
+                       57.5
+                   ],
+        "zoom":  8,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  477,
+                       "detail-road":  477,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  954,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "spb-z8",
+        "center":  [
+                       29.5,
+                       59.5
+                   ],
+        "zoom":  8,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  545,
+                       "detail-road":  545,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  1090,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "benelux-z7",
+        "center":  [
+                       5.6,
+                       50.8
+                   ],
+        "zoom":  7,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  5219,
+                       "detail-low":  5203,
+                       "detail-road-casing":  0,
+                       "detail-road":  0,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  10422,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "benelux-z8",
+        "center":  [
+                       5.6,
+                       50.8
+                   ],
+        "zoom":  8,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  1773,
+                       "detail-road":  1770,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  3543,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "benelux-z10",
+        "center":  [
+                       5.6,
+                       50.8
+                   ],
+        "zoom":  10,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  151,
+                       "detail-road":  151,
+                       "detail-ring-casing":  3,
+                       "detail-ring":  3
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  302,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "benelux-westde-z8",
+        "center":  [
+                       7.2,
+                       51.1
+                   ],
+        "zoom":  8,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  1683,
+                       "detail-road":  1682,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  3365,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-ams-rb-z11",
+        "center":  [
+                       4.6435,
+                       52.3657
+                   ],
+        "zoom":  11,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  103,
+                       "detail-road":  102,
+                       "detail-ring-casing":  1,
+                       "detail-ring":  1
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  205,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-oslo-rb-z11",
+        "center":  [
+                       10.6609,
+                       60.0885
+                   ],
+        "zoom":  11,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  40,
+                       "detail-road":  40,
+                       "detail-ring-casing":  3,
+                       "detail-ring":  3
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  80,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-stockholm-rb-z11",
+        "center":  [
+                       17.6837,
+                       59.1728
+                   ],
+        "zoom":  11,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  83,
+                       "detail-road":  83,
+                       "detail-ring-casing":  3,
+                       "detail-ring":  3
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  166,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-frankfurt-junction-z11",
+        "center":  [
+                       8.3569,
+                       50.232
+                   ],
+        "zoom":  11,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  67,
+                       "detail-road":  67,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  134,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-frankfurt-z10",
+        "center":  [
+                       8.39,
+                       50.25
+                   ],
+        "zoom":  10,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  111,
+                       "detail-road":  111,
+                       "detail-ring-casing":  1,
+                       "detail-ring":  1
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  222,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-berlin-z11",
+        "center":  [
+                       12.717,
+                       52.68
+                   ],
+        "zoom":  11,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  20,
+                       "detail-road":  20,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  40,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "node-berlin-z10",
+        "center":  [
+                       12.717,
+                       52.68
+                   ],
+        "zoom":  10,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  151,
+                       "detail-road":  151,
+                       "detail-ring-casing":  0,
+                       "detail-ring":  0
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  302,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "rb-1-z13",
+        "center":  [
+                       10.9557,
+                       49.6654
+                   ],
+        "zoom":  13,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  16,
+                       "detail-road":  16,
+                       "detail-ring-casing":  2,
+                       "detail-ring":  2
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  32,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "rb-2-z13",
+        "center":  [
+                       11.4474,
+                       47.1875
+                   ],
+        "zoom":  13,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  52,
+                       "detail-road":  52,
+                       "detail-ring-casing":  2,
+                       "detail-ring":  2
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  104,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "rb-oslo-z13",
+        "center":  [
+                       10.6609,
+                       60.0885
+                   ],
+        "zoom":  13,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  19,
+                       "detail-road":  19,
+                       "detail-ring-casing":  2,
+                       "detail-ring":  2
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  38,
+        "mapErrors":  [
+
+                      ]
+    },
+    {
+        "name":  "rb-ams-z13",
+        "center":  [
+                       4.6435,
+                       52.3657
+                   ],
+        "zoom":  13,
+        "theme":  "dark",
+        "loaded":  true,
+        "styleLoaded":  true,
+        "tiles":  true,
+        "counts":  {
+                       "detail-z23-casing":  0,
+                       "detail-z23":  0,
+                       "detail-low-casing":  0,
+                       "detail-low":  0,
+                       "detail-road-casing":  29,
+                       "detail-road":  29,
+                       "detail-ring-casing":  1,
+                       "detail-ring":  1
+                   },
+        "colors":  {
+                       "detail-z23-casing":  "#2e1f0c",
+                       "detail-z23":  "#f3a83b",
+                       "detail-low-casing":  "#2e1f0c",
+                       "detail-low":  "#f3a83b",
+                       "detail-road-casing":  "#2e1f0c",
+                       "detail-road":  "#f3a83b",
+                       "detail-ring-casing":  "#2e1f0c",
+                       "detail-ring":  "#f3a83b"
+                   },
+        "renderedTotal":  58,
+        "mapErrors":  [
+
+                      ]
+    }
+]

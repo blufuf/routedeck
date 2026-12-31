@@ -1,0 +1,7 @@
+﻿import fs from "node:fs";
+const proj=process.argv[2]; const ua="77b8b7829960000", ub="80de67536da0000";
+const disp=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/vec/ets2.geojson","utf8"));
+const skip=JSON.parse(fs.readFileSync(proj+"/research/map-audit/tmp/vec-skip/ets2.geojson","utf8"));
+const mPerDeg=111320; function nearest(lng,lat){ const cos=Math.cos(lat*Math.PI/180); let best={d:Infinity}; for(const f of disp.features){ const pr=f.properties||{}; if(pr.type!=="road"||f.geometry.type!=="LineString")continue; const c=f.geometry.coordinates; for(let j=1;j<c.length;j++){ const ax=c[j-1][0]*cos*mPerDeg, ay=c[j-1][1]*mPerDeg, bx=c[j][0]*cos*mPerDeg, by=c[j][1]*mPerDeg; const px=lng*cos*mPerDeg, py=lat*mPerDeg; const vx=bx-ax,vy=by-ay,L=vx*vx+vy*vy; let t=L>0?((px-ax)*vx+(py-ay)*vy)/L:0; t=Math.max(0,Math.min(1,t)); const d=Math.hypot(px-(ax+vx*t),py-(ay+vy*t)); if(d<best.d)best={d,prefab:pr.prefab||null,off:pr.offset||0,ll:pr.leftLanes,rl:pr.rightLanes,look:pr.lookToken,n:c.length}; } } return best; }
+const hits=skip.features.filter(f=>{const p=f.properties||{}; return (p.startNodeUid===ua&&p.endNodeUid===ub)||(p.startNodeUid===ub&&p.endNodeUid===ua);});
+for(const f of hits){ const c=f.geometry.coordinates; const mid=c[Math.floor(c.length/2)]; const n=nearest(mid[0],mid[1]); console.log("cand ll",f.properties.leftLanes,"rl",f.properties.rightLanes,"mid",mid,"nearest display",n.d.toFixed(1),{prefab:n.prefab,ll:n.ll,rl:n.rl,look:n.look,n:n.n}); }

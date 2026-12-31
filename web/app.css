@@ -576,3 +576,115 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ── Экран в кабине: только окно-зеркало RouteDeck Cabin (&cabin=1) ──────
+   Настоящий экран планшета маленький и далеко от водителя, поэтому здесь
+   четыре HUD-зоны заметно крупнее, а декоративная рамка окна (заголовок,
+   рейка разделов, кнопки) убрана. Основное окно и телефон не затрагиваются. */
+body.cabin .map-attribution { display: none; }
+body.cabin .map-fabs { transform: translateY(-50%) scale(1.2); transform-origin: right center; }
+
+/* В игровом окне на мониторе верхняя панель и цвета остаются обычными.
+   Для планшета в кабине панель обрезается и цвета корректируются уже
+   в плагине, поэтому на монитор это не влияет. */
+
+body.cabin .glass {
+  background: rgba(12, 18, 27, .90);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* Верхний левый блок: поиск + указание манёвра */
+body.cabin .search-dock { top: 16px; left: 104px; width: 354px; }
+body.cabin .search-trigger { height: 70px; padding: 0 24px; gap: 16px; border-radius: 24px; font-size: 27px; }
+body.cabin .search-trigger .icon { width: 34px; height: 34px; }
+body.cabin .search-trigger-hint { display: none; }
+body.cabin .search-panel { padding: 14px; border-radius: 26px; max-height: min(560px, calc(100vh - 120px)); }
+body.cabin .search-field { height: 62px; padding: 0 18px; border-radius: 18px; gap: 14px; }
+body.cabin .search-field input { font-size: 24px; }
+body.cabin .search-field > svg { width: 28px; height: 28px; }
+body.cabin .search-hint { font-size: 18px; padding: 18px 12px 12px; }
+body.cabin .search-empty { font-size: 18px; }
+body.cabin .search-empty strong { font-size: 21px; }
+body.cabin .suggestion { height: 42px; padding: 0 16px; font-size: 17px; }
+body.cabin .result-item { padding: 13px 14px; gap: 16px; border-radius: 18px; }
+body.cabin .result-icon { width: 52px; height: 52px; border-radius: 16px; }
+body.cabin .result-icon svg { width: 24px; height: 24px; }
+body.cabin .result-name { font-size: 23px; }
+body.cabin .result-sub { font-size: 16px; }
+body.cabin .result-kind { font-size: 13px; }
+body.cabin .search-footer { font-size: 13px; }
+
+body.cabin .maneuver-banner {
+  top: 100px; left: 104px; width: 354px; max-width: 354px;
+  padding: 12px 20px 12px 12px; gap: 14px; border-radius: 26px;
+}
+body.cabin .maneuver-icon { width: 72px; height: 72px; border-radius: 22px; }
+body.cabin .maneuver-icon svg { width: 42px; height: 42px; stroke-width: 2.4; }
+body.cabin .maneuver-copy { gap: 3px; }
+body.cabin .maneuver-copy strong { font-size: 33px; line-height: 1.06; }
+body.cabin .maneuver-copy span { font-size: 19px; white-space: normal; overflow: visible; }
+
+/* Верхний правый блок: скорость, лимит, грузовик и рейс */
+body.cabin .hud { top: 16px; right: 18px; width: 440px; padding: 20px 24px 18px; border-radius: 30px; }
+body.cabin .hud-main { gap: 16px; }
+body.cabin .hud-speed { gap: 10px; }
+body.cabin .hud-speed span { font-size: 86px; }
+body.cabin .hud-speed small { font-size: 22px; }
+body.cabin .limit-sign { width: 84px; height: 84px; border-width: 6px; font-size: 40px; }
+body.cabin .limit-wrap { gap: 6px; }
+body.cabin .limit-wrap > small { font-size: 14px; }
+body.cabin .hud-rule { margin: 16px 0 12px; }
+body.cabin .hud-details { gap: 9px; }
+body.cabin .hud-row { font-size: 21px; gap: 12px; }
+body.cabin .hud-row svg { width: 24px; height: 24px; }
+
+/* Нижний левый блок: текущий рейс / маршрут */
+body.cabin .bottom-card {
+  left: 104px; bottom: 18px; width: 354px;
+  padding: 22px 26px 20px; border-radius: 30px;
+}
+body.cabin .card-eyebrow { font-size: 15px; gap: 10px; }
+body.cabin .live-dot { width: 9px; height: 9px; }
+body.cabin .job-route { margin-top: 14px; gap: 8px; }
+body.cabin .job-cities { font-size: 36px; gap: 12px; }
+body.cabin .job-arrow { width: 26px; height: 26px; }
+body.cabin .job-cargo { font-size: 20px; }
+body.cabin .job-stats, body.cabin .route-stats { margin-top: 16px; padding-top: 16px; gap: 12px; }
+body.cabin .job-stats strong, body.cabin .route-stats strong { font-size: 34px; }
+body.cabin .job-stats span, body.cabin .route-stats span { font-size: 17px; }
+body.cabin .route-card {
+  width: var(--cabin-maneuver-width, 354px);
+  padding: 14px 16px;
+}
+body.cabin .route-card .route-card-head { display: none; }
+body.cabin .route-card .route-stats {
+  margin-top: 0; padding-top: 0; border-top: 0;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+  gap: 8px;
+}
+body.cabin .route-card .route-stats strong { font-size: 26px; }
+body.cabin .route-card .route-stats span { font-size: 13px; }
+body.cabin .route-point { min-height: 40px; font-size: 25px; gap: 14px; }
+body.cabin .route-point.from { font-size: 20px; }
+body.cabin .point-dot { width: 38px; height: 38px; border-radius: 13px; }
+body.cabin .point-dot svg { width: 20px; height: 20px; }
+body.cabin .point-line { height: 12px; margin-left: 18px; }
+body.cabin .route-card .icon-btn { width: 46px; height: 46px; border-radius: 15px; }
+
+/* Нижний правый блок: мини-плеер */
+body.cabin .music-mini {
+  right: 18px; bottom: 18px; width: 440px;
+  padding: 16px 18px 16px 16px; gap: 16px; border-radius: 30px;
+}
+body.cabin .mini-art { width: 82px; height: 82px; border-radius: 22px; }
+body.cabin .mini-art .ym-glyph { font-size: 38px; }
+body.cabin .mini-copy { gap: 2px; }
+body.cabin .mini-source { font-size: 14px; letter-spacing: .06em; }
+body.cabin .mini-title { font-size: 24px; }
+body.cabin .mini-artist { font-size: 18px; }
+body.cabin .mini-controls .icon-btn { width: 38px; height: 42px; border-radius: 13px; }
+body.cabin .mini-controls svg { width: 20px; height: 20px; }
+body.cabin .mini-play { width: 50px; height: 50px; }
+body.cabin .mini-play svg { width: 21px; height: 21px; }

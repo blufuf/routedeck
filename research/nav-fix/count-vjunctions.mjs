@@ -1,0 +1,4 @@
+﻿import fs from "node:fs";
+const proj=process.argv[2]; const descs=JSON.parse(fs.readFileSync(proj+"/research/map-vanilla/work/parser/europe-prefabDescriptions.json","utf8"));
+const v=[]; for(const d of descs){ const mp=d.mapPoints||[]; const road=mp.filter(p=>p.type==="road").length; const poly=mp.filter(p=>p.type==="polygon").length; const nodes=d.nodes?.length||0; if(road===3&&poly===0&&nodes===3) v.push(d.token); } console.log("V desc tokens",v.length,v.slice(0,20));
+const skip=JSON.parse(fs.readFileSync(proj+"/research/map-audit/tmp/vec-skip/ets2.geojson","utf8")); const set=new Set(v); let hits=0,bytes=0; const paths={}; for(const f of skip.features){ const p=f.properties||{}; if(p.prefab&&set.has(p.prefab)&&p.type==="road"){hits++; paths[p.prefabPath]=(paths[p.prefabPath]||0)+1;} } console.log("V road features",hits); const top=Object.entries(paths).sort((a,b)=>b[1]-a[1]).slice(0,12); console.log(top);

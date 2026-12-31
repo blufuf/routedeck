@@ -1,0 +1,839 @@
+{
+  "toleranceM": 3,
+  "skipPrefabRoads": 129642,
+  "full": 123775,
+  "partial": 1601,
+  "none": 4266,
+  "pointsChecked": 503384,
+  "worstGapM": null,
+  "cityStats": {
+    "firenze": {
+      "prefabRoads": 249,
+      "fullyCovered": 234,
+      "partiallyCovered": 9,
+      "uncovered": 6,
+      "sampleUncovered": [
+        {
+          "id": "762e4181dab00cbroad1",
+          "prefab": "dlc_it_34",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 22,
+          "start": [
+            10.95437,
+            43.94898
+          ]
+        },
+        {
+          "id": "762e41840fb01a8road1",
+          "prefab": "dlc_it_34",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 22.1,
+          "start": [
+            10.95962,
+            43.81979
+          ]
+        },
+        {
+          "id": "77b8c07e8f60038road2",
+          "prefab": "dlc_it_24",
+          "roadType": "freeway",
+          "ratio": 0.67,
+          "worstGap": 4.8,
+          "start": [
+            11.15584,
+            43.87089
+          ]
+        },
+        {
+          "id": "77b8c07e8f60038road3",
+          "prefab": "dlc_it_24",
+          "roadType": "freeway",
+          "ratio": 0.67,
+          "worstGap": 4.9,
+          "start": [
+            11.15553,
+            43.86915
+          ]
+        },
+        {
+          "id": "7971ec18ada0001road2",
+          "prefab": "dlc_it_24",
+          "roadType": "freeway",
+          "ratio": 0.67,
+          "worstGap": 5,
+          "start": [
+            10.9897,
+            43.74496
+          ]
+        }
+      ],
+      "maxGapM": 22.1
+    },
+    "berlin": {
+      "prefabRoads": 352,
+      "fullyCovered": 325,
+      "partiallyCovered": 2,
+      "uncovered": 25,
+      "sampleUncovered": [
+        {
+          "id": "5731ab88200f2a26road1",
+          "prefab": "mod_ger_31",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 22.2,
+          "start": [
+            12.99822,
+            52.44747
+          ]
+        },
+        {
+          "id": "5731ab88d20f31d8road0",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 110.7,
+          "start": [
+            12.95698,
+            52.47834
+          ]
+        },
+        {
+          "id": "5731ab88d20f31d8road1",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 110.3,
+          "start": [
+            12.9569,
+            52.48037
+          ]
+        },
+        {
+          "id": "5731ab890a8f9821road1",
+          "prefab": "at_1400h",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 22.2,
+          "start": [
+            13.46878,
+            52.74278
+          ]
+        },
+        {
+          "id": "5731ab89118f3c29road0",
+          "prefab": "ch_4200s",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 122.6,
+          "start": [
+            13.08517,
+            52.58674
+          ]
+        }
+      ],
+      "maxGapM": 127.9
+    },
+    "amsterdam": {
+      "prefabRoads": 104,
+      "fullyCovered": 103,
+      "partiallyCovered": 1,
+      "uncovered": 0,
+      "sampleUncovered": [
+        {
+          "id": "58442c05b7020001road2",
+          "prefab": "un_14059",
+          "roadType": "local",
+          "ratio": 0.67,
+          "worstGap": 6,
+          "start": [
+            4.64588,
+            52.35789
+          ]
+        }
+      ],
+      "maxGapM": 6
+    },
+    "rotterdam": {
+      "prefabRoads": 78,
+      "fullyCovered": 78,
+      "partiallyCovered": 0,
+      "uncovered": 0,
+      "sampleUncovered": [],
+      "maxGapM": 0
+    },
+    "munich": {
+      "prefabRoads": 258,
+      "fullyCovered": 243,
+      "partiallyCovered": 0,
+      "uncovered": 15,
+      "sampleUncovered": [
+        {
+          "id": "573123a4ec8f0713road0",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 104.8,
+          "start": [
+            11.39693,
+            48.14846
+          ]
+        },
+        {
+          "id": "573123a4ec8f0713road1",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 106.1,
+          "start": [
+            11.39461,
+            48.14713
+          ]
+        },
+        {
+          "id": "573123a5f98f1b37road0",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 111.1,
+          "start": [
+            11.59023,
+            48.23985
+          ]
+        },
+        {
+          "id": "573123a5f98f1b37road1",
+          "prefab": "at_23008",
+          "roadType": "divided",
+          "ratio": 0,
+          "worstGap": 111.6,
+          "start": [
+            11.59092,
+            48.24183
+          ]
+        },
+        {
+          "id": "573123a7a40f1a96road0",
+          "prefab": "at_2i02o",
+          "roadType": "divided",
+          "ratio": 0.33,
+          "worstGap": 4.8,
+          "start": [
+            11.57948,
+            48.24348
+          ]
+        }
+      ],
+      "maxGapM": 186.7
+    },
+    "frankfurt": {
+      "prefabRoads": 180,
+      "fullyCovered": 172,
+      "partiallyCovered": 0,
+      "uncovered": 8,
+      "sampleUncovered": [
+        {
+          "id": "49ce0de4824f24a8road0",
+          "prefab": "mod_ger_20",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 49.3,
+          "start": [
+            8.49112,
+            50.18424
+          ]
+        },
+        {
+          "id": "49ce0de4824f24a8road1",
+          "prefab": "mod_ger_20",
+          "roadType": "freeway",
+          "ratio": 0,
+          "worstGap": 248.8,
+          "start": [
+            8.49318,
+            50.1828
+          ]
+        },
+        {
+          "id": "49ce0de4b5cf0f9froad0",
+          "prefab": "mod_ger_33",
+          "roadType": "freeway",
+          "ratio": 0,
+          "worstGap": 34.5,
+          "start": [
+            8.32276,
+            50.10159
+          ]
+        },
+        {
+          "id": "49ce0de4b5cf0f9froad1",
+          "prefab": "mod_ger_33",
+          "roadType": "freeway",
+          "ratio": 0,
+          "worstGap": 36.4,
+          "start": [
+            8.31848,
+            50.10188
+          ]
+        },
+        {
+          "id": "49ce0de4d4cf0fb7road0",
+          "prefab": "mod_ger_33",
+          "roadType": "freeway",
+          "ratio": 0.33,
+          "worstGap": 33.9,
+          "start": [
+            8.35484,
+            50.23234
+          ]
+        }
+      ],
+      "maxGapM": 254
+    }
+  },
+  "uncoveredGlobal": [
+    {
+      "id": "2c253634dc4d0000road0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 35.5,
+      "start": [
+        11.46925,
+        49.73396
+      ]
+    },
+    {
+      "id": "2c253634dc4d0000road1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 34.7,
+      "start": [
+        11.47352,
+        49.7341
+      ]
+    },
+    {
+      "id": "2c259bcc034d00b2road1",
+      "prefab": "mod_ger_31",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 22.3,
+      "start": [
+        11.3844,
+        49.43044
+      ]
+    },
+    {
+      "id": "2c259bcce70d016droad1",
+      "prefab": "mod_ger_31",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 22.2,
+      "start": [
+        11.41927,
+        49.32759
+      ]
+    },
+    {
+      "id": "2c298f4cfe8d0000road0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 32.7,
+      "start": [
+        11.45009,
+        49.80936
+      ]
+    },
+    {
+      "id": "2c298f4cfe8d0000road1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 32.7,
+      "start": [
+        11.44607,
+        49.80842
+      ]
+    },
+    {
+      "id": "49ce229803cf0b48road0",
+      "prefab": "at_2i02o",
+      "roadType": "divided",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 4.9,
+      "start": [
+        10.97264,
+        49.55549
+      ]
+    },
+    {
+      "id": "49ce22980f4f0b82road0",
+      "prefab": "ger_2i03g",
+      "roadType": "divided",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 5,
+      "start": [
+        10.96816,
+        49.56183
+      ]
+    },
+    {
+      "id": "49ce2298628f05fcroad0",
+      "prefab": "ger_2i03g",
+      "roadType": "divided",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 4.9,
+      "start": [
+        10.90589,
+        49.67068
+      ]
+    },
+    {
+      "id": "49ce2298e24f056broad0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 57.3,
+      "start": [
+        11.26346,
+        49.7141
+      ]
+    },
+    {
+      "id": "49ce2298e24f056broad1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 55.4,
+      "start": [
+        11.26583,
+        49.71638
+      ]
+    },
+    {
+      "id": "49d3e35410ec0000road0",
+      "prefab": "at_23008",
+      "roadType": "divided",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 105.2,
+      "start": [
+        11.16243,
+        49.68605
+      ]
+    },
+    {
+      "id": "49d3e35410ec0000road1",
+      "prefab": "at_23008",
+      "roadType": "divided",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 112.5,
+      "start": [
+        11.16365,
+        49.68417
+      ]
+    },
+    {
+      "id": "4aed38080cec032eroad1",
+      "prefab": "mod_ger_31",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 22.3,
+      "start": [
+        10.5413,
+        49.76897
+      ]
+    },
+    {
+      "id": "4aed380854ec09f1road0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 34.3,
+      "start": [
+        10.67289,
+        49.7106
+      ]
+    },
+    {
+      "id": "4aed380854ec09f1road1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0.33,
+      "worstGap": 32.9,
+      "start": [
+        10.67344,
+        49.70788
+      ]
+    },
+    {
+      "id": "4b2b83d083ec001croad0",
+      "prefab": "mod_ger_20",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 127,
+      "start": [
+        10.71738,
+        49.59374
+      ]
+    },
+    {
+      "id": "4b2b83d083ec001croad1",
+      "prefab": "mod_ger_20",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 123.7,
+      "start": [
+        10.71514,
+        49.59504
+      ]
+    },
+    {
+      "id": "4b2b83d0f72c015croad0",
+      "prefab": "mod_ger_20",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 126.5,
+      "start": [
+        10.79586,
+        49.60687
+      ]
+    },
+    {
+      "id": "4b2b83d0f72c015croad1",
+      "prefab": "mod_ger_20",
+      "roadType": "freeway",
+      "pts": 2,
+      "ratio": 0,
+      "worstGap": 113.8,
+      "start": [
+        10.79515,
+        49.60498
+      ]
+    }
+  ],
+  "worstSamples": [
+    {
+      "id": "2c253634dc4d0000road0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 35.5,
+      "start": [
+        11.46925,
+        49.73396
+      ],
+      "end": [
+        11.46842,
+        49.73315
+      ]
+    },
+    {
+      "id": "2c253634dc4d0000road1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 34.7,
+      "start": [
+        11.47352,
+        49.7341
+      ],
+      "end": [
+        11.47448,
+        49.73334
+      ]
+    },
+    {
+      "id": "2c259bcc034d00b2road1",
+      "prefab": "mod_ger_31",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 22.3,
+      "start": [
+        11.3844,
+        49.43044
+      ],
+      "end": [
+        11.38512,
+        49.42323
+      ]
+    },
+    {
+      "id": "2c259bcce70d016droad1",
+      "prefab": "mod_ger_31",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 22.2,
+      "start": [
+        11.41927,
+        49.32759
+      ],
+      "end": [
+        11.42226,
+        49.33456
+      ]
+    },
+    {
+      "id": "2c298f4cfe8d0000road0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 32.7,
+      "start": [
+        11.45009,
+        49.80936
+      ],
+      "end": [
+        11.45052,
+        49.81029
+      ]
+    },
+    {
+      "id": "2c298f4cfe8d0000road1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 32.7,
+      "start": [
+        11.44607,
+        49.80842
+      ],
+      "end": [
+        11.44481,
+        49.80896
+      ]
+    },
+    {
+      "id": "49ce229803cf0b48road0",
+      "prefab": "at_2i02o",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 4.9,
+      "start": [
+        10.97264,
+        49.55549
+      ],
+      "end": [
+        10.97566,
+        49.56297
+      ]
+    },
+    {
+      "id": "49ce22980f4f0b82road0",
+      "prefab": "ger_2i03g",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 5,
+      "start": [
+        10.96816,
+        49.56183
+      ],
+      "end": [
+        10.96687,
+        49.55415
+      ]
+    },
+    {
+      "id": "49ce2298628f05fcroad0",
+      "prefab": "ger_2i03g",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 4.9,
+      "start": [
+        10.90589,
+        49.67068
+      ],
+      "end": [
+        10.90573,
+        49.66295
+      ]
+    },
+    {
+      "id": "49ce2298da0f05feroad0",
+      "prefab": "ger_2i03h",
+      "roadType": "divided",
+      "pts": 3,
+      "worstGap": 4.9,
+      "start": [
+        10.90583,
+        49.67443
+      ],
+      "end": [
+        10.90575,
+        49.67068
+      ]
+    },
+    {
+      "id": "49ce2298e24f056broad0",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 57.3,
+      "start": [
+        11.26346,
+        49.7141
+      ],
+      "end": [
+        11.26398,
+        49.71319
+      ]
+    },
+    {
+      "id": "49ce2298e24f056broad1",
+      "prefab": "mod_ger_33",
+      "roadType": "freeway",
+      "pts": 2,
+      "worstGap": 55.4,
+      "start": [
+        11.26583,
+        49.71638
+      ],
+      "end": [
+        11.26734,
+        49.71643
+      ]
+    },
+    {
+      "id": "49d3e124a2ec0001road0",
+      "prefab": "mod_ger_88",
+      "roadType": "divided",
+      "pts": 3,
+      "worstGap": 3.7,
+      "start": [
+        11.15998,
+        49.68294
+      ],
+      "end": [
+        11.14818,
+        49.67975
+      ]
+    },
+    {
+      "id": "49d3e124a2ec0001road1",
+      "prefab": "mod_ger_88",
+      "roadType": "divided",
+      "pts": 3,
+      "worstGap": 3.7,
+      "start": [
+        11.15849,
+        49.68522
+      ],
+      "end": [
+        11.14668,
+        49.68203
+      ]
+    },
+    {
+      "id": "49d3e124a2ec0001road2",
+      "prefab": "mod_ger_88",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 3.7,
+      "start": [
+        11.15403,
+        49.67822
+      ],
+      "end": [
+        11.15081,
+        49.68315
+      ]
+    },
+    {
+      "id": "49d3e124a2ec0001road3",
+      "prefab": "mod_ger_88",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 3.7,
+      "start": [
+        11.15759,
+        49.67918
+      ],
+      "end": [
+        11.15436,
+        49.68411
+      ]
+    },
+    {
+      "id": "49d3e35410ec0000road0",
+      "prefab": "at_23008",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 105.2,
+      "start": [
+        11.16243,
+        49.68605
+      ],
+      "end": [
+        11.16201,
+        49.68579
+      ]
+    },
+    {
+      "id": "49d3e35410ec0000road1",
+      "prefab": "at_23008",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 112.5,
+      "start": [
+        11.16365,
+        49.68417
+      ],
+      "end": [
+        11.16308,
+        49.68416
+      ]
+    },
+    {
+      "id": "49e2e46c6fac0001road0",
+      "prefab": "ch_2y008",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 3.7,
+      "start": [
+        11.01956,
+        49.6617
+      ],
+      "end": [
+        11.00869,
+        49.66057
+      ]
+    },
+    {
+      "id": "49e2e46c6fac0001road1",
+      "prefab": "ch_2y008",
+      "roadType": "divided",
+      "pts": 2,
+      "worstGap": 3.7,
+      "start": [
+        11.01895,
+        49.66414
+      ],
+      "end": [
+        11.00808,
+        49.66302
+      ]
+    }
+  ]
+}

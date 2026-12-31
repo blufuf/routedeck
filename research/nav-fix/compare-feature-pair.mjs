@@ -1,0 +1,3 @@
+﻿import fs from "node:fs";
+const proj=process.argv[2]; const ua="77b8b7829960000", ub="80de67536da0000";
+for(const [name,path] of [["display","research/map-vanilla/work/vec/ets2.geojson"],["skip","research/map-audit/tmp/vec-skip/ets2.geojson"]]){ const j=JSON.parse(fs.readFileSync(proj+"/"+path,"utf8")); const hits=j.features.filter(f=>{const p=f.properties||{}; return (p.startNodeUid===ua&&p.endNodeUid===ub)||(p.startNodeUid===ub&&p.endNodeUid===ua);}); console.log(name,"hits",hits.length); for(const f of hits){ const c=f.geometry.coordinates; console.log(" ",{ll:f.properties.leftLanes,rl:f.properties.rightLanes,off:f.properties.offset,n:c.length,first:c[0],last:c[c.length-1],len:f.properties.length}); } }

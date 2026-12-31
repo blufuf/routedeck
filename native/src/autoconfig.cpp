@@ -200,6 +200,7 @@ struct FindWindowContext
 {
     std::wstring exe;
     std::wstring title;
+    bool includeCabin{true};
     HWND best{};
     int best_score{-1};
     long long best_area{-1};
@@ -210,8 +211,6 @@ BOOL CALLBACK enum_windows_proc(HWND hwnd, LPARAM lparam)
     auto* context = reinterpret_cast<FindWindowContext*>(lparam);
 
     if (!IsWindowVisible(hwnd))
-        return TRUE;
-    if (GetWindowLongPtrW(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW)
         return TRUE;
 
     BOOL cloaked = FALSE;
@@ -230,6 +229,16 @@ BOOL CALLBACK enum_windows_proc(HWND hwnd, LPARAM lparam)
 
     const bool exe_match = !context->exe.empty() && _wcsicmp(window_process_exe(hwnd).c_str(), context->exe.c_str()) == 0;
     const bool title_match = !context->title.empty() && contains_case_insensitive(title_buffer, context->title);
+    // RouteDeck's cabin mirror is a hidden-from-taskbar tool window placed
+    // behind the main window. Prefer it when no explicit title filter is set,
+    // so the in-game display gets the large-HUD cabin layout.
+    const bool cabin_mirror = context->includeCabin && context->title.empty() && exe_match &&
+                              contains_case_insensitive(title_buffer, L"RouteDeck Cabin");
+    if (GetWindowLongPtrW(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW)
+    {
+        if (!cabin_mirror && !(title_match && !context->title.empty()))
+            return TRUE;
+    }
 
     int score = -1;
     if (!context->title.empty())
@@ -246,7 +255,7 @@ BOOL CALLBACK enum_windows_proc(HWND hwnd, LPARAM lparam)
     {
         if (!exe_match)
             return TRUE;
-        score = 2;
+        score = cabin_mirror ? 5 : 2;
     }
 
     if (score > context->best_score || (score == context->best_score && area > context->best_area))
@@ -258,11 +267,12 @@ BOOL CALLBACK enum_windows_proc(HWND hwnd, LPARAM lparam)
     return TRUE;
 }
 
-HWND find_window()
+HWND find_window(bool includeCabin = true)
 {
     FindWindowContext context;
     context.exe = widen(g_settings.window_exe);
     context.title = widen(g_settings.window_title);
+    context.includeCabin = includeCabin;
     if (context.exe.empty() && context.title.empty())
         return nullptr;
     EnumWindows(&enum_windows_proc, reinterpret_cast<LPARAM>(&context));
@@ -408,7 +418,7 @@ void register_screens()
     };
 
     if (g_settings.screen_gps)
-        add_screen(screen_type_t::GPS, "/vehicle/truck/share/gps.tobj", "/home/PrismTextureStreamer/gps.tobj", 64, 2048,
+        add_screen(screen_type_t::GPS, "/vehicle/truck/share/gps.tobj", "/home/RouteDeckBridge/gps.tobj", 64, 2048,
                    parse_path_list(g_settings.gps_aliases));
     if (g_settings.screen_dashboard)
         add_screen(screen_type_t::DASHBOARD, "/vehicle/truck/share/dashboard.tobj", "/home/PrismTextureStreamer/dashboard.tobj", 2048, 64, {});
@@ -437,7 +447,7 @@ void attach_now()
     if (!g_settings.auto_attach)
         return;
 
-    const HWND hwnd = find_window();
+    HWND hwnd = find_window();
     std::string display_name;
     bool shared_only = false;
     if (hwnd)
@@ -462,17 +472,41 @@ void attach_now()
         if (!screen.auto_managed || screen.source)
             continue;
 
-        std::unique_ptr<IContentSource> source;
-        // The WGC source creates its own D3D11 device/textures; the flag keeps our CreateTexture2D
-        // hook out of those calls (they happen on the WGC thread while we wait here).
-        g_screen_source_creation_in_progress = true;
-        if (g_settings.use_shared_memory)
-            source = sources::CreateHybridSource(hwnd, display_name.c_str(), g_settings.legacy_capture, g_settings.fps);
-        else if (g_settings.legacy_capture)
-            source = sources::CreateWindowSource(hwnd, display_name.c_str(), g_settings.fps);
-        else
-            source = sources::CreateWgcWindowSource(hwnd, display_name.c_str());
-        g_screen_source_creation_in_progress = false;
+        auto create_source_for = [&](HWND target) -> std::unique_ptr<IContentSource> {
+            std::unique_ptr<IContentSource> created;
+            // The WGC source creates its own D3D11 device/textures; the flag keeps our CreateTexture2D
+            // hook out of those calls (they happen on the WGC thread while we wait here).
+            g_screen_source_creation_in_progress = true;
+            if (g_settings.use_shared_memory)
+                created = sources::CreateHybridSource(target, display_name.c_str(), g_settings.legacy_capture, g_settings.fps);
+            else if (g_settings.legacy_capture)
+                created = sources::CreateWindowSource(target, display_name.c_str(), g_settings.fps);
+            else
+                created = sources::CreateWgcWindowSource(target, display_name.c_str());
+            g_screen_source_creation_in_progress = false;
+            return created;
+        };
+        std::unique_ptr<IContentSource> source = create_source_for(hwnd);
+
+        // If the dedicated cabin-mirror window cannot be captured (for example an
+        // older/broken WebView2), fall back to the main RouteDeck window so the
+        // screen keeps working with the normal desktop layout.
+        wchar_t chosenTitle[256]{};
+        GetWindowTextW(hwnd, chosenTitle, static_cast<int>(std::size(chosenTitle)));
+        if (!source && wcsstr(chosenTitle, L"RouteDeck Cabin") != nullptr)
+        {
+            HWND fallback = find_window(false);
+            if (fallback && fallback != hwnd)
+            {
+                const std::string fallbackName = window_title_utf8(fallback);
+                scs_logging::scs_log(0, "[RouteDeck] Cabin mirror could not be captured; falling back to main window '%s'",
+                                     fallbackName.c_str());
+                hwnd = fallback;
+                display_name = fallbackName;
+                shared_only = false;
+                source = create_source_for(hwnd);
+            }
+        }
 
         if (source)
         {

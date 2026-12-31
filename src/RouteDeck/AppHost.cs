@@ -16,7 +16,7 @@ public sealed class AppHost : IAsyncDisposable
     public IMusicService Music { get; private set; }
     public WebServer Server { get; private set; }
     public UrlInfo Urls { get; private set; }
-    public string Version => "0.2.0";
+    public string Version => UpdateService.CurrentVersionText();
     public string InstanceId { get; } = Guid.NewGuid().ToString("N");
     public int ActualPort { get; private set; }
     public bool HasDesktopForm { get; set; }
@@ -60,6 +60,7 @@ public sealed class AppHost : IAsyncDisposable
     public async Task StartAsync(CancellationToken ct = default)
     {
         Log.Info($"RouteDeck {Version} запускается. Папка данных: {Paths.DataDir}; карты: {Paths.MapsDir}; игра: {Paths.GameDir}; демо: {Options.Demo}.");
+        SyncBundledPlugin();
 
         Router = RouterFactory.Create(Paths, Options);
         if (Router is NodeMapClient nodeRouter)
@@ -107,6 +108,34 @@ public sealed class AppHost : IAsyncDisposable
         catch (Exception ex)
         {
             Log.Warn("Не удалось записать server.port: " + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// The release archive contains native/RouteDeckBridge.dll. Copy it into the
+    /// game's plugins folder when it is missing or differs from the installed one,
+    /// so an app update also updates the bridge in the game. If ETS 2 is running
+    /// the DLL is locked; the copy is skipped and retried on the next start.
+    /// </summary>
+    private void SyncBundledPlugin()
+    {
+        if (!Config.AutoInstallPlugin) return;
+        try
+        {
+            var source = Path.Combine(Paths.AppRoot, "native", "RouteDeckBridge.dll");
+            if (!File.Exists(source)) return;
+            var pluginsDir = Paths.GamePluginsDir;
+            if (!Directory.Exists(pluginsDir)) return;
+            var destination = Path.Combine(pluginsDir, "RouteDeckBridge.dll");
+            var sourceBytes = File.ReadAllBytes(source);
+            var currentBytes = File.Exists(destination) ? File.ReadAllBytes(destination) : Array.Empty<byte>();
+            if (currentBytes.AsSpan().SequenceEqual(sourceBytes)) return;
+            File.Copy(source, destination, true);
+            Log.Info("Плагин RouteDeckBridge.dll установлен или обновлён в папке игры.");
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("Не удалось обновить RouteDeckBridge.dll в папке игры (возможно, игра запущена): " + ex.Message);
         }
     }
 

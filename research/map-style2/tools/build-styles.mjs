@@ -3,23 +3,21 @@
 //
 //   node tools/build-styles.mjs
 //
-// Road strategy ("mixed"):
-//   z4–11  vec (game PMTiles, layer "ets2") is the complete base network. It is
-//          the only source that has the full geometry at these zooms, but its
-//          roadType is unreliable above z6 in several regions (Benelux: every
-//          road is "local" from z7 on) and it thins out at z11–12.
-//   z8–11  detail (route-graph roads.pmtiles, layer "roads") is drawn ON TOP as a
-//          hierarchy overlay: c3/c2 (fast roads) give the yellow trunk network,
-//          c1 (local) merges into the base local colour. It also fills in the
-//          roads the vec archive lacks at z11–12. Where detail has gaps (c1
-//          connectors missing from its z8 tiles), the vec base underneath keeps
-//          the network continuous — no more torn motorways.
-//   z12    vec is still drawn (overzoomed) together with detail, so a view is
-//          never empty where either archive has roads; z13+ only detail.
+// Road strategy (current, after the roads-display experiment):
+//   z4–13  ONE road source: vec (game PMTiles, layer "ets2"), every type=road
+//          feature, one colour. The vec SOURCE is capped at maxzoom 11: app
+//          z11 == the in-game map z12 (audit: geometry 1:1), while vec z12
+//          tiles are sparse/coarse. z12 and z13 therefore overzoom the complete
+//          z11 tiles. Widths (ROAD_W) are wider from z8 on to match the game
+//          in the app window: z8 5.0, z9 5.8, z10 6.6, z11 7.6, z12 8.6, z13 9.6;
+//          casing extra up to 1.8 at z12.
 //   z2–3   detail c3 (major roads only) — the only road data below z4.
-//   The RECOMMENDED map maxZoom is 11 (metadata roaddeck:maxzoom): the game
-//   tiles are sparse at z12 in some city areas (e.g. Brussels z12 has no roads
-//   in the archives at all), so do not let the user zoom past 11.
+//   The mapPoints-based `enriched/roads-display.pmtiles` experiment (layer
+//   "roads") was REJECTED: without lane-aware widths its Y-splits and inner
+//   ring arcs read as arrowheads/stubs/stars, worse than vec. It is not used by
+//   this style; its files live only under research/display-roads and
+//   data/maps[-vanilla]/enriched/roads-display.* as an experiment.
+//   detail/detailLow (route-graph) remain in the style for the z2–3 layers only.
 //
 // Other sources: water (fixed Natural Earth + game-positioned Iceland),
 // icelandLand (land patch over the game's Iceland roads), borders, pois, cities,
@@ -39,8 +37,14 @@ const SPRITE = '__MAPS__/vendor/sprite';
 const zExpr = (stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
 // One palette and one thickness for every road, on every zoom. Class "c" in
 // the route-graph tiles is metadata only now: no grey/brown local roads.
-const ROAD_W = [2, 1.0, 3, 1.15, 4, 1.3, 5, 1.5, 6, 1.75, 7, 2.0, 8, 2.35, 9, 2.7, 10, 3.05, 11, 3.4, 12, 3.8, 13, 4.2];
-const ROAD_CASING_EXTRA = [2, 0.55, 4, 0.65, 6, 0.8, 8, 0.95, 10, 1.1, 11, 1.2, 12, 1.3, 13, 1.4];
+// The in-game world map at its "z12" equals MapLibre z11 (512-px vector tiles).
+// Game local roads are ~10–14 px wide at 1920×1080, i.e. ~8 px fill when shown
+// in the 1280×720 app window — so the display-road fill is wider from z8 on.
+// Wider roads after the in-cabin screenshot review: the big blue arrow sat on
+// what looked like a thread. At z10.4 the fill is now ~10.5 px (was ~7.0),
+// still below the old pre-redesign widths and without changing geometry.
+const ROAD_W = [2, 1.5, 3, 1.7, 4, 2.6, 5, 3.6, 6, 4.6, 7, 5.8, 8, 7.2, 9, 8.6, 10, 10.0, 11, 11.4, 12, 12.8, 13, 14.0];
+const ROAD_CASING_EXTRA = [2, 0.7, 4, 0.9, 6, 1.1, 8, 1.35, 10, 1.7, 11, 1.9, 12, 2.1, 13, 2.3];
 
 // ───────────────────────────── palette ─────────────────────────────
 const THEMES = {
@@ -183,29 +187,36 @@ function buildStyle(t) {
   add({ id: 'country-borders', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
     paint: { 'line-color': t.border, 'line-opacity': zExpr([2, 0.3, 5, t.borderOpacity, 10, t.borderOpacity]), 'line-width': zExpr([2, 0.35, 5, 0.6, 9, 0.85, 14, 1.15]) } });
 
-  // ══ roads: one graph network, one colour, one thickness ═══════════════
-  // The graph tiles contain the complete public road network on every zoom:
-  // all roads (no class filtering), one line per carriageway pair, simple
-  // centre junctions, and real circular arcs only for roundabouts. `vec` is
-  // still used for labels/POIs but no longer draws roads: its roadType is
-  // missing/grey in whole countries and its geometry thins out at high zoom.
+  // ══ roads: full game geometry, one colour, one thickness ══════════════
+  // z4–13: the game's own generated PMTiles (`vec`, layer ets2) — every
+  // `type=road` feature, including prefab road strings, local streets and
+  // yards. No roadType filter: every road gets the same bright fill. The
+  // source is capped at native z12 so z13 overzooms the complete z12 tiles
+  // instead of using the sparse game z13 tiles. z2–3 (below vec) still comes
+  // from the route graph, because the game archive has no tiles there.
   const roadFill = t.road.fill.freeway;
   const roadCasing = t.road.casing.freeway;
+  const roadOnly = ['!=', ['get', 'r'], 1];
   add({ id: 'detail-z23-casing', type: 'line', source: 'detail', 'source-layer': 'roads', minzoom: 2, maxzoom: 4,
-    layout: roadLayout,
+    filter: roadOnly, layout: roadLayout,
     paint: { 'line-color': roadCasing, 'line-opacity': 0.95, 'line-width': zExpr(widen(ROAD_W, ROAD_CASING_EXTRA)) } });
   add({ id: 'detail-z23', type: 'line', source: 'detail', 'source-layer': 'roads', minzoom: 2, maxzoom: 4,
-    layout: roadLayout, paint: { 'line-color': roadFill, 'line-width': zExpr(ROAD_W) } });
-  add({ id: 'detail-low-casing', type: 'line', source: 'detailLow', 'source-layer': 'roads', minzoom: 4, maxzoom: 8,
-    layout: roadLayout,
+    filter: roadOnly, layout: roadLayout, paint: { 'line-color': roadFill, 'line-width': zExpr(ROAD_W) } });
+  // z4–13: the game's own generated PMTiles (`vec`, layer ets2), every
+  // type=road feature, in one colour. The source is capped at native z11: the
+  // audit showed the app z11 (== game map z12) geometry matches the game 1:1,
+  // while vec z12 tiles are sparse/coarse. z12 and z13 therefore overzoom the
+  // complete z11 tiles. (The mapPoints experiment `roads-display.pmtiles` was
+  // rejected: without lane-aware widths its Y-splits/rings read as stubs and
+  // stars, worse than vec. It is NOT used by this style.)
+  // NOTE: the mapPoints experiment is kept only under research/display-roads
+  // and data/maps/enriched/roads-display.pmtiles; do not reference it here.
+  add({ id: 'pm-road-casing', type: 'line', source: 'vec', 'source-layer': 'ets2', minzoom: 4, maxzoom: 15,
+    filter: ['==', ['get', 'type'], 'road'], layout: roadLayout,
     paint: { 'line-color': roadCasing, 'line-opacity': 0.95, 'line-width': zExpr(widen(ROAD_W, ROAD_CASING_EXTRA)) } });
-  add({ id: 'detail-low', type: 'line', source: 'detailLow', 'source-layer': 'roads', minzoom: 4, maxzoom: 8,
-    layout: roadLayout, paint: { 'line-color': roadFill, 'line-width': zExpr(ROAD_W) } });
-  add({ id: 'detail-road-casing', type: 'line', source: 'detail', 'source-layer': 'roads', minzoom: 8, maxzoom: 13,
-    layout: roadLayout,
-    paint: { 'line-color': roadCasing, 'line-opacity': 0.95, 'line-width': zExpr(widen(ROAD_W, ROAD_CASING_EXTRA)) } });
-  add({ id: 'detail-road', type: 'line', source: 'detail', 'source-layer': 'roads', minzoom: 8, maxzoom: 13,
-    layout: roadLayout, paint: { 'line-color': roadFill, 'line-width': zExpr(ROAD_W) } });
+  add({ id: 'pm-road', type: 'line', source: 'vec', 'source-layer': 'ets2', minzoom: 4, maxzoom: 15,
+    filter: ['==', ['get', 'type'], 'road'], layout: roadLayout,
+    paint: { 'line-color': roadFill, 'line-width': zExpr(ROAD_W) } });
 
   // ══ low-zoom labels (z<4) ═════════════════════════════════════════════
   // NOTE: symbol placement gives priority to layers drawn later (topmost), so the
@@ -318,25 +329,26 @@ function buildStyle(t) {
     metadata: {
       'roaddeck:theme': t.key,
       'roaddeck:minzoom': 2,
-      'roaddeck:maxzoom': 11,
+      'roaddeck:maxzoom': 13,
       'roaddeck:maxzoomStyle': 13,
       'roaddeck:pmtilesMinzoom': 4,
       'roaddeck:source-layer': 'ets2',
-      'roaddeck:roadSource': 'mixed',
       'roaddeck:roadBase': 'vec',
-      'roaddeck:roadBaseZoom': '4-12',
-      'roaddeck:detailOverlayMinzoom': 8,
-      'roaddeck:detailSoloFromZoom': 13,
+      'roaddeck:roadBaseZoom': '4-13 (native z4-11; vec source maxzoom 11, so z12/z13 overzoom the z11 tiles; app z11 == game map z12)',
+      'roaddeck:detailOverlayMinzoom': 4,
+      'roaddeck:detailSoloFromZoom': 4,
       'roaddeck:detailC3OverzoomZoom': '2-3 native, 4-7 overzoomed from z3, 8+ native',
       'roaddeck:enrichedDetail': true,
-      'roaddeck:notes': 'Roads: vec (PMTiles layer ets2) is the complete base network on z4-12; detail (enriched/roads.pmtiles layer roads, classes c=3/2/1) is a hierarchy overlay from z8 and the only road layer from z13; below z8 the c3 (fast road) class is drawn from z2-3 tiles (native z2-3, overzoomed z4-7 via source detailLow maxzoom 3). Vec roadType is unreliable from z7 in some regions (all local), so do not hide detail. Recommended map maxZoom = 11 (metadata roaddeck:maxzoom): z12+ can be empty in sparse areas because the game tiles themselves have no roads there. Ferries: vendor/basemap/ferries-sea.geojson (game links clipped to open water; z<7 only; vec train/ferry lines are not drawn). Water: vendor/basemap/water-fixed.geojson (NE 10m, real-Iceland hole warped to the game position) plus icelandLand patch (vendor/basemap/iceland-land.geojson). URL tokens: __PMTILES_URL__, __MAPS__/..., vendor/... .',
+      'roaddeck:roadSource': 'vec',
+      'roaddeck:roadSourceMaxzoom': 11,
+      'roaddeck:notes': 'Roads z4-13: the full game-generated PMTiles (vec, layer ets2), every type=road feature — local streets, prefab road strings, yards and interchanges — drawn in one colour (#f3a83b dark / #ffad2c light). No roadType filter. The vec SOURCE is capped at maxzoom 11: app z11 equals the in-game map z12 (1:1 geometry per audit); vec z12 tiles are sparse/coarse, so z12 and z13 overzoom the complete z11 tiles. Widths are wider from z8 on to match the game in the window (ROAD_W: z8 5.0, z9 5.8, z10 6.6, z11 7.6, z12 8.6, z13 9.6; casing extra up to 1.8 at z12). The mapPoints-based roads-display.pmtiles experiment was rejected (Y-splits/rings read as stubs/stars without lane-aware widths) and is not used here. z2-3 (below vec): route-graph tiles, all roads, same style. Ferries: vendor/basemap/ferries-sea.geojson (game links clipped to open water; z<7 only; vec train/ferry lines are not drawn). Water: vendor/basemap/water-fixed.geojson (NE 10m, real-Iceland hole warped to the game position) plus icelandLand patch (vendor/basemap/iceland-land.geojson). URL tokens: __PMTILES_URL__, __MAPS__/..., vendor/... .',
     },
     center: [10.5, 50.5], zoom: 4.2,
     glyphs: GLYPHS,
     sprite: SPRITE,
     sources: {
-      vec: { type: 'vector', url: PMTILES_URL, attribution: 'TruckDash / TruckSim Maps (GPL-3.0-or-later), MapLibre GL JS, PMTiles' },
-      detail: { type: 'vector', url: 'pmtiles://__MAPS__/enriched/roads.pmtiles', attribution: 'RoadDeck route graph (TruckDash / TruckSim Maps, GPL-3.0-or-later)' },
+      vec: { type: 'vector', url: PMTILES_URL, maxzoom: 11, attribution: 'TruckDash / TruckSim Maps (GPL-3.0-or-later), MapLibre GL JS, PMTiles' },
+      detail: { type: 'vector', url: 'pmtiles://__MAPS__/enriched/roads.pmtiles', maxzoom: 3, attribution: 'RoadDeck route graph (TruckDash / TruckSim Maps, GPL-3.0-or-later)' },
       detailLow: { type: 'vector', url: 'pmtiles://__MAPS__/enriched/roads.pmtiles', maxzoom: 3, attribution: 'RoadDeck route graph (TruckDash / TruckSim Maps, GPL-3.0-or-later)' },
       water: { type: 'geojson', data: '__MAPS__/vendor/basemap/water-fixed.geojson' },
       icelandLand: { type: 'geojson', data: '__MAPS__/vendor/basemap/iceland-land.geojson' },

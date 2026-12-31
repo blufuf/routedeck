@@ -73,7 +73,84 @@ export function decodePrefabsBin(ab, nNodes, nEdges) {
   const dv = new DataView(ab);
   if (dv.getUint32(0, false) !== 0x54445046 || dv.getUint32(4, true) !== 1) return null;
   if (dv.getUint32(8, true) !== nNodes || dv.getUint32(12, true) !== nEdges) return null;
-  return new Uint8Array(ab, 16, nEdges).slice();
+  const pad = (k) => (k + 3) & ~3;
+  const color = new Uint8Array(ab, 16, nEdges).slice();
+  // Optional sections follow the colour array: "TDRB" (edges of prefabs whose
+  // description is a roundabout), then "TDSG" (traffic lights / level crossings).
+  let roundabout = null;
+  const rb = 16 + pad(nEdges);
+  if (ab.byteLength >= rb + 8 && dv.getUint32(rb, false) === 0x54445242) {
+    const n = dv.getUint32(rb + 4, true);
+    if (n === nEdges && ab.byteLength >= rb + 8 + n) roundabout = new Uint8Array(ab, rb + 8, n).slice();
+  }
+  return { color, roundabout };
+}
+
+/**
+ * Full road geometry overlay ("TDVG" v1):
+ *   u32 version, u32 nEdges, u32 nRecords, u32 nPoints;
+ *   u32 edgeIndex[nRecords]; u32 pointOffset[nRecords + 1];
+ *   i32 x10[nPoints], i32 y10[nPoints] (game metres * 10).
+ * The overlay is generated from the same vec road lines the map draws, so a
+ * route edge can follow the real curve instead of the coarse graph chord.
+ */
+export function decodeGeometryOverlay(ab, nEdges) {
+  if (!ab || ab.byteLength < 20) return null;
+  const dv = new DataView(ab);
+  if (dv.getUint32(0, false) !== 0x54445647 || dv.getUint32(4, true) !== 1) return null;
+  if (dv.getUint32(8, true) !== nEdges) return null;
+  const nRecords = dv.getUint32(12, true), nPoints = dv.getUint32(16, true);
+  const need = 20 + 4 * nRecords + 4 * (nRecords + 1) + 8 * nPoints;
+  if (ab.byteLength < need) return null;
+  let off = 20;
+  const edgeIndex = new Uint32Array(ab, off, nRecords).slice(); off += 4 * nRecords;
+  const pointOff = new Uint32Array(ab, off, nRecords + 1).slice(); off += 4 * (nRecords + 1);
+  const points = new Float64Array(nPoints * 2);
+  for (let i = 0; i < nPoints * 2; i++) points[i] = dv.getInt32(off + 4 * i, true) / 10;
+  let prev = -1;
+  for (let r = 0; r < nRecords; r++) {
+    if (edgeIndex[r] <= prev || edgeIndex[r] >= nEdges) return null;
+    if (pointOff[r + 1] < pointOff[r] || pointOff[r + 1] > nPoints) return null;
+    prev = edgeIndex[r];
+  }
+  if (pointOff[0] !== 0 || pointOff[nRecords] !== nPoints) return null;
+  return { nEdges, nRecords, nPoints, edgeIndex, pointOff, points };
+}
+
+/** Replace graph midpoints by the full vec geometry where an overlay record exists. */
+export function applyGeometryOverlay(graph, ov) {
+  if (!ov || ov.nEdges !== graph.ne) return false;
+  const recOf = new Int32Array(graph.ne).fill(-1);
+  for (let r = 0; r < ov.nRecords; r++) recOf[ov.edgeIndex[r]] = r;
+  let total = 0;
+  for (let e = 0; e < graph.ne; e++) {
+    const r = recOf[e];
+    total += r >= 0 ? ov.pointOff[r + 1] - ov.pointOff[r] : graph.midOff[e + 1] - graph.midOff[e];
+  }
+  const newOff = new Uint32Array(graph.ne + 1);
+  const newXY = new Float64Array(total * 2);
+  let p = 0;
+  for (let e = 0; e < graph.ne; e++) {
+    const r = recOf[e];
+    if (r >= 0) {
+      const a = ov.pointOff[r], b = ov.pointOff[r + 1];
+      for (let i = a; i < b; i++, p++) {
+        newXY[2 * p] = ov.points[2 * i];
+        newXY[2 * p + 1] = ov.points[2 * i + 1];
+      }
+    } else {
+      const a = graph.midOff[e], b = graph.midOff[e + 1];
+      for (let i = a; i < b; i++, p++) {
+        newXY[2 * p] = graph.midXY[2 * i];
+        newXY[2 * p + 1] = graph.midXY[2 * i + 1];
+      }
+    }
+    newOff[e + 1] = p;
+  }
+  graph.midOff = newOff;
+  graph.midXY = newXY;
+  graph.nMid = p;
+  return true;
 }
 
 // "TDLN" v1: keys[n], lanes/mask/turn[n] (each padded to 4), arrows[8*n].
@@ -128,7 +205,12 @@ export class RouteGraph {
   constructor(decoded, opts = {}) {
     Object.assign(this, decoded);
     this.edgeT = opts.edgeT || null;
-    this.prefabs = opts.prefabs || null;
+    // decodePrefabsBin returns { color, roundabout }; keep accepting a bare
+    // colour array for callers that construct a graph manually (tests).
+    const pd = opts.prefabs || null;
+    this.prefabs = pd && pd.color ? pd.color : pd;
+    this.prefabRoundabout = pd && pd.roundabout ? pd.roundabout : null;
+    this.sharedPrefabNodes = opts.sharedPrefabNodes || null;
     this.lanes = opts.lanes || null;
     this.source = opts.source || null;
     this._buildAdjacency();
@@ -145,15 +227,26 @@ export class RouteGraph {
     const primary = v3 && v3.length ? v3 : legacy;
     if (!primary) throw new Error(`route graph not found in ${dataDir} (${prefix}-v3.bin / ${prefix}.bin)`);
     const decoded = decodeRouteGraphBin(toAb(primary));
+    const geometry = read(`${prefix}-geometry.bin`);
+    if (geometry) {
+      const ov = decodeGeometryOverlay(toAb(geometry), decoded.ne);
+      if (ov) applyGeometryOverlay(decoded, ov);
+    }
     let edgeT = null;
     const times = read(`${prefix}-times.bin`);
     if (times) edgeT = decodeTimesBin(toAb(times), decoded.n, decoded.ne);
     const prefabs = read(`${prefix}-prefabs.bin`);
     const lanes = read(`${prefix}-lanes.bin`);
+    const sharedNodes = read(`${prefix}-shared-nodes.json`);
+    let sharedPrefabNodes = null;
+    if (sharedNodes) {
+      try { sharedPrefabNodes = new Set(JSON.parse(sharedNodes.toString('utf8'))); } catch { sharedPrefabNodes = null; }
+    }
     return new RouteGraph(decoded, {
       edgeT,
       prefabs: prefabs ? decodePrefabsBin(toAb(prefabs), decoded.n, decoded.ne) : null,
       lanes: lanes ? decodeLanesBin(toAb(lanes), decoded.n, decoded.ne) : null,
+      sharedPrefabNodes,
       source: v3 && v3.length ? `${prefix}-v3.bin` : `${prefix}.bin`,
     });
   }
@@ -338,7 +431,7 @@ export class RouteGraph {
     for (const e of edges) { distanceMeters += edgeM[e]; timeSeconds += secOf(e); if (edgeF[e] & 1) ferryMeters += edgeM[e]; }
     for (let i = 1; i < points.length; i++) geometryMeters += Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
 
-    const steps = buildSteps(points, degree, edgeF);
+    const steps = buildSteps(points, this);
     const polyline = points.map(p => [p.lng, p.lat]);
     return {
       profile: byTime ? 'fastest' : 'shortest',
@@ -361,33 +454,469 @@ export class RouteGraph {
   }
 }
 
-/** Basic maneuver list: depart, turns at junctions (degree >= 3), arrive. */
-function buildSteps(points, degree, edgeF) {
+// Graph-aware maneuver detection parameters (world metres / degrees).
+const STEP_LOOK_M = 10;            // heading is measured this far along an edge from the junction
+const STEP_EXIT_MAX_DEG = 70;       // at a real junction a gentle branch = keep/exit, a sharp one = turn
+const STEP_EXIT_MERGE_M = 70;       // consecutive same-side exit steps closer than this are one junction
+const STEP_MAINLINE_TOL_DEG = 2;    // another branch must be at least this much straighter than the chosen one
+const STEP_LOOP_AHEAD_M = 160;      // look this far ahead for a loop ramp ...
+const STEP_LOOP_MIN_TURN = 100;     // ... with at least this much cumulative heading change
+const STEP_LOOP_CHORD_RATIO = 0.65; // ... and coming back close to the junction (chord / path length)
+const STEP_FINAL_TURN_M = 150;      // an exit-like step this close to the route end is the entrance turn
+const STEP_HIGHWAY_MIN_SPEED_KPH = 70; // incoming edge must be at least this fast to call the branch an exit
+const STEP_URBAN_RADIUS_M = 500;    // dense junction network around a node means city / industrial zone
+const STEP_URBAN_JUNCTIONS_MIN = 15;
+const PREFAB_EXIT_RADIUS_M = 40;    // ring exit nodes this close to the prefab run polyline count as passed exits
+const RING_MAX_PERIMETER = 380;     // largest roundabout ring accepted
+const RING_MAX_NODES = 16; // ring chains may contain many degree-2 nodes (Firenze ring has 12 nodes)
+const RING_RADIUS_MIN = 8, RING_RADIUS_MAX = 90, RING_DEV_MAX = 0.3;
+
+/**
+ * Build the maneuver list for a route.
+ *
+ * A maneuver only exists where the route makes a DECISION in the road graph:
+ *  - at a junction (`degree >= 3`) the route changes to another edge and there is at least one
+ *    other outgoing branch besides the way back and the chosen edge (a real fork / exit / turn);
+ *  - the route reverses along the same edge (dead end / explicit U-turn);
+ *  - the route enters and leaves a small circular cycle of junctions (roundabout).
+ *
+ * Plain curvature is NOT a maneuver: a road that simply bends (degree-2 nodes, prefab midpoints
+ * with no outgoing alternative) never produces a step, however sharp the bend is. This is
+ * intentional — the card must stay silent on a single road until the next real junction.
+ *
+ * At a real fork the kind is decided by comparing the chosen branch with the STRAIGHTEST
+ * alternative (the continuation of the mainline):
+ *  - route leaves the mainline onto a branch (an alternative is at least 2° straighter than the
+ *    chosen arc) with |delta| ≤ 70° → `exit` right/left ("Держитесь правее/левее, съезд"), even
+ *    when the branch initially goes almost straight (|delta| < 22°) or later loops;
+ *  - route follows the straightest branch → mainline: no exit (gentle bends are not maneuvers);
+ *  - a branch that loops back to the junction (cloverleaf / loop ramp) → `exit` even when its
+ *    initial heading is almost collinear with the mainline; never `uturn`;
+ *  - |delta| > 70° → `turn` / `sharp` / `uturn` (true reverse only).
+ *
+ * Roundabouts are detected from the graph (a short circular cycle of nodes, including degree-2
+ * nodes of the ring chain; only entry/exit nodes may have degree 3+). The entry step
+ * gets `type: 'roundabout'` and `exitNumber: N`, where N counts the exits passed along the
+ * direction of travel, including the exit taken.
+ *
+ * Coordinates are ETS2 world x/z (east+, south+), the map is north-up. Bearing grows clockwise,
+ * therefore a positive delta (hout - hin) is RIGHT and a negative one is LEFT.
+ *
+ * `graph` is the RouteGraph instance (adjacency, degrees, nodes, edge midpoints).
+ * Exported for unit tests (research/nav-fix).
+ */
+export function buildSteps(points, graph) {
   if (!points.length) return [];
-  // cumulative geometric distance
-  const cum = new Float64Array(points.length);
-  for (let i = 1; i < points.length; i++) cum[i] = cum[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
-  const steps = [{ index: 0, type: 'depart', direction: null, angleDeg: 0, distanceMeters: 0, cumDistanceMeters: 0, x: points[0].x, z: points[0].z, lng: points[0].lng, lat: points[0].lat, node: points[0].node }];
-  let lastStepIndex = 0;
-  for (let i = 1; i < points.length - 1; i++) {
+  const n = points.length;
+  const cum = new Float64Array(n);
+  for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
+  const total = cum[n - 1] || 0;
+  const makeStep = (i, extra) => ({
+    index: i, distanceMeters: 0, cumDistanceMeters: cum[i],
+    x: points[i].x, z: points[i].z, lng: points[i].lng, lat: points[i].lat, node: points[i].node,
+    ...extra,
+  });
+  const out = [makeStep(0, { type: 'depart', direction: null, angleDeg: 0 })];
+  if (n === 1) return [...out, makeStep(0, { type: 'arrive', direction: null, angleDeg: 0 })];
+
+  const hasGraph = graph && graph.csr && graph.adjTo && graph.adjEdge && graph.degree && graph.nodes;
+  const moves = hasGraph && total > 0 ? detectJunctionManeuvers(points, cum, total, graph) : [];
+  for (const m of moves) out.push(makeStep(m.index, {
+    type: m.type, direction: m.direction, angleDeg: m.angleDeg,
+    ...(m.exitNumber != null ? { exitNumber: m.exitNumber } : {}),
+  }));
+  const last = n - 1;
+  if (last > 0) out.push(makeStep(last, { type: 'arrive', direction: null, angleDeg: 0 }));
+  // Leg lengths in world metres from the previous maneuver (kept for diagnostics / old clients).
+  for (let k = 1; k < out.length; k++) out[k].distanceMeters = out[k].cumDistanceMeters - out[k - 1].cumDistanceMeters;
+  return out;
+}
+
+/** Heading of the first `dist` metres of a directed graph arc (node -> adjacent node). */
+function arcHeading(graph, node, arcIndex, dist = STEP_LOOK_M) {
+  const { adjEdge, adjTo, adjRev, midOff, midXY, nodes } = graph;
+  const e = adjEdge[arcIndex], rev = adjRev[arcIndex] === 1;
+  const nx = nodes[2 * node], nz = nodes[2 * node + 1];
+  const xs = [], zs = [];
+  if (!rev) for (let m = midOff[e]; m < midOff[e + 1]; m++) { xs.push(midXY[2 * m]); zs.push(midXY[2 * m + 1]); }
+  else for (let m = midOff[e + 1] - 1; m >= midOff[e]; m--) { xs.push(midXY[2 * m]); zs.push(midXY[2 * m + 1]); }
+  const nb = adjTo[arcIndex];
+  xs.push(nodes[2 * nb]); zs.push(nodes[2 * nb + 1]);
+  let acc = 0, px = nx, pz = nz;
+  for (let j = 0; j < xs.length; j++) {
+    const len = Math.hypot(xs[j] - px, zs[j] - pz);
+    if (acc + len >= dist && len > 0) {
+      const f = (dist - acc) / len;
+      return bearingOf(nx, nz, px + (xs[j] - px) * f, pz + (zs[j] - pz) * f);
+    }
+    acc += len; px = xs[j]; pz = zs[j];
+  }
+  return bearingOf(nx, nz, xs[xs.length - 1], zs[zs.length - 1]);
+}
+
+/** Does a small closed cycle of junctions look like a circular ring (roundabout)? */
+export function ringGeometry(graph, cycleNodes, cycleEdges) {
+  const xs = [], zs = [];
+  for (const v of cycleNodes) { xs.push(graph.nodes[2 * v]); zs.push(graph.nodes[2 * v + 1]); }
+  for (const e of cycleEdges) for (let m = graph.midOff[e]; m < graph.midOff[e + 1]; m++) { xs.push(graph.midXY[2 * m]); zs.push(graph.midXY[2 * m + 1]); }
+  if (xs.length < 3) return null;
+  let cx = 0, cz = 0;
+  for (let i = 0; i < xs.length; i++) { cx += xs[i]; cz += zs[i]; }
+  cx /= xs.length; cz /= zs.length;
+  let radius = 0;
+  for (let i = 0; i < xs.length; i++) radius += Math.hypot(xs[i] - cx, zs[i] - cz);
+  radius /= xs.length;
+  if (!(radius >= RING_RADIUS_MIN && radius <= RING_RADIUS_MAX)) return null;
+  let dev = 0;
+  for (let i = 0; i < xs.length; i++) dev = Math.max(dev, Math.abs(Math.hypot(xs[i] - cx, zs[i] - cz) - radius));
+  if (dev > radius * RING_DEV_MAX) return null;
+  return { cx, cz, radius };
+}
+
+function hasOffRingArc(graph, node, nodeSet) {
+  for (let k = graph.csr[node]; k < graph.csr[node + 1]; k++) if (!nodeSet.has(graph.adjTo[k])) return true;
+  return false;
+}
+
+/** Speed modelled by the graph for an edge (edgeM / (edgeS + edgeT/10)), km/h; NaN if unknown. */
+function graphEdgeSpeedKph(graph, edge) {
+  if (edge == null || !graph.edgeS) return NaN;
+  const sec = graph.edgeS[edge] + (graph.edgeT ? graph.edgeT[edge] / 10 : 0);
+  return sec > 0 && graph.edgeM[edge] > 0 ? (graph.edgeM[edge] / sec) * 3.6 : NaN;
+}
+
+/**
+ * Number of graph junctions (degree >= 3) within STEP_URBAN_RADIUS_M of a node. A dense street
+ * network means a city / industrial area where branches are ordinary turns, not highway exits.
+ * Cached per node on the graph (routes share it).
+ */
+function junctionDensity(graph, node) {
+  const cache = graph._junctionDensityCache || (graph._junctionDensityCache = new Map());
+  if (cache.has(node)) return cache.get(node);
+  const x = graph.nodes[2 * node], z = graph.nodes[2 * node + 1];
+  const r2 = STEP_URBAN_RADIUS_M * STEP_URBAN_RADIUS_M;
+  let count = 0;
+  for (let v = 0; v < graph.n; v++) {
+    if (v === node || graph.degree[v] < 3) continue;
+    const dx = graph.nodes[2 * v] - x, dz = graph.nodes[2 * v + 1] - z;
+    if (dx * dx + dz * dz <= r2) count++;
+  }
+  cache.set(node, count);
+  return count;
+}
+
+/**
+ * Find the roundabout ring that starts with the chosen outgoing arc of `startNode`.
+ * Returns { nodeSet, cx, cz, radius } or null. Ring nodes may have degree 2: real roundabouts
+ * are often modelled as chains like 163315(d3)-163324(d3)-163343(d2)-163337(d2)-... where only
+ * the entry/exit nodes have degree 3. The cycle may therefore contain ANY node with degree >= 2,
+ * and the circle check uses all nodes and midpoints of the whole chain. After finding one
+ * circular cycle the node set is expanded to neighbouring junction nodes (degree >= 3) that
+ * lie on the same circle (bounded by 2.4 × radius and short edges).
+ */
+export function findRoundaboutRing(graph, startNode, firstArc) {
+  const { csr, adjEdge, adjTo, edgeM, degree } = graph;
+  const firstNext = adjTo[firstArc], firstEdge = adjEdge[firstArc];
+  if (degree[firstNext] < 2) return null;
+  const pathNodes = [startNode, firstNext], pathEdges = [firstEdge];
+  const visited = new Set(pathNodes);
+  let states = 0, ring = null;
+  const dfs = (cur, length) => {
+    if (ring || states++ > 12000) return;
+    for (let k = csr[cur]; k < csr[cur + 1]; k++) {
+      const e = adjEdge[k], nb = adjTo[k];
+      if (nb === startNode) {
+        if (pathNodes.length >= 3) {
+          const perimeter = length + edgeM[e];
+          const geo = ringGeometry(graph, pathNodes, [...pathEdges, e]);
+          if (geo) {
+            let junctions = 0;
+            for (const v of pathNodes) if (degree[v] >= 3) junctions++;
+            // A ring consisting only of junctions is the classic roundabout. A ring that also
+            // contains degree-2 chain nodes must be a real multi-node circle with several
+            // junctions; this rejects tiny triangular slip loops (2 junctions + 1 degree-2 node)
+            // that otherwise look circular enough.
+            const classic = junctions === pathNodes.length && perimeter >= 80 && geo.radius >= 12;
+            const mixedChain = junctions >= 3 && pathNodes.length >= 5 && perimeter >= 80 && geo.radius >= 12;
+            if (classic || mixedChain) { ring = { ...geo, cycleNodes: pathNodes.slice() }; return; }
+          }
+        }
+        continue;
+      }
+      if (degree[nb] < 2 || visited.has(nb) || pathNodes.length >= RING_MAX_NODES) continue;
+      if (length + edgeM[e] > RING_MAX_PERIMETER) continue;
+      visited.add(nb); pathNodes.push(nb); pathEdges.push(e);
+      dfs(nb, length + edgeM[e]);
+      if (ring) return;
+      pathEdges.pop(); pathNodes.pop(); visited.delete(nb);
+    }
+  };
+  dfs(firstNext, edgeM[firstEdge]);
+  if (!ring) return null;
+
+  // A real roundabout is often modelled with inner and outer lane nodes: collect them all.
+  const nodeSet = new Set(ring.cycleNodes);
+  const queue = ring.cycleNodes.slice();
+  const maxR = ring.radius * 2.4;
+  while (queue.length) {
+    const v = queue.pop();
+    for (let k = csr[v]; k < csr[v + 1]; k++) {
+      const e = adjEdge[k], nb = adjTo[k];
+      if (nodeSet.has(nb) || degree[nb] < 3 || edgeM[e] > 90) continue;
+      if (Math.hypot(graph.nodes[2 * nb] - ring.cx, graph.nodes[2 * nb + 1] - ring.cz) > maxR) continue;
+      let onRing = true;
+      for (let m = graph.midOff[e]; m < graph.midOff[e + 1]; m++) {
+        if (Math.hypot(graph.midXY[2 * m] - ring.cx, graph.midXY[2 * m + 1] - ring.cz) > maxR) { onRing = false; break; }
+      }
+      if (!onRing) continue;
+      nodeSet.add(nb); queue.push(nb);
+    }
+  }
+  ring.nodeSet = nodeSet;
+  return ring;
+}
+
+/**
+ * Runs of route edges that belong to a prefab roundabout (TDRB mark, graph.prefabRoundabout[e] = 1).
+ * A run starts at the route point whose outgoing edge is the first marked edge and ends at the
+ * route point reached by the last marked edge (the exit node, where the next edge is unmarked).
+ */
+function prefabRoundaboutRuns(points, graph) {
+  const marks = graph.prefabRoundabout;
+  if (!marks) return [];
+  const runs = [], n = points.length;
+  let i = 0;
+  while (i < n - 1) {
+    const e = points[i + 1] ? points[i + 1].edge : null;
+    if (e == null || marks[e] !== 1) { i++; continue; }
+    const start = i;
+    let j = i + 1;
+    while (j < n && points[j].edge != null && marks[points[j].edge] === 1) j++;
+    runs.push({ start, end: j - 1, color: graph.prefabs ? graph.prefabs[e] : null });
+    i = j;
+  }
+  return runs;
+}
+
+/**
+ * Number of exits passed while traversing a prefab roundabout run.
+ * Physical nodes of the ring are graph nodes connected by edges of the same prefab colour; an
+ * exit is a ring node with an edge of another colour (including 0). The route's entry node is
+ * not counted; the exit node and intermediate exit nodes lying next to the driven run polyline
+ * (≤ PREFAB_EXIT_RADIUS_M) are counted. Falls back to 1 when nothing can be counted.
+ */
+function prefabRoundaboutExitCount(graph, points, run) {
+  const color = run.color;
+  const entryNode = points[run.start] ? points[run.start].node : null;
+  const exitNode = points[run.end] ? points[run.end].node : null;
+  if (color == null || !graph.prefabs || (entryNode == null && exitNode == null)) return 1;
+  const ring = new Set(), queue = [];
+  for (const v of [exitNode, entryNode]) if (v != null && !ring.has(v)) { ring.add(v); queue.push(v); }
+  while (queue.length && ring.size < 500) {
+    const v = queue.pop();
+    for (let k = graph.csr[v]; k < graph.csr[v + 1]; k++) {
+      const e = graph.adjEdge[k], nb = graph.adjTo[k];
+      if (ring.has(nb) || graph.prefabs[e] !== color) continue;
+      if (color === 0 && !(graph.prefabRoundabout && graph.prefabRoundabout[e] === 1)) continue;
+      ring.add(nb); queue.push(nb);
+    }
+  }
+  const distToRun = (x, z) => {
+    let best = Infinity;
+    for (let i = run.start + 1; i <= run.end; i++) {
+      const a = points[i - 1], b = points[i];
+      const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+      let t = l2 > 0 ? ((x - a.x) * dx + (z - a.z) * dz) / l2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      best = Math.min(best, Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)));
+    }
+    return best;
+  };
+  let count = 0;
+  for (const v of ring) {
+    if (v === entryNode) continue;
+    let external = false;
+    for (let k = graph.csr[v]; k < graph.csr[v + 1]; k++) {
+      if (graph.prefabs[graph.adjEdge[k]] !== color) { external = true; break; }
+    }
+    // An exit arm can be an attached prefab whose own nodes are not present in
+    // the graph; the ring node is then shared with that prefab instance.
+    if (!external && graph.sharedPrefabNodes?.has(v)) external = true;
+    if (!external) continue;
+    if (distToRun(graph.nodes[2 * v], graph.nodes[2 * v + 1]) <= PREFAB_EXIT_RADIUS_M) count++;
+  }
+  return Math.max(1, count);
+}
+
+/** Graph junction detection: returns [{index, type, direction, angleDeg, exitNumber?}]. */
+function detectJunctionManeuvers(points, cum, total, graph) {
+  const n = points.length;
+  const { csr, adjEdge, adjTo, degree } = graph;
+  const pointAt = (s) => {
+    if (s <= 0) return points[0];
+    if (s >= total) return points[n - 1];
+    let lo = 0, hi = n - 1;
+    while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+    const p = points[lo], q = points[lo + 1], len = cum[lo + 1] - cum[lo];
+    const f = len > 0 ? (s - cum[lo]) / len : 0;
+    return { x: p.x + (q.x - p.x) * f, z: p.z + (q.z - p.z) * f };
+  };
+  const nextNodeIndex = (from) => { for (let j = from + 1; j < n; j++) if (points[j].node != null) return j; return -1; };
+  const prevNodeIndex = (from) => { for (let j = from - 1; j >= 0; j--) if (points[j].node != null) return j; return -1; };
+  const findArc = (node, edge, target) => {
+    for (let k = csr[node]; k < csr[node + 1]; k++) if (adjEdge[k] === edge && adjTo[k] === target) return k;
+    return -1;
+  };
+  const loopInfo = (i) => {
+    const remain = total - cum[i];
+    if (remain < 50) return { isLoop: false, abs: 0, net: 0 };
+    const sx = points[i].x, sz = points[i].z;
+    let prevH = null, abs = 0, net = 0, minRatio = Infinity;
+    const maxS = Math.min(STEP_LOOP_AHEAD_M, remain);
+    for (let s = 0; s + 10 <= maxS + 1e-6; s += 10) {
+      const a = pointAt(cum[i] + s), b = pointAt(cum[i] + s + 10);
+      const h = bearingOf(a.x, a.z, b.x, b.z);
+      if (prevH !== null) { const d = normAngle(h - prevH); abs += Math.abs(d); net += d; }
+      prevH = h;
+      const d = s + 10;
+      if (d >= 50) minRatio = Math.min(minRatio, Math.hypot(b.x - sx, b.z - sz) / d);
+    }
+    return { isLoop: abs >= STEP_LOOP_MIN_TURN && minRatio <= STEP_LOOP_CHORD_RATIO, abs, net };
+  };
+
+  // Prefab roundabout runs (TDRB): the geometric cycle finder cannot see these (parallel edges
+  // between prefab nodes), so they are handled explicitly before any geometry-based detection.
+  const prefabRuns = prefabRoundaboutRuns(points, graph);
+  const prefabRunByStart = new Map(prefabRuns.map(r => [r.start, r]));
+  const results = [];
+  let skipUntil = prefabRuns.length && prefabRuns[0].start === 0 ? prefabRuns[0].end : -1;
+  let lastExit = null;
+  for (let i = 1; i < n - 1; i++) {
+    if (i <= skipUntil) continue;
+    const prefabRun = prefabRunByStart.get(i);
+    if (prefabRun) {
+      // Route starts already inside the ring (run.start === 0): no duplicate step at depart,
+      // just skip the ring internals. Otherwise announce the roundabout at the entry node.
+      results.push({
+        index: i, type: 'roundabout', direction: null, angleDeg: 0,
+        exitNumber: prefabRoundaboutExitCount(graph, points, prefabRun),
+      });
+      skipUntil = prefabRun.end;
+      lastExit = null;
+      continue;
+    }
     const p = points[i];
-    if (p.node == null || degree[p.node] < 3) continue;
-    if (p.ferry) continue; // no turn announcements on ferries
-    // previous/next geometrically distinct point
-    let a = i - 1; while (a > 0 && points[a].x === p.x && points[a].z === p.z) a--;
-    let b = i + 1; while (b < points.length - 1 && points[b].x === p.x && points[b].z === p.z) b++;
-    if (a === i || b === i) continue;
-    if (points[a].ferry || points[b].ferry) continue;
-    const hin = bearingOf(points[a].x, points[a].z, p.x, p.z);
-    const hout = bearingOf(p.x, p.z, points[b].x, points[b].z);
+    if (p.node == null || p.ferry) continue;
+    const node = p.node;
+    const nextNodeIdx = nextNodeIndex(i), prevNodeIdx = prevNodeIndex(i);
+    if (nextNodeIdx < 0) continue;
+    const inEdge = p.edge, outEdge = points[i + 1] ? points[i + 1].edge : null;
+    if (inEdge == null || outEdge == null) continue;
+    const prevNode = prevNodeIdx >= 0 ? points[prevNodeIdx].node : -1;
+    const nextNode = points[nextNodeIdx].node;
+
+    // Genuine reverse along the same edge: dead end / explicit U-turn (NOT a loop ramp).
+    if (inEdge === outEdge) {
+      results.push({ index: i, type: 'uturn', direction: null, angleDeg: 180 });
+      lastExit = null;
+      continue;
+    }
+    const chosenArc = findArc(node, outEdge, nextNode);
+    if (chosenArc < 0) continue;
+
+    // Roundabout: the route enters a small circular cycle of junctions and leaves it later.
+    if (degree[node] >= 3) {
+      const ring = findRoundaboutRing(graph, node, chosenArc);
+      if (ring && prevNode >= 0 && !ring.nodeSet.has(prevNode)) {
+        let j = nextNodeIdx, lastRing = i, exitCount = 0;
+        while (j >= 0) {
+          const rn = points[j].node;
+          if (!ring.nodeSet.has(rn)) break;
+          if (hasOffRingArc(graph, rn, ring.nodeSet)) exitCount++;
+          lastRing = j;
+          j = nextNodeIndex(j);
+        }
+        if (lastRing > i && exitCount > 0) {
+          results.push({ index: i, type: 'roundabout', direction: null, angleDeg: 0, exitNumber: exitCount });
+          skipUntil = lastRing;
+          lastExit = null;
+          continue;
+        }
+      }
+    }
+
+    // Real fork: there must be an alternative outgoing arc besides the way back and the chosen one.
+    const pb = pointAt(Math.max(0, cum[i] - Math.min(STEP_LOOK_M, cum[i])));
+    const hin = bearingOf(pb.x, pb.z, p.x, p.z);
+    const alts = [];
+    for (let k = csr[node]; k < csr[node + 1]; k++) {
+      const e = adjEdge[k], nb = adjTo[k];
+      if (k === chosenArc) continue;
+      if (e === inEdge && nb === prevNode) continue; // the way we came
+      const heading = arcHeading(graph, node, k);
+      alts.push({ k, e, nb, heading, dev: Math.abs(normAngle(heading - hin)) });
+    }
+    if (!alts.length) continue;
+
+    const hout = arcHeading(graph, node, chosenArc);
     const delta = normAngle(hout - hin);
     const abs = Math.abs(delta);
-    if (abs < 22) continue;
-    const type = abs >= 160 ? 'uturn' : abs >= 110 ? 'sharp' : abs >= 45 ? 'turn' : 'slight';
-    steps.push({ index: i, type, direction: delta > 0 ? 'right' : 'left', angleDeg: Math.round(delta * 10) / 10, distanceMeters: cum[i] - cum[lastStepIndex], cumDistanceMeters: cum[i], x: p.x, z: p.z, lng: p.lng, lat: p.lat, node: p.node });
-    lastStepIndex = i;
+    const loop = loopInfo(i);
+    // The straightest outgoing branch is the continuation of the road we came from (mainline).
+    const mainAlt = alts.reduce((a, b) => (b.dev < a.dev ? b : a));
+    // Exit = the route does NOT take the straightest branch. This catches exits that initially
+    // continue almost straight (delta < 22°), loop ramps, and gentle forks. If the route follows
+    // the straightest branch it is the mainline: no exit, however gently the road bends.
+    const leavesMainline = mainAlt.dev < abs - STEP_MAINLINE_TOL_DEG;
+    // A loop ramp is a branch even when it starts collinear with the main road (the loop betrays
+    // it); a plain mainline curve that does not loop is never an exit.
+    const exitLike = (leavesMainline && abs <= STEP_EXIT_MAX_DEG) || (loop.isLoop && abs < 160);
+    const turnLike = abs >= STEP_EXIT_MAX_DEG;
+    if (!exitLike && !turnLike) continue;
+
+    let type, direction;
+    if (exitLike) {
+      const speed = graphEdgeSpeedKph(graph, inEdge);
+      const slowEdge = Number.isFinite(speed) && speed < STEP_HIGHWAY_MIN_SPEED_KPH;
+      const urban = junctionDensity(graph, node) >= STEP_URBAN_JUNCTIONS_MIN;
+      if (slowEdge || urban) {
+        // City / industrial zone or a local (slow) road: an ordinary turn, not a highway exit.
+        type = abs >= 160 ? 'uturn' : abs >= 110 ? 'sharp' : 'turn';
+        direction = delta > 0 ? 'right' : 'left';
+      } else {
+        // Side relative to the mainline branch (stable for near-straight exits). If the headings
+        // coincide, fall back to the absolute turn direction and then to the loop winding.
+        const rel = normAngle(hout - mainAlt.heading);
+        const side = Math.abs(rel) >= 0.5 ? Math.sign(rel)
+          : Math.abs(delta) >= 0.5 ? Math.sign(delta)
+            : (loop.isLoop && Math.abs(loop.net) >= 1 ? Math.sign(loop.net) : 1);
+        type = 'exit';
+        direction = side > 0 ? 'right' : 'left';
+      }
+    } else {
+      type = abs >= 160 ? 'uturn' : abs >= 110 ? 'sharp' : 'turn';
+      direction = delta > 0 ? 'right' : 'left';
+    }
+    const candidate = { index: i, type, direction, angleDeg: Math.round(delta * 10) / 10, viaLoop: type === 'exit' && loop.isLoop };
+
+    // Two nodes of one junction complex (short edge) with the same exit side = one step.
+    if (type === 'exit' && lastExit && lastExit.type === 'exit' && lastExit.direction === direction
+      && cum[i] - cum[lastExit.index] <= STEP_EXIT_MERGE_M) {
+      lastExit.angleDeg = Math.round((lastExit.angleDeg + candidate.angleDeg) * 10) / 10;
+      lastExit.viaLoop = lastExit.viaLoop || candidate.viaLoop;
+      continue;
+    }
+    results.push(candidate);
+    lastExit = type === 'exit' ? candidate : null;
   }
-  const last = points[points.length - 1];
-  steps.push({ index: points.length - 1, type: 'arrive', direction: null, angleDeg: 0, distanceMeters: cum[cum.length - 1] - cum[lastStepIndex], cumDistanceMeters: cum[cum.length - 1], x: last.x, z: last.z, lng: last.lng, lat: last.lat, node: last.node });
-  return steps;
+  // The last exit-like step immediately before the destination is normally the turn into a
+  // company yard / dead-end premises, not a road exit: say "Поверните направо/налево" instead of
+  // "Держитесь правее, съезд". Loop ramps keep their exit type (a loop is never a simple turn).
+  const finalMove = results[results.length - 1];
+  if (finalMove && finalMove.type === 'exit' && !finalMove.viaLoop
+    && total - cum[finalMove.index] <= STEP_FINAL_TURN_M) {
+    const abs = Math.abs(finalMove.angleDeg);
+    finalMove.type = abs >= 160 ? 'uturn' : abs >= 110 ? 'sharp' : 'turn';
+  }
+  return results;
 }

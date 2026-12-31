@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-31T10:32:00.088Z",
+  "sourceVec": "research/map-audit/tmp/vec-skip/ets2.geojson",
+  "sourceGraph": "research/map-vanilla/work/local_ets2/route-graph-local_ets2.json",
+  "overlayFile": "data/maps/local_ets2/route-graph-local_ets2-geometry.bin",
+  "bytes": 4734560,
+  "stats": {
+    "total": 260873,
+    "records": 181783,
+    "points": 389831,
+    "endpointRejected": 0,
+    "skippedNoUid": 4251,
+    "noCandidate": 74839,
+    "averagedDualCarriageways": 18620,
+    "rightHandOneWay": 66065,
+    "byKind": {
+      "road": 116059,
+      "prefab": 65724
+    },
+    "fallback": {
+      "records": 4489,
+      "points": 15714
+    }
+  },
+  "candidateRule": {
+    "endpoints": "both graph nodes mapped to parser UIDs; vec feature must have both same UIDs",
+    "maxEndpointErrorGameMetres": 20,
+    "preference": "endpoint fit, then geometry length close to graph edge length, then offset 0; right-hand split carriageway (leftLanes 0) preferred"
+  }
+}

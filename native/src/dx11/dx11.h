@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <d3d11.h>
 
 #include "present.h"
@@ -9,19 +9,13 @@
 namespace dx11 {
 	inline bool init()
 	{
-		// TODO Create fake devices here and pass from here, instead of each creating their own
-
-		if (!present::init())
-			return false;
-
-		if (!create_texture_2d::init())
-			return false;
-		return true;
+		// Only the texture hook is ours. Present/ImGui hooks caused conflicts
+		// with DXGI wrappers and other mods, so they are not installed.
+		return create_texture_2d::init();
 	}
 
 	inline void shutdown()
 	{
-		present::shutdown();
-		// create_texture_2d::shutdown();
+		create_texture_2d::shutdown();
 	}
 }

@@ -22,8 +22,11 @@ $js = @"
   const d = window.__routeDeckDebug; const m = d.app.map;
   const css = document.getElementById('qa-hide-ui'); if (css) css.remove();
   if ($hide) { const st = document.createElement('style'); st.id = 'qa-hide-ui';
-    st.textContent = '.map-tint,.search-dock,#maneuverBanner,#hud,#mapFabs,#routeCard,#musicMini,#mapAttribution,.rail{display:none!important}';
+    st.textContent = '.map-tint,.search-dock,#maneuverBanner,#hud,#mapFabs,#routeCard,#musicMini,#mapAttribution,.rail,.maplibregl-marker{display:none!important}';
     document.head.appendChild(st); }
+  for (const id of ['rd-route-line', 'rd-route-casing']) {
+    if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', $hide ? 'none' : 'visible');
+  }
   m.stop(); m.jumpTo({ center: [$Lng, $Lat], zoom: $Zoom, bearing: 0, pitch: 0 });
   await new Promise(res => { let done = false; const fin = () => { if (done) return; done = true; res(); };
     m.once('idle', () => setTimeout(fin, 350)); setTimeout(fin, 10000); });

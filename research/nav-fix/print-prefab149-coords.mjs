@@ -1,0 +1,3 @@
+﻿import fs from "node:fs"; import { ets2FromLngLat } from "../../runtime/map-service/ets2-projection.mjs";
+const proj=process.argv[2]; const skip=JSON.parse(fs.readFileSync(proj+"/research/map-audit/tmp/vec-skip/ets2.geojson","utf8"));
+for(const f of skip.features){ const p=f.properties||{}; if(p.prefab!=="dlc_it_149"||f.geometry.type!=="LineString")continue; const c=f.geometry.coordinates.map(([lng,lat])=>ets2FromLngLat(lng,lat).map(v=>+v.toFixed(1))); const near=c.some(q=>Math.hypot(q[0]-9691.5,q[1]-40076)<5)||c.some(q=>Math.hypot(q[0]-9574.5,q[1]-40032.2)<5); if(near) console.log(JSON.stringify({path:p.prefabPath,off:p.offset,ll:p.leftLanes,rl:p.rightLanes,start:p.startNodeUid,end:p.endNodeUid,coords:c})); }

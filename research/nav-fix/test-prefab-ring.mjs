@@ -1,0 +1,3 @@
+﻿import { RouteGraph, findRoundaboutRing } from "../../runtime/map-service/route-graph.mjs";
+const g=RouteGraph.load(process.argv[2]+"/local_ets2","route-graph-local_ets2");
+for(const [node,to,edge] of [[163533,163556,222856],[163518,163556,222854],[163556,163552,222835],[163549,163585,222870]]){ let arc=-1; for(let k=g.csr[node];k<g.csr[node+1];k++) if(g.adjEdge[k]===edge&&g.adjTo[k]===to){arc=k;break;} const ring= arc>=0?findRoundaboutRing(g,node,arc):null; console.log("node",node,"arc",arc,"ring",ring?{cycle:ring.cycleNodes,perim:ring.perimeter,radius:ring.radius,dev:ring.dev,nodeSet:[...ring.nodeSet]}:null); }

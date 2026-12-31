@@ -58,7 +58,7 @@ public sealed class FramePublisher : IDisposable
 
     private unsafe void WriteU32(int offset, uint value) => *(uint*)(_base + offset) = value;
 
-    /// <summary>Captures the WebView2 surface, converts the PNG preview to BGRA and publishes it.</summary>
+    /// <summary>Captures the WebView2 surface, converts the JPEG preview to BGRA and publishes it.</summary>
     public async Task<bool> CaptureAsync(CoreWebView2 core, bool inactive, CancellationToken ct = default)
     {
         if (_disposed) return false;
@@ -68,38 +68,48 @@ public sealed class FramePublisher : IDisposable
             return false;
         }
 
-        using var stream = new MemoryStream(256 * 1024);
-        await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, stream).ConfigureAwait(true);
+        // JPEG is several times cheaper than PNG to encode/decode at 1280x720.
+        // The old PNG path took ~140 ms per frame, so the 80 ms timer could only
+        // publish ~7 fps to the in-cabin mirror (very visible at 50+ km/h).
+        using var stream = new MemoryStream(512 * 1024);
+        await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, stream).ConfigureAwait(true);
         if (_disposed) return false;
-        stream.Position = 0;
-        using var bitmap = new Bitmap(stream);
-        if (bitmap.Width != Width || bitmap.Height != Height)
+        var bytes = stream.ToArray();
+        // Decode/copy/publish off the UI thread. On a 144 Hz monitor even a few
+        // milliseconds here every 80 ms showed up as micro-stutter of the map;
+        // the phone page (which has no frame publisher) stayed perfectly smooth.
+        return await Task.Run(() =>
         {
-            // The window was resized/maximized. Keep the last valid 1280x720 frame for the cabin
-            // mirror; WGC handles the live resized window in this case.
-            MarkInactive();
-            return false;
-        }
+            if (_disposed) return false;
+            using var ms = new MemoryStream(bytes, false);
+            using var bitmap = new Bitmap(ms);
+            if (bitmap.Width != Width || bitmap.Height != Height)
+            {
+                // Keep the last valid 1280x720 frame; WGC handles the resized window.
+                MarkInactive();
+                return false;
+            }
 
-        var data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-        try
-        {
-            if (data.Stride == Stride)
+            var data = bitmap.LockBits(new Rectangle(0, 0, Width, Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            try
             {
-                Marshal.Copy(data.Scan0, _scratch, 0, SlotSize);
+                if (data.Stride == Stride)
+                {
+                    Marshal.Copy(data.Scan0, _scratch, 0, SlotSize);
+                }
+                else
+                {
+                    for (var y = 0; y < Height; y++)
+                        Marshal.Copy(data.Scan0 + y * data.Stride, _scratch, y * Stride, Stride);
+                }
             }
-            else
+            finally
             {
-                for (var y = 0; y < Height; y++)
-                    Marshal.Copy(data.Scan0 + y * data.Stride, _scratch, y * Stride, Stride);
+                bitmap.UnlockBits(data);
             }
-        }
-        finally
-        {
-            bitmap.UnlockBits(data);
-        }
-        Publish();
-        return true;
+            Publish();
+            return true;
+        }).ConfigureAwait(true);
     }
 
     private unsafe void Publish()

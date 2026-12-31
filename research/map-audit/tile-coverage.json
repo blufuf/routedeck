@@ -1,0 +1,1053 @@
+{
+  "archive": "C:\\Users\\Blufuf\\Documents\\deepseek-harness\\default-workspace\\roaddeck\\data\\maps\\vector\\local_ets2.pmtiles",
+  "sourceMaxZoomInStyle": 12,
+  "tests": [
+    {
+      "city": "firenze",
+      "zoom": 10,
+      "bbox": {
+        "west": 10.58119,
+        "east": 11.89955,
+        "north": 44.07618,
+        "south": 43.54103
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        541,
+        546,
+        371,
+        375
+      ],
+      "tiles": 30,
+      "present": 24,
+      "missing": 6,
+      "tileRoadTypes": {
+        "local": 244,
+        "freeway": 317,
+        "divided": 58
+      },
+      "ets2PointsChecked": 4272,
+      "coveredWithin6m": 3155,
+      "coveragePct": 73.85,
+      "worstGapM": 25.7,
+      "badSamples": [
+        {
+          "id": "75a6d80130d0005",
+          "roadType": "freeway",
+          "at": [
+            11.18973,
+            43.63598
+          ],
+          "gapM": 8.1
+        },
+        {
+          "id": "75a6d80130d0005",
+          "roadType": "freeway",
+          "at": [
+            11.18244,
+            43.63596
+          ],
+          "gapM": 15.1
+        },
+        {
+          "id": "75a6d80130d0005",
+          "roadType": "freeway",
+          "at": [
+            11.1811,
+            43.63596
+          ],
+          "gapM": 16.7
+        }
+      ]
+    },
+    {
+      "city": "firenze",
+      "zoom": 11,
+      "bbox": {
+        "west": 10.91078,
+        "east": 11.56996,
+        "north": 43.94284,
+        "south": 43.67526
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1085,
+        1090,
+        744,
+        748
+      ],
+      "tiles": 30,
+      "present": 20,
+      "missing": 10,
+      "tileRoadTypes": {
+        "freeway": 169,
+        "divided": 27,
+        "local": 122
+      },
+      "ets2PointsChecked": 2020,
+      "coveredWithin6m": 1914,
+      "coveragePct": 94.75,
+      "worstGapM": 12,
+      "badSamples": [
+        {
+          "id": "762e24c098b0001",
+          "roadType": "freeway",
+          "at": [
+            10.98977,
+            43.74497
+          ],
+          "gapM": 6
+        },
+        {
+          "id": "762e24c098b0001",
+          "roadType": "freeway",
+          "at": [
+            10.9888,
+            43.74685
+          ],
+          "gapM": 7.2
+        },
+        {
+          "id": "762e24c098b0001",
+          "roadType": "freeway",
+          "at": [
+            10.98783,
+            43.74874
+          ],
+          "gapM": 8.3
+        }
+      ]
+    },
+    {
+      "city": "firenze",
+      "zoom": 12,
+      "bbox": {
+        "west": 11.07558,
+        "east": 11.40517,
+        "north": 43.87606,
+        "south": 43.74227
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2173,
+        2178,
+        1490,
+        1494
+      ],
+      "tiles": 30,
+      "present": 19,
+      "missing": 11,
+      "tileRoadTypes": {
+        "freeway": 82,
+        "local": 63,
+        "divided": 18
+      },
+      "ets2PointsChecked": 779,
+      "coveredWithin6m": 779,
+      "coveragePct": 100,
+      "worstGapM": 4.9,
+      "badSamples": []
+    },
+    {
+      "city": "firenze",
+      "zoom": 13,
+      "bbox": {
+        "west": 11.15798,
+        "east": 11.32277,
+        "north": 43.84264,
+        "south": 43.77575
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2173,
+        2177,
+        1490,
+        1493
+      ],
+      "tiles": 20,
+      "present": 13,
+      "missing": 7,
+      "tileRoadTypes": {
+        "freeway": 39,
+        "local": 55,
+        "divided": 18
+      },
+      "ets2PointsChecked": 479,
+      "coveredWithin6m": 479,
+      "coveragePct": 100,
+      "worstGapM": 4.6,
+      "badSamples": []
+    },
+    {
+      "city": "berlin",
+      "zoom": 10,
+      "bbox": {
+        "west": 12.05813,
+        "east": 13.37649,
+        "north": 52.90455,
+        "south": 52.45496
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        545,
+        551,
+        333,
+        337
+      ],
+      "tiles": 35,
+      "present": 31,
+      "missing": 4,
+      "tileRoadTypes": {
+        "local": 129,
+        "freeway": 223,
+        "divided": 186
+      },
+      "ets2PointsChecked": 3746,
+      "coveredWithin6m": 2747,
+      "coveragePct": 73.33,
+      "worstGapM": 20.7,
+      "badSamples": [
+        {
+          "id": "5731ab8a4d0faa35",
+          "roadType": "local",
+          "at": [
+            12.43203,
+            52.89791
+          ],
+          "gapM": 6.6
+        },
+        {
+          "id": "5731ab8a4d0faa35",
+          "roadType": "local",
+          "at": [
+            12.4323,
+            52.89804
+          ],
+          "gapM": 8.1
+        },
+        {
+          "id": "5731ab8a4d0faa35",
+          "roadType": "local",
+          "at": [
+            12.43256,
+            52.89817
+          ],
+          "gapM": 9.6
+        }
+      ]
+    },
+    {
+      "city": "berlin",
+      "zoom": 11,
+      "bbox": {
+        "west": 12.38772,
+        "east": 13.0469,
+        "north": 52.79258,
+        "south": 52.56779
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1093,
+        1099,
+        668,
+        672
+      ],
+      "tiles": 35,
+      "present": 23,
+      "missing": 12,
+      "tileRoadTypes": {
+        "freeway": 82,
+        "local": 57,
+        "divided": 136
+      },
+      "ets2PointsChecked": 907,
+      "coveredWithin6m": 838,
+      "coveragePct": 92.39,
+      "worstGapM": 9.5,
+      "badSamples": [
+        {
+          "id": "5731ab88498f339froad0",
+          "prefab": "ch_2y00g",
+          "roadType": "freeway",
+          "at": [
+            12.9625,
+            52.62228
+          ],
+          "gapM": 7.2
+        },
+        {
+          "id": "5731ab88498f339froad0",
+          "prefab": "ch_2y00g",
+          "roadType": "freeway",
+          "at": [
+            12.95539,
+            52.61776
+          ],
+          "gapM": 6.8
+        },
+        {
+          "id": "5731ab88110fa520road0",
+          "prefab": "mod_ger_17",
+          "roadType": "freeway",
+          "at": [
+            12.57415,
+            52.57256
+          ],
+          "gapM": 6.7
+        }
+      ]
+    },
+    {
+      "city": "berlin",
+      "zoom": 12,
+      "bbox": {
+        "west": 12.55252,
+        "east": 12.8821,
+        "north": 52.73649,
+        "south": 52.6241
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2189,
+        2195,
+        1338,
+        1342
+      ],
+      "tiles": 35,
+      "present": 17,
+      "missing": 18,
+      "tileRoadTypes": {
+        "freeway": 58,
+        "divided": 4
+      },
+      "ets2PointsChecked": 90,
+      "coveredWithin6m": 90,
+      "coveragePct": 100,
+      "worstGapM": 0.9,
+      "badSamples": []
+    },
+    {
+      "city": "berlin",
+      "zoom": 13,
+      "bbox": {
+        "west": 12.63491,
+        "east": 12.79971,
+        "north": 52.70842,
+        "south": 52.65222
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2190,
+        2194,
+        1338,
+        1341
+      ],
+      "tiles": 20,
+      "present": 11,
+      "missing": 9,
+      "tileRoadTypes": {
+        "freeway": 36
+      },
+      "ets2PointsChecked": 37,
+      "coveredWithin6m": 37,
+      "coveragePct": 100,
+      "worstGapM": 0.7,
+      "badSamples": []
+    },
+    {
+      "city": "amsterdam",
+      "zoom": 10,
+      "bbox": {
+        "west": 3.8621,
+        "east": 5.18046,
+        "north": 52.51174,
+        "south": 52.0581
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        521,
+        527,
+        334,
+        338
+      ],
+      "tiles": 35,
+      "present": 29,
+      "missing": 6,
+      "tileRoadTypes": {
+        "local": 446
+      },
+      "ets2PointsChecked": 4056,
+      "coveredWithin6m": 2911,
+      "coveragePct": 71.77,
+      "worstGapM": 19.3,
+      "badSamples": [
+        {
+          "id": "574dc7c8a3910021",
+          "roadType": "local",
+          "at": [
+            5.14594,
+            52.28599
+          ],
+          "gapM": 9.5
+        },
+        {
+          "id": "574dc7c8a3910021",
+          "roadType": "local",
+          "at": [
+            5.14568,
+            52.27685
+          ],
+          "gapM": 8.4
+        },
+        {
+          "id": "574dc7c8a3910021",
+          "roadType": "local",
+          "at": [
+            5.14619,
+            52.27493
+          ],
+          "gapM": 6.1
+        }
+      ]
+    },
+    {
+      "city": "amsterdam",
+      "zoom": 11,
+      "bbox": {
+        "west": 4.19169,
+        "east": 4.85087,
+        "north": 52.39877,
+        "south": 52.17194
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1046,
+        1052,
+        671,
+        675
+      ],
+      "tiles": 35,
+      "present": 29,
+      "missing": 6,
+      "tileRoadTypes": {
+        "local": 313
+      },
+      "ets2PointsChecked": 2457,
+      "coveredWithin6m": 2359,
+      "coveragePct": 96.01,
+      "worstGapM": 9.1,
+      "badSamples": [
+        {
+          "id": "574dfa1ea511017eroad1",
+          "prefab": "un_1404h",
+          "roadType": "local",
+          "at": [
+            4.48895,
+            52.18842
+          ],
+          "gapM": 7.3
+        },
+        {
+          "id": "574dfa1ea511017eroad1",
+          "prefab": "un_1404h",
+          "roadType": "local",
+          "at": [
+            4.48843,
+            52.1879
+          ],
+          "gapM": 7.5
+        },
+        {
+          "id": "574dfa1ea511017eroad1",
+          "prefab": "un_1404h",
+          "roadType": "local",
+          "at": [
+            4.48792,
+            52.18739
+          ],
+          "gapM": 7.8
+        }
+      ]
+    },
+    {
+      "city": "amsterdam",
+      "zoom": 12,
+      "bbox": {
+        "west": 4.35649,
+        "east": 4.68607,
+        "north": 52.34217,
+        "south": 52.22876
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2096,
+        2102,
+        1345,
+        1349
+      ],
+      "tiles": 35,
+      "present": 27,
+      "missing": 8,
+      "tileRoadTypes": {
+        "local": 218
+      },
+      "ets2PointsChecked": 524,
+      "coveredWithin6m": 524,
+      "coveragePct": 100,
+      "worstGapM": 4.3,
+      "badSamples": []
+    },
+    {
+      "city": "amsterdam",
+      "zoom": 13,
+      "bbox": {
+        "west": 4.43888,
+        "east": 4.60368,
+        "north": 52.31384,
+        "south": 52.25714
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2097,
+        2101,
+        1346,
+        1349
+      ],
+      "tiles": 20,
+      "present": 17,
+      "missing": 3,
+      "tileRoadTypes": {
+        "local": 132
+      },
+      "ets2PointsChecked": 15,
+      "coveredWithin6m": 15,
+      "coveragePct": 100,
+      "worstGapM": 0.7,
+      "badSamples": []
+    },
+    {
+      "city": "rotterdam",
+      "zoom": 10,
+      "bbox": {
+        "west": 3.75323,
+        "east": 5.07159,
+        "north": 52.27376,
+        "south": 51.81767
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        521,
+        527,
+        335,
+        340
+      ],
+      "tiles": 42,
+      "present": 39,
+      "missing": 3,
+      "tileRoadTypes": {
+        "local": 808
+      },
+      "ets2PointsChecked": 3236,
+      "coveredWithin6m": 2366,
+      "coveragePct": 73.11,
+      "worstGapM": 19.3,
+      "badSamples": [
+        {
+          "id": "574dcc17cc110667",
+          "roadType": "local",
+          "at": [
+            4.56156,
+            51.82918
+          ],
+          "gapM": 8.8
+        },
+        {
+          "id": "574dcc17b1910522",
+          "roadType": "local",
+          "at": [
+            4.57037,
+            51.8291
+          ],
+          "gapM": 10.4
+        },
+        {
+          "id": "574dcc17b1910522",
+          "roadType": "local",
+          "at": [
+            4.56765,
+            51.8305
+          ],
+          "gapM": 9.6
+        }
+      ]
+    },
+    {
+      "city": "rotterdam",
+      "zoom": 11,
+      "bbox": {
+        "west": 4.08282,
+        "east": 4.742,
+        "north": 52.16018,
+        "south": 51.93213
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1046,
+        1051,
+        674,
+        678
+      ],
+      "tiles": 30,
+      "present": 24,
+      "missing": 6,
+      "tileRoadTypes": {
+        "local": 215
+      },
+      "ets2PointsChecked": 489,
+      "coveredWithin6m": 476,
+      "coveragePct": 97.34,
+      "worstGapM": 8.8,
+      "badSamples": [
+        {
+          "id": "574dfa1ea511017eroad1",
+          "prefab": "un_1404h",
+          "roadType": "local",
+          "at": [
+            4.39333,
+            52.11435
+          ],
+          "gapM": 8.2
+        },
+        {
+          "id": "574dfa1ea511017eroad1",
+          "prefab": "un_1404h",
+          "roadType": "local",
+          "at": [
+            4.37319,
+            52.10584
+          ],
+          "gapM": 7.9
+        },
+        {
+          "id": "574dcc1643110348road0",
+          "prefab": "un_1409j",
+          "roadType": "local",
+          "at": [
+            4.56231,
+            52.01916
+          ],
+          "gapM": 6.4
+        }
+      ]
+    },
+    {
+      "city": "rotterdam",
+      "zoom": 12,
+      "bbox": {
+        "west": 4.24762,
+        "east": 4.5772,
+        "north": 52.10327,
+        "south": 51.98925
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2095,
+        2101,
+        1350,
+        1354
+      ],
+      "tiles": 35,
+      "present": 17,
+      "missing": 18,
+      "tileRoadTypes": {
+        "local": 56
+      },
+      "ets2PointsChecked": 124,
+      "coveredWithin6m": 124,
+      "coveragePct": 100,
+      "worstGapM": 3.9,
+      "badSamples": []
+    },
+    {
+      "city": "rotterdam",
+      "zoom": 13,
+      "bbox": {
+        "west": 4.33001,
+        "east": 4.49481,
+        "north": 52.0748,
+        "south": 52.01779
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2096,
+        2100,
+        1350,
+        1353
+      ],
+      "tiles": 20,
+      "present": 11,
+      "missing": 9,
+      "tileRoadTypes": {
+        "local": 35
+      },
+      "ets2PointsChecked": 10,
+      "coveredWithin6m": 10,
+      "coveragePct": 100,
+      "worstGapM": 0.7,
+      "badSamples": []
+    },
+    {
+      "city": "munich",
+      "zoom": 10,
+      "bbox": {
+        "west": 10.54415,
+        "east": 11.86251,
+        "north": 48.54531,
+        "south": 48.05198
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        540,
+        546,
+        352,
+        356
+      ],
+      "tiles": 35,
+      "present": 30,
+      "missing": 5,
+      "tileRoadTypes": {
+        "local": 111,
+        "freeway": 199,
+        "divided": 147
+      },
+      "ets2PointsChecked": 5194,
+      "coveredWithin6m": 3678,
+      "coveragePct": 70.81,
+      "worstGapM": 24.3,
+      "badSamples": [
+        {
+          "id": "2d27c6eca90d0000",
+          "roadType": "freeway",
+          "at": [
+            11.52446,
+            48.52185
+          ],
+          "gapM": 10.5
+        },
+        {
+          "id": "2935de9a404a9c",
+          "roadType": "local",
+          "at": [
+            10.80115,
+            48.54244
+          ],
+          "gapM": 13.8
+        },
+        {
+          "id": "2935de9a404a9c",
+          "roadType": "local",
+          "at": [
+            10.80185,
+            48.53434
+          ],
+          "gapM": 11.7
+        }
+      ]
+    },
+    {
+      "city": "munich",
+      "zoom": 11,
+      "bbox": {
+        "west": 10.87374,
+        "east": 11.53292,
+        "north": 48.42242,
+        "south": 48.17576
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1084,
+        1090,
+        707,
+        711
+      ],
+      "tiles": 35,
+      "present": 24,
+      "missing": 11,
+      "tileRoadTypes": {
+        "freeway": 99,
+        "local": 54,
+        "divided": 144
+      },
+      "ets2PointsChecked": 1771,
+      "coveredWithin6m": 1660,
+      "coveragePct": 93.73,
+      "worstGapM": 10.1,
+      "badSamples": [
+        {
+          "id": "2935deccc028f9",
+          "roadType": "local",
+          "at": [
+            11.02355,
+            48.18762
+          ],
+          "gapM": 9.4
+        },
+        {
+          "id": "2935deccc028f9",
+          "roadType": "local",
+          "at": [
+            11.01942,
+            48.18282
+          ],
+          "gapM": 7.5
+        },
+        {
+          "id": "37880924d3c7000croad1",
+          "prefab": "mod_ger_20",
+          "roadType": "freeway",
+          "at": [
+            10.96146,
+            48.22061
+          ],
+          "gapM": 8.2
+        }
+      ]
+    },
+    {
+      "city": "munich",
+      "zoom": 12,
+      "bbox": {
+        "west": 11.03854,
+        "east": 11.36812,
+        "north": 48.36087,
+        "south": 48.23754
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2172,
+        2178,
+        1416,
+        1420
+      ],
+      "tiles": 35,
+      "present": 24,
+      "missing": 11,
+      "tileRoadTypes": {
+        "local": 31,
+        "freeway": 52,
+        "divided": 45
+      },
+      "ets2PointsChecked": 849,
+      "coveredWithin6m": 849,
+      "coveragePct": 100,
+      "worstGapM": 5,
+      "badSamples": []
+    },
+    {
+      "city": "munich",
+      "zoom": 13,
+      "bbox": {
+        "west": 11.12093,
+        "east": 11.28573,
+        "north": 48.33006,
+        "south": 48.2684
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2173,
+        2177,
+        1417,
+        1420
+      ],
+      "tiles": 20,
+      "present": 15,
+      "missing": 5,
+      "tileRoadTypes": {
+        "local": 22,
+        "freeway": 34,
+        "divided": 38
+      },
+      "ets2PointsChecked": 329,
+      "coveredWithin6m": 329,
+      "coveragePct": 100,
+      "worstGapM": 4.6,
+      "badSamples": []
+    },
+    {
+      "city": "frankfurt",
+      "zoom": 10,
+      "bbox": {
+        "west": 7.74058,
+        "east": 9.05894,
+        "north": 50.49714,
+        "south": 50.02306
+      },
+      "srcTileZoom": 10,
+      "tileRange": [
+        533,
+        538,
+        344,
+        348
+      ],
+      "tiles": 30,
+      "present": 26,
+      "missing": 4,
+      "tileRoadTypes": {
+        "freeway": 202,
+        "local": 75,
+        "divided": 55
+      },
+      "ets2PointsChecked": 3356,
+      "coveredWithin6m": 2445,
+      "coveragePct": 72.85,
+      "worstGapM": 21.1,
+      "badSamples": [
+        {
+          "id": "2ca39178864d00cd",
+          "roadType": "freeway",
+          "at": [
+            8.57716,
+            50.36189
+          ],
+          "gapM": 11.4
+        },
+        {
+          "id": "2ca39178864d00cd",
+          "roadType": "freeway",
+          "at": [
+            8.58216,
+            50.37487
+          ],
+          "gapM": 11.3
+        },
+        {
+          "id": "2ca39178864d00cd",
+          "roadType": "freeway",
+          "at": [
+            8.5859,
+            50.384
+          ],
+          "gapM": 6.2
+        }
+      ]
+    },
+    {
+      "city": "frankfurt",
+      "zoom": 11,
+      "bbox": {
+        "west": 8.07017,
+        "east": 8.72935,
+        "north": 50.37906,
+        "south": 50.14202
+      },
+      "srcTileZoom": 11,
+      "tileRange": [
+        1068,
+        1074,
+        690,
+        694
+      ],
+      "tiles": 35,
+      "present": 24,
+      "missing": 11,
+      "tileRoadTypes": {
+        "freeway": 111,
+        "divided": 36,
+        "local": 46
+      },
+      "ets2PointsChecked": 1330,
+      "coveredWithin6m": 1252,
+      "coveragePct": 94.14,
+      "worstGapM": 10,
+      "badSamples": [
+        {
+          "id": "49ce0de49b0f0aa2",
+          "roadType": "freeway",
+          "at": [
+            8.29687,
+            50.15905
+          ],
+          "gapM": 6.6
+        },
+        {
+          "id": "49ce0de49b0f0aa2",
+          "roadType": "freeway",
+          "at": [
+            8.2986,
+            50.16498
+          ],
+          "gapM": 6
+        },
+        {
+          "id": "49ce0de4f64f0a64",
+          "roadType": "freeway",
+          "at": [
+            8.35611,
+            50.15167
+          ],
+          "gapM": 8.1
+        }
+      ]
+    },
+    {
+      "city": "frankfurt",
+      "zoom": 12,
+      "bbox": {
+        "west": 8.23497,
+        "east": 8.56455,
+        "north": 50.31991,
+        "south": 50.20139
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2140,
+        2146,
+        1382,
+        1386
+      ],
+      "tiles": 35,
+      "present": 18,
+      "missing": 17,
+      "tileRoadTypes": {
+        "freeway": 58,
+        "divided": 10,
+        "local": 17
+      },
+      "ets2PointsChecked": 337,
+      "coveredWithin6m": 337,
+      "coveragePct": 100,
+      "worstGapM": 4,
+      "badSamples": []
+    },
+    {
+      "city": "frankfurt",
+      "zoom": 13,
+      "bbox": {
+        "west": 8.31736,
+        "east": 8.48216,
+        "north": 50.29031,
+        "south": 50.23105
+      },
+      "srcTileZoom": 12,
+      "tileRange": [
+        2141,
+        2145,
+        1382,
+        1386
+      ],
+      "tiles": 25,
+      "present": 15,
+      "missing": 10,
+      "tileRoadTypes": {
+        "freeway": 56,
+        "divided": 8,
+        "local": 9
+      },
+      "ets2PointsChecked": 79,
+      "coveredWithin6m": 79,
+      "coveragePct": 100,
+      "worstGapM": 4,
+      "badSamples": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+﻿import fs from "node:fs";
+const dir=process.argv[2];
+const roads=JSON.parse(fs.readFileSync(dir+"/europe-roads.json","utf8"));
+const prefabs=JSON.parse(fs.readFileSync(dir+"/europe-prefabs.json","utf8"));
+let rh=0, ph=0; for(const r of roads) if(r.hidden) rh++; for(const p of prefabs) if(p.hidden) ph++;
+console.log("roads",roads.length,"hidden",rh,"prefabs",prefabs.length,"hidden",ph);
+const hr=roads.find(r=>r.hidden) || roads.find(r=>r.uid);
+console.log("road sample",JSON.stringify(hr).slice(0,800));
+const hp=prefabs.find(p=>p.hidden) || prefabs[0];
+console.log("prefab sample",JSON.stringify(hp).slice(0,500));

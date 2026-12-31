@@ -7,6 +7,33 @@
   const params = new URLSearchParams(location.search);
   const accessKey = params.get('k') || safeGet('routeDeckKey') || '';
   const isHost = params.get('desktop') === '1' || !!window.chrome?.webview;
+  const isCabin = params.get('cabin') === '1';
+  // Enlarged in-cabin HUD: only the host window, and only while the game is
+  // actually driving with the heading-up focus on the arrow. At a standstill
+  // (or pause / outside the game) the normal compact layout returns, just as
+  // when the app starts.
+  function updateCabinLayout() {
+    const t = app.state?.telemetry;
+    let drivingFocus = false;
+    try {
+      drivingFocus = isHost && !!t && t.paused !== true && MapCtl.isHeadingUp(t, app.state);
+    } catch { drivingFocus = false; }
+    document.body.classList.toggle('cabin', isCabin || drivingFocus);
+    updateCabinMetrics();
+  }
+
+  // In the cabin layout the small stats card is exactly as wide as the current
+  // maneuver card (which sizes itself to its text).
+  function updateCabinMetrics() {
+    const banner = el?.maneuver;
+    const cabin = document.body.classList.contains('cabin');
+    let width = 0;
+    if (cabin && banner && !banner.classList.contains('hidden')) {
+      width = Math.round(banner.getBoundingClientRect().width);
+    }
+    if (!(width > 0)) width = 354;
+    document.documentElement.style.setProperty('--cabin-maneuver-width', width + 'px');
+  }
   const appEl = $('#app');
   const SUGGESTIONS = ['Берлин', 'Гданьск', 'Прага', 'Варшава', 'Париж'];
   const KIND_LABELS = {
@@ -34,6 +61,16 @@
     // Heading-up camera + vehicle marker state.
     routeSyncedKey: '', routeDestId: '', vehicleBearing: 0, vehicleFix: null,
     vehicleArrowAngle: null, headingUpApplied: false,
+    // 60 fps rendering from a small buffer of telemetry samples. Rendering a
+    // few hundred ms behind the newest sample makes packet irregularity and
+    // high-speed jumps invisible (the old linear restart jittered at 50+ km/h).
+    motion: null, motionRaf: null, currentFix: null, motionLastTs: 0, cameraHoldUntil: 0,
+    fixSamples: [], renderDelayMs: 220, fixIntervalAvg: 0, bearingLastTs: 0, renderPos: null,
+    tracker: null,
+    drivingPerf: false, hiddenPerfLayers: null,
+    motionLastRenderTs: 0, motionFrameBudget: 0,
+    // Cached route geometry for the live next-maneuver countdown.
+    navGuide: null, navGuideKey: '', navGuidePos: -1, maneuverKey: '',
   };
 
   const el = {
@@ -63,7 +100,7 @@
     musicRefresh: $('#musicRefresh'),
     btnLocate: $('#btnLocate'), btnZoomIn: $('#btnZoomIn'), btnZoomOut: $('#btnZoomOut'),
     btnMinimize: $('#btnMinimize'), btnMaximize: $('#btnMaximize'), btnClose: $('#btnClose'),
-    themeToggle: $('#themeToggle'), followToggle: $('#followToggle'), phoneUrl: $('#phoneUrl'), qrBox: $('#qrBox'),
+    themeToggle: $('#themeToggle'), followToggle: $('#followToggle'), btnCheckUpdate: $('#btnCheckUpdate'), phoneUrl: $('#phoneUrl'), qrBox: $('#qrBox'),
     altUrls: $('#altUrls'), noLanNotice: $('#noLanNotice'), btnCopyUrl: $('#btnCopyUrl'), btnRefreshNet: $('#btnRefreshNet'),
     settingsModeChip: $('#settingsModeChip'), mapsSettingText: $('#mapsSettingText'), mapsSettingChip: $('#mapsSettingChip'),
     aboutVersion: $('#aboutVersion'), aboutTelemetry: $('#aboutTelemetry'), aboutDisplay: $('#aboutDisplay'),
@@ -248,6 +285,7 @@
       if (!app.serverInstanceId) app.serverInstanceId = incomingInstance;
     }
     app.state = next;
+    updateCabinLayout();
     app.lastStateAt = Date.now();
     app.clockOffset = (Number(next.serverTime) || Date.now()) - Date.now();
     // Keep the settings switch in sync with the server (it used to stay "on" after switching off,
@@ -256,6 +294,7 @@
     renderConnection();
     renderTelemetry(next.telemetry, next.navigation);
     renderNavigation(next.navigation, next.telemetry);
+    updateCabinMetrics();
     renderMusic(next.music);
     renderServer(next);
     MapCtl.onState(options.skipFit === true);
@@ -319,14 +358,248 @@
     }
   }
 
+  // Icon selection uses the structured maneuver first (exit-right, roundabout-2, sharp-left, ...);
+  // the instruction text is only a fallback for old backends without a `maneuver` field.
+  // The ids must match the SVG symbols in index.html: i-turn-*, i-exit-*, i-slight-*, i-sharp-*,
+  // i-uturn, i-roundabout[-N], i-straight, i-arrive.
   function maneuverIconId(step) {
-    const text = `${step.maneuver || ''} ${step.type || ''} ${step.instruction || ''}`.toLowerCase();
-    if (/roundabout|кольц|кругов/.test(text)) return 'i-roundabout';
-    if (/uturn|разворот/.test(text)) return 'i-roundabout';
-    if (/left|левее|налево|влево/.test(text)) return 'i-turn-left';
-    if (/right|правее|направо|вправо/.test(text)) return 'i-turn-right';
-    if (/arrive|прибыт|финиш/.test(text)) return 'i-flag';
-    return 'i-arrow-up';
+    const m = String(step?.maneuver || '').toLowerCase().trim().replace(/[\s_]+/g, '-');
+    const dir = String(step?.direction || '').toLowerCase();
+    const ordinalOfText = (text, fallback) => {
+      const words = { 'перв': 1, 'втор': 2, 'трет': 3, 'четв': 4, 'четверт': 4, 'пят': 5, 'шест': 6, 'седьм': 7, 'восьм': 8, 'девят': 9, 'десят': 10 };
+      for (const [stem, n] of Object.entries(words)) if (new RegExp(stem + '[а-яё]*\\s+съезд').test(text)) return n;
+      const num = /съезд\s*№?\s*(\d+)/.exec(text) || /roundabout[-_ ]?(\d+)/.exec(m);
+      if (num) return Number(num[1]);
+      const n = Number(fallback);
+      return Number.isFinite(n) && n >= 1 ? n : 0;
+    };
+    if (/roundabout|rotary|кольц|кругов/.test(m)) {
+      const n = ordinalOfText(String(step?.instruction || '').toLowerCase(), step?.exitNumber);
+      return n >= 1 && n <= 6 ? `i-roundabout-${n}` : 'i-roundabout';
+    }
+    if (/u-?turn|разворот/.test(m)) return 'i-uturn';
+    if (/(exit|keep)/.test(m)) {
+      const side = /left/.test(m) ? 'left' : /right/.test(m) ? 'right' : (dir === 'left' || dir === 'right' ? dir : '');
+      if (side) return `i-exit-${side}`;
+    }
+    if (/slight/.test(m)) {
+      const side = /left/.test(m) ? 'left' : /right/.test(m) ? 'right' : (dir === 'left' || dir === 'right' ? dir : '');
+      if (side) return `i-slight-${side}`;
+    }
+    if (/sharp/.test(m)) {
+      const side = /left/.test(m) ? 'left' : /right/.test(m) ? 'right' : (dir === 'left' || dir === 'right' ? dir : '');
+      if (side) return `i-sharp-${side}`;
+    }
+    if (/left/.test(m)) return 'i-turn-left';
+    if (/right/.test(m)) return 'i-turn-right';
+    if ((m === 'turn' || m === '') && (dir === 'left' || dir === 'right')) return `i-turn-${dir}`;
+    if (/arrive|destination|finish|flag/.test(m)) return 'i-arrive';
+    if (/straight|continue|forward|depart|start/.test(m)) return 'i-straight';
+
+    // Fallback: classify by the instruction text.
+    const text = String(step?.instruction || '').toLowerCase();
+    if (/кругов|roundabout/.test(text)) {
+      const n = ordinalOfText(text, step?.exitNumber);
+      return n >= 1 && n <= 6 ? `i-roundabout-${n}` : 'i-roundabout';
+    }
+    if (/разверн|u-?turn/.test(text)) return 'i-uturn';
+    const side = /(левее|налево|влево|\bleft\b)/.test(text) ? 'left'
+      : /(правее|направо|вправо|\bright\b)/.test(text) ? 'right' : '';
+    if (side) {
+      if (/съезд|exit|держитесь|keep/.test(text)) return `i-exit-${side}`;
+      if (/резко|sharp/.test(text)) return `i-sharp-${side}`;
+      if (/плавно|slight/.test(text)) return `i-slight-${side}`;
+      return `i-turn-${side}`;
+    }
+    if (/прибыт|финиш|arrive/.test(text)) return 'i-arrive';
+    return 'i-straight';
+  }
+
+  function nearestGeometryIndex(geometry, lng, lat) {
+    const cos = Math.cos(lat * Math.PI / 180) || 1;
+    let best = -1, bestD = Infinity;
+    for (let i = 0; i < geometry.length; i++) {
+      const dx = (geometry[i][0] - lng) * cos * 111195;
+      const dy = (geometry[i][1] - lat) * 111195;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return { index: best, distance: Math.sqrt(bestD) };
+  }
+
+  // Geometry vertex for every step. RouteStep.Index comes from the sidecar through C#
+  // (RouteStep.Index); if an older backend omits it, fall back to the step's `at` point.
+  function stepGeometryIndices(steps, geometry) {
+    return steps.map(step => {
+      const raw = Number(step?.index);
+      const valid = Number.isFinite(raw) && raw >= 0 && raw <= geometry.length - 1 ? Math.round(raw) : -1;
+      const at = Array.isArray(step?.at) && step.at.length >= 2 ? step.at : null;
+      if (!at || !Number.isFinite(Number(at[0])) || !Number.isFinite(Number(at[1]))) return valid;
+      if (valid >= 0) {
+        const d = haversineMeters(geometry[valid][0], geometry[valid][1], Number(at[0]), Number(at[1]));
+        if (d <= 2) return valid; // the index matches the reported maneuver point
+      }
+      const near = nearestGeometryIndex(geometry, Number(at[0]), Number(at[1]));
+      return near.index >= 0 && near.distance < 500 ? near.index : valid;
+    });
+  }
+
+  // Game-distance progress at a geometry distance. `steps[].distanceMeters` are game metres
+  // (1:3 inside cities, 1:19 outside), while the WGS84 geometry is roughly at map scale (19x
+  // world) even inside cities. A single global route.distanceMeters/geometryTotal scale therefore
+  // overstates in-city distances ~6x. Instead, anchor the cumulative game distance at every
+  // step (its index is in the geometry) and interpolate between the neighbouring anchors.
+  function gameProgressAt(g, geomProgress) {
+    const anchors = g.anchors;
+    if (!g.useStepDistances || !anchors || !anchors.length) return geomProgress * g.scale;
+    if (geomProgress <= anchors[0].geom) return anchors[0].game;
+    const last = anchors[anchors.length - 1];
+    if (geomProgress >= last.geom) return last.game + (geomProgress - last.geom) * g.scale;
+    let lo = 0, hi = anchors.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (anchors[mid].geom <= geomProgress) lo = mid; else hi = mid;
+    }
+    const a = anchors[lo], b = anchors[lo + 1];
+    const span = b.geom - a.geom;
+    const f = span > 0 ? Math.max(0, Math.min(1, (geomProgress - a.geom) / span)) : 0;
+    return a.game + (b.game - a.game) * f;
+  }
+
+  // ── Живой манёвр: прогресс по геометрии маршрута, а не статичный шаг ──
+  function buildNavGuide(nav) {
+    const route = nav?.route;
+    const geometry = Array.isArray(route?.geometry) ? route.geometry : [];
+    if (!route || geometry.length < 2) return null;
+    const steps = Array.isArray(route.steps) ? route.steps : [];
+    const stepGameTotal = steps.reduce((sum, s, k) => k === 0 ? 0 : sum + Math.max(0, Number(s?.distanceMeters) || 0), 0);
+    const key = [
+      nav.destination?.id || '', Number(route.distanceMeters) || 0, geometry.length,
+      geometry[0]?.[0], geometry[0]?.[1],
+      geometry[geometry.length - 1]?.[0], geometry[geometry.length - 1]?.[1], steps.length,
+      steps[steps.length - 1]?.index, stepGameTotal,
+    ].join('|');
+    if (app.navGuide && app.navGuideKey === key) return app.navGuide;
+    const cum = new Float64Array(geometry.length);
+    for (let i = 1; i < geometry.length; i++) {
+      cum[i] = cum[i - 1] + haversineMeters(
+        geometry[i - 1][0], geometry[i - 1][1], geometry[i][0], geometry[i][1]);
+    }
+    const total = cum[geometry.length - 1] || 1;
+    const scale = Number(route.distanceMeters) > 0 ? Number(route.distanceMeters) / total : 1;
+    const indices = stepGeometryIndices(steps, geometry);
+    const cumGame = new Float64Array(steps.length);
+    for (let k = 1; k < steps.length; k++) cumGame[k] = cumGame[k - 1] + Math.max(0, Number(steps[k]?.distanceMeters) || 0);
+    const anchors = [];
+    for (let k = 0; k < steps.length; k++) {
+      const gi = indices[k];
+      if (gi >= 0 && gi < cum.length) anchors.push({ gi, geom: cum[gi], game: cumGame[k], k });
+    }
+    anchors.sort((a, b) => a.geom - b.geom || a.k - b.k);
+    const useStepDistances = steps.length > 0 && cumGame[steps.length - 1] > 1 && anchors.length > 0;
+    app.navGuideKey = key;
+    app.navGuide = { key, geometry, cum, total, scale, steps, stepIndices: indices, cumGame, anchors, useStepDistances };
+    app.navGuidePos = -1;
+    app.maneuverKey = '';
+    return app.navGuide;
+  }
+
+  function routeProgress(g, lng, lat) {
+    const count = g.geometry.length;
+    if (count < 2) return { progress: 0, posIndex: 0, offRoute: 0 };
+    const cos = Math.cos(lat * Math.PI / 180) || 1;
+    const px = lng * cos * 111195, py = lat * 111195;
+    const scan = (from, to) => {
+      let bestI = from, bestT = 0, bestD2 = Infinity;
+      for (let i = from; i <= to; i++) {
+        const a = g.geometry[i], b = g.geometry[i + 1];
+        const ax = a[0] * cos * 111195, ay = a[1] * 111195;
+        const bx = b[0] * cos * 111195, by = b[1] * 111195;
+        const dx = bx - ax, dy = by - ay;
+        const len2 = dx * dx + dy * dy;
+        let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        const qx = ax + dx * t, qy = ay + dy * t;
+        const d2 = (px - qx) ** 2 + (py - qy) ** 2;
+        if (d2 < bestD2) { bestD2 = d2; bestI = i; bestT = t; }
+      }
+      return { i: bestI, t: bestT, d2: bestD2 };
+    };
+    let best;
+    if (app.navGuidePos >= 0) {
+      best = scan(Math.max(0, app.navGuidePos - 80), Math.min(count - 2, app.navGuidePos + 240));
+      if (best.d2 > 250000) { // >500 m from the local window: search the whole route
+        const full = scan(0, count - 2);
+        if (full.d2 < best.d2) best = full;
+      }
+    } else {
+      best = scan(0, count - 2);
+    }
+    app.navGuidePos = best.i;
+    const segLen = g.cum[best.i + 1] - g.cum[best.i];
+    const progress = g.cum[best.i] + segLen * best.t;
+    // Advance to the next vertex only when the fix is within ~2 m of it. A fractional threshold
+    // (t > 0.985) switched the card tens of metres (on long legs — kilometres) before the turn and
+    // skipped the "Сейчас" state entirely.
+    const nearVertex = segLen > 0 && (1 - best.t) * segLen <= 2;
+    return { progress, posIndex: best.i + (nearVertex ? 1 : 0), offRoute: Math.sqrt(best.d2) };
+  }
+
+  function fmtManeuverDistance(meters) {
+    const m = Math.max(0, Number(meters) || 0);
+    if (m < 8) return 'Сейчас';
+    if (m < 1000) return `через ${Math.round(m / 5) * 5} м`;
+    return `через ${fmtDistance(m)}`;
+  }
+
+  function renderManeuverCard(nav, t) {
+    if (!nav?.active || !nav.route) {
+      el.maneuver.classList.add('hidden');
+      app.maneuverKey = '';
+      return;
+    }
+    const g = buildNavGuide(nav);
+    if (!g) { el.maneuver.classList.add('hidden'); app.maneuverKey = ''; return; }
+    const fix = app.currentFix || (t?.hasMapPosition ? { lng: Number(t.lng), lat: Number(t.lat) } : null);
+    let progress = 0, posIndex = 0;
+    if (fix && Number.isFinite(fix.lng) && Number.isFinite(fix.lat)) {
+      const p = routeProgress(g, fix.lng, fix.lat);
+      progress = p.progress;
+      posIndex = p.posIndex;
+    }
+    const steps = g.steps;
+    if (!steps.length) { el.maneuver.classList.add('hidden'); app.maneuverKey = ''; return; }
+    const stepIdx = g.stepIndices;
+    // First upcoming maneuver that is not depart/arrive; arrive is the fallback.
+    let nextK = -1;
+    for (let k = 0; k < steps.length; k++) {
+      const s = steps[k];
+      if (!s || !(stepIdx[k] > posIndex + 0.5)) continue;
+      if (['depart', 'arrive'].includes(s.maneuver) || /отправ|прибыт/i.test(s.instruction || '')) continue;
+      nextK = k; break;
+    }
+    if (nextK < 0) {
+      for (let k = 0; k < steps.length; k++) if (stepIdx[k] > posIndex + 0.5) { nextK = k; break; }
+    }
+    if (nextK < 0) nextK = steps.length - 1;
+    const next = steps[nextK];
+    const pointIdx = Math.max(0, Math.min(g.cum.length - 1, stepIdx[nextK] >= 0 ? stepIdx[nextK] : 0));
+    const gameNow = gameProgressAt(g, progress);
+    const targetGame = g.useStepDistances
+      ? g.cumGame[nextK]
+      : (g.cum[pointIdx] || 0) * g.scale;
+    const remaining = Math.max(0, targetGame - gameNow);
+    const distanceText = fmtManeuverDistance(remaining);
+    const instruction = next.instruction || 'Следуйте по маршруту';
+    const icon = maneuverIconId(next);
+    const key = `${icon}|${distanceText}|${instruction}`;
+    if (key !== app.maneuverKey) {
+      app.maneuverKey = key;
+      setIcon(el.maneuverIcon, icon);
+      el.maneuverDistance.textContent = distanceText;
+      el.maneuverText.textContent = instruction;
+    }
+    setHidden(el.maneuver, false);
   }
 
   function renderNavigation(nav, t) {
@@ -347,18 +620,10 @@
       el.routeArrival.textContent = fmtArrival(route.durationSeconds);
       el.searchTriggerText.textContent = destinationName;
 
-      const steps = Array.isArray(route.steps) ? route.steps : [];
-      const step = steps.find(s => s && !['depart', 'arrive'].includes(s.maneuver) && !/отправ|прибыт/i.test(s.instruction || '')) || steps[0];
-      if (step) {
-        setIcon(el.maneuverIcon, maneuverIconId(step));
-        el.maneuverDistance.textContent = Number(step.distanceMeters) > 0 ? `через ${fmtDistance(step.distanceMeters)}` : 'Сейчас';
-        el.maneuverText.textContent = step.instruction || 'Следуйте по маршруту';
-        setHidden(el.maneuver, false);
-      } else {
-        setHidden(el.maneuver, true);
-      }
+      renderManeuverCard(nav, t);
     } else {
       el.maneuver.classList.add('hidden');
+      app.maneuverKey = '';
       if (nav.status !== 'routing') el.searchTriggerText.textContent = 'Куда едем?';
     }
 
@@ -766,6 +1031,7 @@
     el.btnMinimize?.addEventListener('click', () => send('minimize'));
     el.btnMaximize?.addEventListener('click', () => send('maximize'));
     el.btnClose?.addEventListener('click', () => send('close'));
+    el.btnCheckUpdate?.addEventListener('click', () => send('check-update'));
     el.titlebar.addEventListener('pointerdown', event => {
       if (event.button !== 0) return;
       if (event.target.closest('button, a, input, [data-no-drag]')) return;
@@ -870,19 +1136,29 @@
     maxPitch: 55,
     headingUpMinSpeedKph: 5,
     headingUpPitch: 42,
+    // State arrives ~5 times per second; a slightly longer linear bridge keeps
+    // the marker and camera moving continuously between packets at 60 fps.
+    motionDurationMs: 260,
     followIntervalMs: 850,
     followDurationMs: 850,
     headingResetDurationMs: 900,
     // ETS2 map data is compressed ~19x versus the real world, so zoom 13 shows only ~0.4 world-km
     // and almost no roads/POIs. map-render confirmed z10–11.5 is the useful high-zoom range; 12 is
     // the ceiling (the PMTiles vector archive itself ends at z13).
-    // Style v2 tops out at z11: at z12+ the data is empty (Brussels) or not useful (one motorway).
-    detailMaxZoom: 11,
-    safeMaxZoom: 11,
+    // The map stays at the readable city overview (z10 tiles, overzoomed a little).
+    // Going deeper switches to a different tile level where local streets split
+    // into dozens of extra lines; the user asked to keep the overview geometry.
+    // The follow camera may still move to headingUpZoom while actually driving.
+    detailMaxZoom: 11.5,
+    safeMaxZoom: 10.4,
     safeZoom: 10.2,
-    followZoom: 10.2,
-    headingUpZoom: 10.4,
-    focusZoom: 10.8,
+    followZoom: 10.4,
+    // While driving in heading-up follow the camera now zooms noticeably
+    // closer to the arrow (11.5 instead of 10.4). The vector archive's max
+    // source zoom is 11, so this is overzoom of z11: the road geometry stays
+    // the same, it is simply drawn larger around the truck.
+    headingUpZoom: 11.5,
+    focusZoom: 10.4,
     // A position jump is treated as a teleport only when it is both large and impossibly fast.
     teleportMinMeters: 60,
     teleportSpeedMps: 55,
@@ -1106,7 +1382,9 @@
           paint: {
             'line-color': app.theme === 'light' ? '#ffffff' : '#061a33',
             'line-opacity': 0.92,
-            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 7, 10, 11, 14, 16, 17, 20],
+               // Wider than the road band so the route clearly covers our
+               // carriageway and cannot be mistaken for the oncoming lane.
+               'line-width': ['interpolate', ['linear'], ['zoom'], 5, 7.0, 8, 11.5, 10, 15.0, 11, 16.5, 12, 18.0, 13, 19.5, 14, 21.0],
           },
         });
         if (!map.getLayer('rd-route-line')) map.addLayer({
@@ -1114,7 +1392,7 @@
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
             'line-color': app.theme === 'light' ? '#1f78ee' : '#42a0ff',
-            'line-width': ['interpolate', ['linear'], ['zoom'], 5, 4, 10, 7, 14, 10, 17, 13],
+               'line-width': ['interpolate', ['linear'], ['zoom'], 5, 5.6, 8, 10.0, 10, 13.0, 11, 14.5, 12, 16.0, 13, 17.5, 14, 19.0],
           },
         });
       } catch (err) { clientLog('addRouteLayers', { error: String(err) }); }
@@ -1151,9 +1429,29 @@
       // The WS state arrives five times a second; only re-upload the GeoJSON when it changed.
       if (!force && key === app.routeSyncedKey) return;
       source.setData(geometry
-        ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: geometry } }
+        ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: this.smoothRouteGeometry(geometry) } }
         : { type: 'FeatureCollection', features: [] });
       app.routeSyncedKey = key;
+    },
+
+    // Display-only smoothing of the route polyline. Narrow roads in the game
+    // data can jog left/right by a lane at junctions; at high zoom that looks
+    // like a zigzag on an otherwise straight road. A 5-point Gaussian pass
+    // removes those high-frequency kinks without moving straight runs (the
+    // filter preserves collinear points and keeps the route endpoints).
+    smoothRouteGeometry(geometry) {
+      if (!Array.isArray(geometry) || geometry.length < 7) return geometry;
+      const pts = geometry.map(p => [Number(p[0]), Number(p[1])]);
+      if (pts.some(p => !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) return geometry;
+      for (let pass = 0; pass < 2; ++pass) {
+        const src = pts.map(p => [p[0], p[1]]);
+        for (let i = 2; i < pts.length - 2; ++i) {
+          const w0 = 0.0625, w1 = 0.25, w2 = 0.375, w3 = 0.25, w4 = 0.0625;
+          pts[i][0] = src[i - 2][0] * w0 + src[i - 1][0] * w1 + src[i][0] * w2 + src[i + 1][0] * w3 + src[i + 2][0] * w4;
+          pts[i][1] = src[i - 2][1] * w0 + src[i - 1][1] * w1 + src[i][1] * w2 + src[i + 1][1] * w3 + src[i + 2][1] * w4;
+        }
+      }
+      return pts;
     },
 
     ensureVehicleMarker() {
@@ -1183,29 +1481,271 @@
       arrow.style.transform = `rotate(${angle.toFixed(2)}deg)`;
     },
 
+    motionAt(now) {
+      const samples = app.fixSamples;
+      if (!samples?.length) return app.currentFix;
+      const serverNow = Date.now() + (app.clockOffset || 0);
+      const renderTime = serverNow - (app.renderDelayMs || 0);
+      const first = samples[0], last = samples[samples.length - 1];
+      if (renderTime <= first.at) return { lng: first.lng, lat: first.lat, bearing: normalizeBearing(first.bearing) };
+      const n = samples.length;
+      const tangent = (idx, key) => {
+        const p = samples[Math.max(0, idx - 1)], q = samples[Math.min(n - 1, idx + 1)];
+        return (q[key] - p[key]) / Math.max(1, q.at - p.at); // value per millisecond
+      };
+      const hermite = (a, b, i, u, key) => {
+        const span = Math.max(1, b.at - a.at);
+        const m0 = tangent(i, key) * span, m1 = tangent(i + 1, key) * span;
+        const u2 = u * u, u3 = u2 * u;
+        return (2 * u3 - 3 * u2 + 1) * a[key]
+          + (u3 - 2 * u2 + u) * m0
+          + (-2 * u3 + 3 * u2) * b[key]
+          + (u3 - u2) * m1;
+      };
+      if (renderTime >= last.at) {
+        if (samples.length < 2) return { lng: last.lng, lat: last.lat, bearing: normalizeBearing(last.bearing) };
+        const prev = samples[samples.length - 2];
+        const extra = Math.min(300, renderTime - last.at);
+        const span = Math.max(1, last.at - prev.at);
+        const f = extra / span;
+        return {
+          lng: last.lng + tangent(n - 1, 'lng') * extra,
+          lat: last.lat + tangent(n - 1, 'lat') * extra,
+          bearing: normalizeBearing(last.bearing + (last.bearing - prev.bearing) * f),
+        };
+      }
+      // Cubic Hermite through Timestamped position samples: position AND
+      // velocity are continuous across packet boundaries (like a manual map
+      // pan), instead of piecewise-linear velocity steps. This is the final
+      // smoothing step requested by the user.
+      let i = samples.length - 2;
+      while (i > 0 && samples[i].at > renderTime) i--;
+      const a = samples[i], b = samples[i + 1];
+      const span = Math.max(1, b.at - a.at);
+      const u = Math.max(0, Math.min(1, (renderTime - a.at) / span));
+      return {
+        lng: hermite(a, b, i, u, 'lng'),
+        lat: hermite(a, b, i, u, 'lat'),
+        bearing: normalizeBearing(a.bearing + (b.bearing - a.bearing) * u),
+      };
+    },
+
+    applyMotionFrame(ts) {
+      app.motionRaf = null;
+      if (!app.map || !app.vehicleMarker) return;
+      const now = Number.isFinite(ts) ? ts : performance.now();
+      if (isHost) {
+        // The desktop WebView2 compositor on the secondary monitor can tick at
+        // an irregular 80–100 Hz while the panel is 60 Hz. Updating the marker
+        // and camera on a steady 60 Hz budget gives even frame pacing; the
+        // phone browser (not host) keeps rendering every native rAF.
+        const lastRender = app.motionLastRenderTs || now;
+        app.motionFrameBudget = Math.min(33, (app.motionFrameBudget || 0) + Math.max(0, now - lastRender));
+        app.motionLastRenderTs = now;
+        const interval = 1000 / 60;
+        if (app.motionFrameBudget + 0.5 < interval) {
+          app.motionRaf = requestAnimationFrame(next => this.applyMotionFrame(next));
+          return;
+        }
+        app.motionFrameBudget -= interval;
+        if (app.motionFrameBudget > interval) app.motionFrameBudget = 0;
+      }
+      const fix = this.motionAt(now);
+      if (!fix) return;
+      // Smooth heading separately from position: ETS2 heading is sampled at a
+      // low rate and can be noisy; rotating the whole map with that noise made
+      // the screen shake at speed. The same smoothed heading drives both the
+      // camera and the arrow, so in heading-up the arrow stays steady.
+      const targetBearing = normalizeBearing(Number(fix.bearing) || 0);
+      const bdt = Math.max(1, Math.min(80, now - (app.bearingLastTs || now - 16)));
+      app.bearingLastTs = now;
+      if (!Number.isFinite(app.vehicleBearing)) app.vehicleBearing = targetBearing;
+      const bDelta = ((targetBearing - app.vehicleBearing + 540) % 360) - 180;
+      const bAlpha = 1 - Math.exp(-bdt / 70);
+      app.vehicleBearing = normalizeBearing(app.vehicleBearing + bDelta * bAlpha);
+      const prev = app.currentFix;
+      app.currentFix = { lng: fix.lng, lat: fix.lat, bearing: app.vehicleBearing };
+      this.followFrame({ lng: fix.lng, lat: fix.lat, bearing: app.vehicleBearing }, now);
+      app.vehicleMarker.setLngLat([fix.lng, fix.lat]);
+      if (!app.vehicleEl?.isConnected) app.vehicleMarker.addTo(app.map);
+      this.rotateVehicle();
+      renderManeuverCard(app.state?.navigation, app.state?.telemetry);
+      const stillMoving = !prev
+        || Math.abs(fix.lng - prev.lng) + Math.abs(fix.lat - prev.lat) > 1e-9
+        || Math.abs(bDelta) > 0.01;
+      if (app.fixSamples.length && stillMoving) {
+        app.motionRaf = requestAnimationFrame(next => this.applyMotionFrame(next));
+      }
+    },
+
+    ensureMotionLoop() {
+      if (app.motionRaf) return;
+      app.motionRaf = requestAnimationFrame(ts => this.applyMotionFrame(ts));
+    },
+
+    // Driving is the only moment the map is redrawn every frame. Drop the
+    // render resolution a little and hide secondary POI/label symbols while
+    // moving: on a GPU shared with ETS 2 this keeps the heading-up camera at a
+    // steady frame rate. Everything is restored at a stop / when paused.
+    setDrivingPerformance(enabled) {
+      const map = app.map;
+      if (!map || app.drivingPerf === enabled) return;
+      app.drivingPerf = enabled;
+      // Keep the native map resolution while driving: the old 0.8 pixel
+      // ratio made the thick route line look jagged/blurry at speed.
+      try { map.setPixelRatio(window.devicePixelRatio || 1); } catch { /* ignore */ }
+      const secondary = [
+        'lowzoom-cities', 'lowzoom-countries', 'country-label-low', 'country-label', 'exit-label',
+        'pm-transport-poi-label', 'pm-transport-poi',
+        'poi-label-viewpoint', 'poi-label-company', 'poi-parking', 'poi-weigh',
+        'poi-viewpoint', 'poi-bus', 'poi-service', 'poi-fuel', 'poi-company',
+      ];
+      if (enabled) {
+        if (!app.hiddenPerfLayers) app.hiddenPerfLayers = {};
+        for (const id of secondary) {
+          if (!map.getLayer(id)) continue;
+          if (!(id in app.hiddenPerfLayers)) app.hiddenPerfLayers[id] = map.getLayoutProperty(id, 'visibility') || 'visible';
+          try { map.setLayoutProperty(id, 'visibility', 'none'); } catch { /* ignore */ }
+        }
+      } else if (app.hiddenPerfLayers) {
+        for (const [id, visibility] of Object.entries(app.hiddenPerfLayers)) {
+          if (!map.getLayer(id)) continue;
+          try { map.setLayoutProperty(id, 'visibility', visibility); } catch { /* ignore */ }
+        }
+        app.hiddenPerfLayers = null;
+      }
+    },
+
+    followFrame(fix, ts) {
+      const map = app.map, t = app.state?.telemetry, nav = app.state?.navigation;
+      if (!map || !app.mapReady || !t?.hasMapPosition) return;
+      if (nav?.follow === false) return;
+      if (Date.now() < app.suppressFollowUntil) return;
+      if (ts < (app.cameraHoldUntil || 0)) return;
+      if (typeof map.isMoving === 'function' && map.isMoving()) return;
+      const headingUp = this.isHeadingUp(t, nav);
+      // Auto-zoom in only while actually driving with heading-up follow. When
+      // stopped (north-up) keep the zoom the user chose; this also prevents the
+      // camera from creeping to a deeper tile level at rest.
+      const curZoom = map.getZoom();
+      const targetZoom = headingUp ? MAP_TUNING.headingUpZoom : curZoom;
+      const targetBearing = headingUp ? normalizeBearing(fix.bearing) : 0;
+      const targetPitch = headingUp ? MAP_TUNING.headingUpPitch : 0;
+      const tele = app.state?.telemetry, navState = app.state?.navigation;
+      this.setDrivingPerformance(!!tele && tele.live !== false && !tele.paused
+        && Number(tele.speedKph) > 15 && navState?.follow !== false);
+      const dt = Math.max(1, Math.min(80, ts - (app.motionLastTs || ts - 16)));
+      app.motionLastTs = ts;
+      // The heading target is already smoothed above; a shorter camera lag
+      // keeps the arrow nearly upright in heading-up without adding noise.
+      const alpha = 1 - Math.exp(-dt / (headingUp ? 70 : 160));
+      const curBearing = map.getBearing();
+      const deltaBearing = ((targetBearing - curBearing) % 360 + 540) % 360 - 180;
+      const zoom = headingUp ? curZoom + (targetZoom - curZoom) * (1 - Math.exp(-dt / 110)) : curZoom;
+      map.jumpTo({
+        center: [fix.lng, fix.lat],
+        zoom,
+        bearing: curBearing + deltaBearing * alpha,
+        pitch: map.getPitch() + (targetPitch - map.getPitch()) * alpha,
+      });
+      app.headingUpApplied = headingUp;
+    },
+
     // Returns true when the fix jumped like a teleport (impossible speed or a huge hop).
     updateVehicle(t) {
       if (!app.map || !t.hasMapPosition) return false;
       this.ensureVehicleMarker();
       if (!app.vehicleMarker) return false;
-      const now = Date.now();
+      const now = Date.now(), perf = performance.now();
       const lng = Number(t.lng), lat = Number(t.lat);
+      if (!Number.isFinite(lng) || !Number.isFinite(lat)) return false;
       let teleported = false;
       const prev = app.vehicleFix;
-      if (prev && Number.isFinite(lng) && Number.isFinite(lat)) {
-        const distance = haversineMeters(prev.lng, prev.lat, lng, lat);
-        const speed = distance / (Math.max(1, now - prev.at) / 1000);
-        if (distance > MAP_TUNING.teleportMinMeters
-          && (speed > MAP_TUNING.teleportSpeedMps || distance > MAP_TUNING.teleportFarMeters)) teleported = true;
+      if (prev) {
+        // Map lng/lat metres are scaled up by the game's LocalScale (19)
+        // relative to truck metres. Without this division a normal 80 km/h
+        // packet (~100 map metres per 200 ms) looked like a 500 m/s teleport:
+        // the tracker reset on every packet and the marker jumped at speed.
+        const localScale = Number(t.localScale) > 1 ? Number(t.localScale) : 19;
+        const roadMeters = haversineMeters(prev.lng, prev.lat, lng, lat) / localScale;
+        const speed = roadMeters / (Math.max(1, now - prev.at) / 1000);
+        if (roadMeters > MAP_TUNING.teleportMinMeters
+          && (speed > MAP_TUNING.teleportSpeedMps || roadMeters > MAP_TUNING.teleportFarMeters)) teleported = true;
       }
       app.vehicleFix = { lng, lat, at: now };
-      app.vehicleMarker.setLngLat([lng, lat]);
-      if (!app.vehicleEl.isConnected) app.vehicleMarker.addTo(app.map);
       const bearing = t.hasBearing && Number.isFinite(Number(t.bearing))
         ? Number(t.bearing)
         : (Number.isFinite(Number(t.heading)) ? Number(t.heading) : 0);
-      app.vehicleBearing = bearing;
-      this.rotateVehicle();
+      // Motion timing must use the telemetry timestamp, not WebSocket arrival
+      // time. The server stamps updates every 200 ms, while the socket delivers
+      // them irregularly (sometimes two in 20 ms); arrival-time velocity spiked
+      // to hundreds/thousands of m/s and made the marker jump at speed.
+      const serverNow = Date.now() + (app.clockOffset || 0);
+      const sampleTime = Number.isFinite(Number(t.updatedAt)) ? Number(t.updatedAt) : serverNow;
+      const samples = app.fixSamples || (app.fixSamples = []);
+      const last = samples[samples.length - 1];
+      const gap = last ? sampleTime - last.at : Infinity;
+      // Keep headings unwrapped in the buffer so interpolation never takes the
+      // long way across 0°/360°.
+      const unwrapped = last ? last.bearing + ((((bearing - last.bearing) % 360) + 540) % 360 - 180) : bearing;
+      if (teleported || !app.currentFix || !samples.length || gap > 2000) {
+        app.fixSamples = [{ lng, lat, bearing: unwrapped, at: sampleTime }];
+        app.tracker = { x: lng, y: lat, vx: 0, vy: 0, at: sampleTime, bearing: unwrapped, bv: 0 };
+        app.fixIntervalAvg = 0;
+        app.renderDelayMs = 220;
+        app.renderPos = null;
+        app.currentFix = { lng, lat, bearing };
+        app.vehicleBearing = bearing;
+        app.bearingLastTs = perf;
+        app.motionLastTs = perf;
+        app.motion = null;
+        app.vehicleMarker.setLngLat([lng, lat]);
+        if (!app.vehicleEl.isConnected) app.vehicleMarker.addTo(app.map);
+        this.rotateVehicle();
+        this.ensureMotionLoop();
+        return teleported;
+      }
+      if (last) {
+        const dt = Math.max(1, sampleTime - last.at);
+        app.fixIntervalAvg = app.fixIntervalAvg ? app.fixIntervalAvg * 0.8 + dt * 0.2 : dt;
+      }
+      samples.push({ lng, lat, bearing: unwrapped, at: sampleTime });
+      // Alpha-beta tracker: physical velocity is estimated continuously and
+      // the position is corrected only by a fraction of each measurement error.
+      // Half-step packets no longer kick the arrow, while prediction keeps it
+      // at the real position instead of a quarter-second behind.
+      const st = app.tracker;
+      if (st) {
+        const dtS = (sampleTime - st.at) / 1000;
+        if (dtS > 0.001) {
+          const px = st.x + st.vx * dtS, py = st.y + st.vy * dtS;
+          const rx = lng - px, ry = lat - py;
+          const alpha = 0.45, beta = 0.12;
+          st.x = px + alpha * rx;
+          st.y = py + alpha * ry;
+          st.vx += (beta / dtS) * rx;
+          st.vy += (beta / dtS) * ry;
+          // At highway speed the velocity vector gives a smooth, noise-free
+          // direction. At city/low speed it lags steering and turns too slowly
+          // (the camera appeared to point the wrong way), so use the live game
+          // bearing there. The switch is based on real km/h, not map m/s.
+          const cosLat = Math.cos(lat * Math.PI / 180);
+          const speedKph = Number(app.state?.telemetry?.speedKph) || 0;
+          const travel = Math.atan2(st.vx * cosLat, st.vy) * 180 / Math.PI;
+          const useTravel = speedKph > 45;
+          const bearingTarget = useTravel ? travel : unwrapped;
+          const bearingAlpha = useTravel ? 0.4 : 0.65;
+          const bearingBeta = useTravel ? 0.08 : 0.15;
+          const pb = st.bearing + st.bv * dtS;
+          const rb = ((bearingTarget - pb + 540) % 360) - 180;
+          st.bearing = pb + bearingAlpha * rb;
+          st.bv += (bearingBeta / dtS) * rb;
+          st.at = sampleTime;
+        }
+      }
+      while (samples.length > 2 && samples[0].at < sampleTime - 3000) samples.shift();
+      if (samples.length > 24) samples.splice(0, samples.length - 24);
+      this.ensureMotionLoop();
       return teleported;
     },
 
@@ -1270,14 +1810,17 @@
       if (!force && now < app.suppressFollowUntil) return false;
       if (!force && now - app.lastFollowAt < MAP_TUNING.followIntervalMs) return false;
       const headingUp = this.isHeadingUp(t, s);
-      const detail = app.detailAvailable;
-      // A teleport may drop the truck into a low-detail area, so it must also be allowed to zoom OUT
-      // to the safe scale (normal follow never zooms out, preserving the user's manual zoom-in).
+      // Follow never zooms in at rest. Only heading-up driving raises the zoom
+      // to headingUpZoom; a teleport keeps the user's current overview scale.
+      // The explicit locate/focus action may zoom to focusZoom, but still not
+      // beyond the overview ceiling.
       const zoom = teleport
-        ? (detail ? MAP_TUNING.focusZoom : MAP_TUNING.safeZoom)
+        ? Math.min(map.getZoom(), MAP_TUNING.headingUpZoom)
         : force
-          ? Math.max(map.getZoom(), detail ? MAP_TUNING.focusZoom : MAP_TUNING.safeZoom)
-          : Math.max(map.getZoom(), detail ? (headingUp ? MAP_TUNING.headingUpZoom : MAP_TUNING.followZoom) : MAP_TUNING.safeZoom);
+          ? Math.min(Math.max(map.getZoom(), MAP_TUNING.focusZoom), MAP_TUNING.headingUpZoom)
+          : headingUp
+            ? MAP_TUNING.headingUpZoom
+            : map.getZoom();
       const camera = {
         center: [Number(t.lng), Number(t.lat)],
         zoom,
@@ -1287,10 +1830,12 @@
       if (teleport) {
         // A teleport must not animate across hundreds of kilometres: snap to the new place at once.
         map.jumpTo(camera);
+        app.cameraHoldUntil = 0;
       } else {
         const options = { ...camera, duration: force ? 450 : MAP_TUNING.followDurationMs, essential: true };
-        if (!force) options.easing = x => x; // constant speed between 850 ms follow ticks
+        if (!force) options.easing = x => x;
         map.easeTo(options);
+        app.cameraHoldUntil = performance.now() + (options.duration || 0) + 30;
       }
       app.lastFollowAt = now;
       app.headingUpApplied = headingUp;
@@ -1397,6 +1942,8 @@
         if (teleported) this.resetDetailAfterJump();
         this.updateDetail(t.lng, t.lat);
         headingUp = this.isHeadingUp(t, s.navigation);
+        this.setDrivingPerformance(t.live !== false && !t.paused && Number(t.speedKph) > 15
+          && s.navigation?.follow !== false);
         if (!app.centeredOnce) {
           app.centeredOnce = true;
           // An initial route overview (fitted above) is more useful than jumping to the truck.
@@ -1404,8 +1951,6 @@
         } else if (teleported) {
           app.suppressFollowUntil = 0;
           this.followVehicle(true, true, true);
-        } else {
-          this.followVehicle(false);
         }
       } else {
         app.vehicleFix = null;
@@ -1413,7 +1958,8 @@
       if (!headingUp && app.headingUpApplied) {
         // Stopped, paused feed, follow off, low-detail area or no fix: smoothly return to north-up + flat.
         app.headingUpApplied = false;
-        if (Math.abs(map.getBearing()) > 0.2 || Math.abs(map.getPitch()) > 0.2) {
+        const motionFollowActive = s.navigation?.follow !== false && Date.now() >= app.suppressFollowUntil;
+        if (!motionFollowActive && (Math.abs(map.getBearing()) > 0.2 || Math.abs(map.getPitch()) > 0.2)) {
           map.easeTo({ bearing: 0, pitch: 0, duration: MAP_TUNING.headingResetDurationMs, essential: true });
         }
       }
@@ -1423,6 +1969,8 @@
   // ── Запуск ──────────────────────────────────────────────────────
   async function init() {
     document.body.classList.toggle('host', isHost);
+    updateCabinLayout();
+    window.addEventListener('resize', updateCabinMetrics);
     if (!accessKey) {
       showFatal('Нужен ключ доступа', 'Откройте RouteDeck по ссылке с QR-кода из окна на компьютере. Ссылка содержит одноразовый локальный ключ и не передаётся в интернет.');
       return;

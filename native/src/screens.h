@@ -52,6 +52,7 @@ struct screen_t
 	struct live_texture_t
 	{
 		ID3D11Texture2D* texture{};
+		ID3D11Texture2D* workerTexture{};
 		ID3D11DeviceContext* context{};
 		uint32_t width{};
 		uint32_t height{};

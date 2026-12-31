@@ -1,0 +1,12 @@
+{
+  "shots": [
+    { "id": "firenze-z12", "theme": "dark", "center": [11.240373, 43.809204], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900, "probe": ["pm-road", "pm-road-casing"] },
+    { "id": "firenze-z11", "theme": "dark", "center": [11.240373, 43.809204], "zoom": 11, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "firenze-z12", "theme": "light", "center": [11.240373, 43.809204], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "firenze-z13", "theme": "dark", "center": [11.240373, 43.809204], "zoom": 13, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "firenze-ikea-rb-z12", "theme": "dark", "center": [11.25576, 43.78877], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "rotterdam-z12", "theme": "dark", "center": [4.4777, 51.9244], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "berlin-z12", "theme": "dark", "center": [13.405, 52.52], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 },
+    { "id": "munich-z12", "theme": "dark", "center": [11.575, 48.137], "zoom": 12, "w": 1280, "h": 720, "waitMs": 900 }
+  ]
+}

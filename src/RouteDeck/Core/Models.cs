@@ -101,6 +101,8 @@ public sealed class RouteStep
 {
     public string Instruction { get; set; } = "";
     public string Maneuver { get; set; } = "straight";
+    /// <summary>Index of the maneuver point in RouteResult.Geometry.</summary>
+    public int Index { get; set; }
     public double DistanceMeters { get; set; }
     public double? RoadNumber { get; set; }
     public int? ExitNumber { get; set; }
@@ -162,7 +164,7 @@ public sealed class MusicState
 
 public sealed class ServerInfo
 {
-    public string Version { get; set; } = "0.2.0";
+    public string Version { get; set; } = "0.3.0";
     public bool Demo { get; set; }
     public bool Desktop { get; set; }
     public string? GameDir { get; set; }

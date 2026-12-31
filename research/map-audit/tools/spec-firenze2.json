@@ -1,0 +1,8 @@
+{
+  "shots": [
+    { "name": "firenze-z11-clean", "lng": 11.240373, "lat": 43.809204, "zoom": 11, "hideUi": true },
+    { "name": "firenze-z10-clean", "lng": 11.240373, "lat": 43.809204, "zoom": 10, "hideUi": true },
+    { "name": "firenze-z11_5-clean", "lng": 11.240373, "lat": 43.809204, "zoom": 11.5, "hideUi": true },
+    { "name": "firenze-z11-ui", "lng": 11.240373, "lat": 43.809204, "zoom": 11, "hideUi": false }
+  ]
+}

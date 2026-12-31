@@ -100,6 +100,15 @@ desktop.ini
 /research/**/obj/
 /research/**/node_modules/
 /research/**/edge-profile*/
+/research/**/tmp/
+/research/**/out/
+/research/**/__pycache__/
+/research/**/shots-archive-*/
+
+# --- Large one-off research inputs/outputs (not needed to build or run) -----
+/research/map-audit/prefab-missing.json
+/research/map-audit/prefab-nonfull.json
+/research/nav-geometry/live-recording.json
 
 # --- Empty helper dirs are ignored only if they contain artifacts -----------
 /research/**/*.orig

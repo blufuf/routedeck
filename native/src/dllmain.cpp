@@ -25,6 +25,7 @@
 #include "prism/prism.h"
 #include "menu/menu.h"
 #include "autoconfig.h"
+#include "texture_route.h"
 #include "telemetry/telemetry.h"
 
 #include <cstring>
@@ -159,6 +160,11 @@ SCSAPI_VOID telemetry_tick(const scs_event_t event, const void* const event_info
         }
     }
 
+    // RouteDeck's own screen-render branch patch: makes the game render the
+    // configured in-cab screen (GPS / dashboard) even when its navigation UI
+    // would otherwise draw the stock Route Advisor in the tablet. Without this
+    // the game loads and even replaces gps.tobj, yet keeps showing the vanilla
+    // map because the GPS material branch is never activated.
     g_gps_patch.set_wanted(has_gps);
     g_dashboard_patch.set_wanted(has_dashboard);
     g_custom_patch.set_wanted(has_custom);
@@ -179,29 +185,21 @@ SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version, const scs_telemetry_in
     // Read RouteDeckBridge.ini (optional) before screens are created so sizes/fps/source apply.
     autoconfig::load();
 
-    if (MH_Initialize() != MH_OK)
+    const MH_STATUS mh_init = MH_Initialize();
+    if (mh_init != MH_OK && mh_init != MH_ERROR_ALREADY_INITIALIZED)
     {
         scs_log(2, "Failed to initialize MinHook!");
         return SCS_RESULT_generic_error;
     }
 
-    scs_log(0, "Starting Direct Input 8 hooks...");
-    dinput8::init();
+    scs_log(0, "Starting RouteDeck texture hooks (no Present/Prism hooks)...");
+    if (!dx11::init())
+        scs_log(2, "[RouteDeck] texture hook init failed");
 
-    scs_log(0, "Starting DX11 hooks...");
-    dx11::init();
-
-    scs_log(0, "Starting Prism3D hooks...");
-    if (!prism::init())
-        scs_log(2, "[RouteDeck] Prism3D hooks could not be fully initialized; GPS texture redirection may not work on this game build");
-
-    scs_log(0, "Starting Menu GUI...");
-    Gui::init();
-
-    // Register the default GPS (and optionally dashboard) screen BEFORE truck textures are queued,
-    // then attach the RouteDeck window if it is already open. The Present hook retries every 1.5 s.
+    // Register the default GPS (and optionally dashboard) screen BEFORE truck textures are queued.
     autoconfig::register_screens();
-    dx11::present::on_frame(autoconfig::tick);
+    // Our own minimal .tobj routing: points the GPS queue entry at our placeholder.
+    texture_route::init();
     autoconfig::attach_now();
 
     const autoconfig::Settings& settings = autoconfig::settings();
@@ -224,6 +222,9 @@ SCSAPI_VOID scs_telemetry_shutdown()
 {
     // Stop the UDP thread first: after this nothing else touches the telemetry SDK.
     rd::telemetry::stop();
+    texture_route::shutdown();
+    // Stop our texture worker before screens/live textures are released.
+    dx11::shutdown();
 
     {
         std::lock_guard<std::mutex> lock(g_screens_mutex);
@@ -236,10 +237,7 @@ SCSAPI_VOID scs_telemetry_shutdown()
 
     sources::WgcDispatcher::Instance().Stop();
 
-    dx11::shutdown();
     win32::shutdown();
-    dinput8::shutdown();
-    //prism::shutdown();
 
     MH_DisableHook(MH_ALL_HOOKS);
     MH_RemoveHook(MH_ALL_HOOKS);

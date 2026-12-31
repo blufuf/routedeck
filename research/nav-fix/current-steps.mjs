@@ -1,0 +1,3 @@
+﻿import { RouteGraph } from "../../runtime/map-service/route-graph.mjs";
+const g=RouteGraph.load(process.argv[2]+"/data/maps/local_ets2","route-graph-local_ets2");
+for(const [name,x,z] of [["start-in-ring",1360.656,39039.769],["old",1354.851,39177.166],["firenze685",685.3,39517],["firenze664",664.394,39520.227]]){ const r=g.route(x,z,10348,39929,{profile:"fastest"}); console.log("===",name,"pts",r.points.length,"steps",r.steps.length); console.log(r.steps.slice(0,12).map(s=>({i:s.index,t:s.type,dir:s.direction,a:+s.angleDeg.toFixed(1),n:s.node,rn:s.exitNumber,d:+s.distanceMeters.toFixed(0)}))); }

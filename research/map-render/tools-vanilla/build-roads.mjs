@@ -35,6 +35,8 @@ const ROOT = path.resolve(here, '..', '..', '..');
 const DATA = path.join(ROOT, 'data', 'maps-vanilla');
 const GRAPH_DIR = path.join(DATA, 'local_ets2');
 const args = process.argv.slice(2);
+// Full geometry mode: render the same real navCurves that routing uses.
+const KEEP_PREFAB_GEOMETRY = args.includes('--keep-prefab-geometry');
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : def; };
 const EXTENT = 4096;
 const BUFFER = 96;
@@ -102,6 +104,7 @@ for (let e = 0; e < graph.ne; e++) {
 }
 const prefabNodes = new Map();   // prefab root -> Set of graph node ids
 const prefabRound = new Map();   // prefab root -> has a TDRB roundabout edge
+const prefabHasGeom = new Map(); // prefab root -> at least one real navCurve edge
 for (let e = 0; e < graph.ne; e++) {
   const pc = prefabColor[e];
   if (!pc) continue;
@@ -111,17 +114,106 @@ for (let e = 0; e < graph.ne; e++) {
   nodes.add(graph.edgeA[e]);
   nodes.add(graph.edgeB[e]);
   if (roundMark && roundMark[e]) prefabRound.set(root, true);
+  if (graph.midOff[e + 1] > graph.midOff[e]) prefabHasGeom.set(root, true);
+}
+// A prefab's edges can be split into several disconnected fragments (for
+// example when only some turns were emitted). Fragments of the SAME colour
+// that are physically adjacent are one prefab: merge them so the junction
+// centre does not leave a visible hole. Roundabouts are left untouched.
+{
+  const MERGE_M = 30, CELL = 35;
+  const compParent = new Map();
+  const cfind = (x) => {
+    let r = x;
+    while (compParent.get(r) !== r) r = compParent.get(r);
+    while (compParent.get(x) !== r) { const next = compParent.get(x); compParent.set(x, r); x = next; }
+    return r;
+  };
+  const cunion = (a, b) => { const ra = cfind(a), rb = cfind(b); if (ra !== rb) compParent.set(rb, ra); };
+  for (const root of prefabNodes.keys()) compParent.set(root, root);
+  const grid = new Map();
+  for (const [root, nodes] of prefabNodes) {
+    const color = root.split(':')[0];
+    for (const n of nodes) {
+      const x = graph.nodes[2 * n], z = graph.nodes[2 * n + 1];
+      const key = `${color}|${Math.floor(x / CELL)}|${Math.floor(z / CELL)}`;
+      let arr = grid.get(key); if (!arr) { arr = []; grid.set(key, arr); }
+      arr.push({ n, root, x, z });
+    }
+  }
+  for (const [key, arr] of grid) {
+    const [color, cxs, czs] = key.split('|');
+    const cx = Number(cxs), cz = Number(czs);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const other = grid.get(`${color}|${cx + dx}|${cz + dz}`); if (!other) continue;
+      for (const a of arr) for (const b of other) {
+        if (a.root === b.root) continue;
+        if (prefabRound.get(a.root) || prefabRound.get(b.root)) continue;
+        if (Math.hypot(a.x - b.x, a.z - b.z) <= MERGE_M) cunion(a.root, b.root);
+      }
+    }
+  }
+  // Different-coloured prefabs can share a node (adjacent junctions). If
+  // their internal edges are not drawn, the two centres would be left
+  // unconnected; merge such neighbours into one junction cluster.
+  const nodeOwner = new Map();
+  for (const [root, nodes] of prefabNodes) {
+    for (const n of nodes) {
+      const prev = nodeOwner.get(n);
+      if (prev === undefined) nodeOwner.set(n, root);
+      else if (prev !== root && !prefabRound.get(prev) && !prefabRound.get(root)) cunion(prev, root);
+    }
+  }
+  let mergedFragments = 0;
+  const mergedNodes = new Map();
+  for (const [root, nodes] of prefabNodes) {
+    const nr = cfind(root);
+    if (nr !== root) mergedFragments++;
+    let set = mergedNodes.get(nr); if (!set) { set = new Set(); mergedNodes.set(nr, set); }
+    for (const n of nodes) set.add(n);
+  }
+  if (mergedFragments) {
+    prefabNodes.clear();
+    for (const [root, nodes] of mergedNodes) prefabNodes.set(root, nodes);
+  }
+  console.log(`prefab fragments merged: ${mergedFragments}`);
 }
 console.log(`prefabs: ${prefabNodes.size} instances, roundabouts: ${prefabRound.size}`);
 
 // Node -> junction cluster. Non-roundabout prefabs collapse all their nodes to
-// one centre; roundabout ports stay where they are and the ring is drawn
-// separately. Roads then meet at one point per ordinary junction, so no
-// lane-level stars or sharp fake corners survive.
+// one centre. Roundabouts get a clean circle through their real port ring,
+// with a tiny minimum radius so very small ones remain visible; road ports are projected
+// radially onto that same circle, so every arm reaches the ring.
+const MIN_RING_RADIUS = 10;
+const roundaboutGeo = new Map();
+for (const [root, nodes] of prefabNodes) {
+  if (!prefabRound.get(root) || nodes.size < 3) continue;
+  let cx = 0, cz = 0;
+  for (const n of nodes) { cx += graph.nodes[2 * n]; cz += graph.nodes[2 * n + 1]; }
+  cx /= nodes.size; cz /= nodes.size;
+  const dists = [];
+  for (const n of nodes) dists.push(Math.hypot(graph.nodes[2 * n] - cx, graph.nodes[2 * n + 1] - cz));
+  dists.sort((a, b) => a - b);
+  const actual = dists[Math.floor(dists.length / 2)] || 0;
+  roundaboutGeo.set(root, { cx, cz, radius: Math.max(actual, MIN_RING_RADIUS), actual, nodes: nodes.size });
+}
+if (KEEP_PREFAB_GEOMETRY) roundaboutGeo.clear();
 const nodeCluster = new Map();
 const clusterCenter = new Map(); // 'p:root' -> [x,z] in game metres
 for (const [root, nodes] of prefabNodes) {
-  if (prefabRound.get(root)) continue;
+  if (KEEP_PREFAB_GEOMETRY) continue;
+  if (prefabRound.get(root)) {
+    const geo = roundaboutGeo.get(root);
+    if (!geo) continue;
+    for (const n of nodes) {
+      const x = graph.nodes[2 * n], z = graph.nodes[2 * n + 1];
+      const ang = Math.atan2(z - geo.cz, x - geo.cx);
+      const key = `r:${root}:${n}`;
+      nodeCluster.set(n, key);
+      clusterCenter.set(key, [geo.cx + Math.cos(ang) * geo.radius, geo.cz + Math.sin(ang) * geo.radius]);
+    }
+    continue;
+  }
   let cx = 0, cz = 0, nc = 0;
   for (const n of nodes) { cx += graph.nodes[2 * n]; cz += graph.nodes[2 * n + 1]; nc++; }
   if (!nc) continue;
@@ -139,14 +231,20 @@ const clusterXY = (key) => {
 
 const sel = [];
 let skippedSameCluster = 0;
+let prefabRealKept = 0;
 for (let e = 0; e < graph.ne; e++) {
   if (graph.edgeF[e] & 1) { ferries++; continue; }
   const a = graph.edgeA[e], b = graph.edgeB[e];
   if (a === b) continue;
   if (prefabColor[e]) {
-    // Prefab internals are never drawn: roundabouts get a clean ring, all
-    // other prefabs are collapsed to a single junction centre.
-    prefabSimpleSkipped++;
+    // Default: collapse every ordinary intersection to a centre and draw a
+    // clean ring for roundabouts. Full mode: draw the real navCurve edges
+    // (the same ones routing uses), never the straight fallback chords.
+    if (KEEP_PREFAB_GEOMETRY && graph.midOff[e + 1] > graph.midOff[e]) {
+      sel.push(e); prefabRealKept++;
+    } else {
+      prefabSimpleSkipped++;
+    }
     continue;
   }
   const ca = clusterOf(a), cb = clusterOf(b);
@@ -161,7 +259,7 @@ for (let e = 0; e < graph.ne; e++) {
 }
 for (const e of groups.values()) sel.push(e);
 sel.sort((a, b) => a - b);
-console.log(`edges: selected ${sel.length} of ${graph.ne - ferries} non-ferry (road lines after junction snapping: ${groups.size}; same-junction loops dropped: ${skippedSameCluster}; prefab internals replaced: ${prefabSimpleSkipped}); ferries skipped ${ferries}`);
+console.log(`edges: selected ${sel.length} of ${graph.ne - ferries} non-ferry (road lines after junction snapping: ${groups.size}; same-junction loops dropped: ${skippedSameCluster}; prefab real curves kept: ${prefabRealKept}; prefab internals replaced/skipped: ${prefabSimpleSkipped}; keep-prefab=${KEEP_PREFAB_GEOMETRY}); ferries skipped ${ferries}`);
 
 // ---- flatten polylines into web-mercator (0..1) arrays
 const merc = (lng, lat) => {
@@ -209,7 +307,17 @@ for (let s = 0; s < sel.length; s++) {
   let kmh = m > 0 && tSec > 0 ? (m / tSec) * 3.6 : 0;
   if (kmh > 130) kmh = 130;
   const c = kmh >= 80 ? 3 : kmh >= 55 ? 2 : 1;
-  edges.push({ s, e, a, b, len: m, kmh, c, minX, maxX, minY, maxY, n: cnt, oneWay: (graph.edgeF[e] & 2) ? 1 : 0 });
+  let sdx = 0, sdy = 0, edx = 0, edy = 0;
+  {
+    const i0 = pathStart[s], i1 = pathStart[s + 1];
+    if (i1 - i0 >= 2) {
+      let dx = pathX[i0] - pathX[i0 + 1], dy = pathY[i0] - pathY[i0 + 1];
+      let l = Math.hypot(dx, dy) || 1; sdx = dx / l; sdy = dy / l;
+      dx = pathX[i1 - 1] - pathX[i1 - 2]; dy = pathY[i1 - 1] - pathY[i1 - 2];
+      l = Math.hypot(dx, dy) || 1; edx = dx / l; edy = dy / l;
+    }
+  }
+  edges.push({ s, e, a, b, len: m, kmh, c, minX, maxX, minY, maxY, n: cnt, gsx: xsA, gsz: zsA, gex: xsB, gez: zsB, sdx, sdy, edx, edy, oneWay: (graph.edgeF[e] & 2) ? 1 : 0 });
   if (cnt < 2) continue;
   // geographic bounds from normalized mercator
   const lon0 = minX * 360 - 180, lon1 = maxX * 360 - 180;
@@ -287,23 +395,17 @@ for (let s0 = 0; s0 < nSel; s0++) {
 // through the port ring so they read as a roundabout, never as a star.
 pathStart = Array.from(pathStart);
 let ringCount = 0;
-for (const [root, nodes] of prefabNodes) {
-  if (!prefabRound.get(root) || nodes.size < 3) continue;
-  let cx = 0, cz = 0;
-  for (const n of nodes) { cx += graph.nodes[2 * n]; cz += graph.nodes[2 * n + 1]; }
-  cx /= nodes.size; cz /= nodes.size;
-  const dists = [];
-  for (const n of nodes) dists.push(Math.hypot(graph.nodes[2 * n] - cx, graph.nodes[2 * n + 1] - cz));
-  dists.sort((a, b) => a - b);
-  const radius = dists[Math.floor(dists.length / 2)];
-  if (!(radius >= 3)) continue;
+const ringOut = [];
+for (const [root, geo] of roundaboutGeo) {
+  const { cx, cz, radius } = geo;
   const s = edges.length;
   const start = pathX.length;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   const STEPS = 48;
   for (let i = 0; i <= STEPS; i++) {
     const ang = (i / STEPS) * Math.PI * 2;
-    const [mx, my] = getLL(Math.round((cx + Math.cos(ang) * radius) * 10), Math.round((cz + Math.sin(ang) * radius) * 10));
+    // game coordinates here are metres (ets2ToLngLat expects metres)
+    const [mx, my] = merc(...ets2ToLngLat(cx + Math.cos(ang) * radius, cz + Math.sin(ang) * radius));
     pathX.push(mx); pathY.push(my);
     if (mx < minX) minX = mx; if (mx > maxX) maxX = mx; if (my < minY) minY = my; if (my > maxY) maxY = my;
   }
@@ -311,7 +413,11 @@ for (const [root, nodes] of prefabNodes) {
   edges.push({ s, e: -1, a: -1, b: -1, len: 2 * Math.PI * radius, kmh: 55, c: 2,
     minX, maxX, minY, maxY, n: STEPS + 1, oneWay: 0 });
   ringCount++;
+  if (ringOut.length < 30 || geo.nodes >= 5) {
+    ringOut.push({ center: ets2ToLngLat(cx, cz), radius, actual: geo.actual, nodes: geo.nodes });
+  }
 }
+fs.writeFileSync(outFile.replace(/\.pmtiles$/, '.rings.json'), JSON.stringify(ringOut, null, 1));
 pathX = Float64Array.from(pathX); pathY = Float64Array.from(pathY);
 console.log(`roundabout rings: ${ringCount}`);
 const clsCount = [0, 0, 0, 0]; for (const e of edges) clsCount[e.c]++;
@@ -368,7 +474,7 @@ for (const z of zooms) {
         if (ints.length >= 2) outParts.push(ints);
       }
       if (!outParts.length) continue;
-      features.push({ id: ed.s, type: 2, properties: { c: ed.c }, parts: outParts });
+      features.push({ id: ed.s, type: 2, properties: { c: ed.c, r: ed.e === -1 ? 1 : 0 }, parts: outParts });
       feats++; for (const p of outParts) pts += p.length;
     }
     if (!features.length) continue;
@@ -398,7 +504,8 @@ fs.writeFileSync(outFile, archive);
 const metaOut = {
   generatedAt: new Date().toISOString(), source: 'data/maps/local_ets2/route-graph-local_ets2-v3.bin (+ -times.bin)',
   nodes: graph.n, edgesTotal: graph.ne, edgesSelected: sel.length, ferriesSkipped: ferries,
-  prefabRealGeometryEdges: prefabKept, prefabStraightSkipped: prefabWithoutGeometry,
+  prefabRealGeometryEdges: prefabRealKept, prefabStraightSkipped: prefabSimpleSkipped,
+  roundaboutRings: ringCount,
   pointsInGraph: pathX.length, classes: { local: clsCount[1], primary: clsCount[2], trunk: clsCount[3] }, shortEdgesUpgraded: upgraded, anchorMinLen: ANCHOR_MIN_LEN,
   zooms, zoomRules: { 2: 'all', 3: 'all', 8: 'all', 9: 'all', 10: 'all', 11: 'all', 12: 'all', 13: 'all' },
   extent: EXTENT, buffer: BUFFER, simplifyTolerance: TOL,

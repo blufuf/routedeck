@@ -1,0 +1,26 @@
+{
+  "shots": [
+    { "name": "berlin-z10-clean", "lng": 12.71731, "lat": 52.68033, "zoom": 10, "hideUi": true },
+    { "name": "berlin-z11-clean", "lng": 12.71731, "lat": 52.68033, "zoom": 11, "hideUi": true },
+    { "name": "berlin-z12-clean", "lng": 12.71731, "lat": 52.68033, "zoom": 12, "hideUi": true },
+    { "name": "berlin-z13-clean", "lng": 12.71731, "lat": 52.68033, "zoom": 13, "hideUi": true },
+    { "name": "amsterdam-z10-clean", "lng": 4.52128, "lat": 52.2855, "zoom": 10, "hideUi": true },
+    { "name": "amsterdam-z11-clean", "lng": 4.52128, "lat": 52.2855, "zoom": 11, "hideUi": true },
+    { "name": "amsterdam-z12-clean", "lng": 4.52128, "lat": 52.2855, "zoom": 12, "hideUi": true },
+    { "name": "amsterdam-z13-clean", "lng": 4.52128, "lat": 52.2855, "zoom": 13, "hideUi": true },
+    { "name": "amsterdam-port-z12-clean", "lng": 4.589, "lat": 52.35, "zoom": 12, "hideUi": true },
+    { "name": "amsterdam-port-z13-clean", "lng": 4.589, "lat": 52.35, "zoom": 13, "hideUi": true },
+    { "name": "rotterdam-z10-clean", "lng": 4.41241, "lat": 52.0463, "zoom": 10, "hideUi": true },
+    { "name": "rotterdam-z11-clean", "lng": 4.41241, "lat": 52.0463, "zoom": 11, "hideUi": true },
+    { "name": "rotterdam-z12-clean", "lng": 4.41241, "lat": 52.0463, "zoom": 12, "hideUi": true },
+    { "name": "rotterdam-z13-clean", "lng": 4.41241, "lat": 52.0463, "zoom": 13, "hideUi": true },
+    { "name": "munich-z10-clean", "lng": 11.20333, "lat": 48.29924, "zoom": 10, "hideUi": true },
+    { "name": "munich-z11-clean", "lng": 11.20333, "lat": 48.29924, "zoom": 11, "hideUi": true },
+    { "name": "munich-z12-clean", "lng": 11.20333, "lat": 48.29924, "zoom": 12, "hideUi": true },
+    { "name": "munich-z13-clean", "lng": 11.20333, "lat": 48.29924, "zoom": 13, "hideUi": true },
+    { "name": "frankfurt-z10-clean", "lng": 8.39976, "lat": 50.26069, "zoom": 10, "hideUi": true },
+    { "name": "frankfurt-z11-clean", "lng": 8.39976, "lat": 50.26069, "zoom": 11, "hideUi": true },
+    { "name": "frankfurt-z12-clean", "lng": 8.39976, "lat": 50.26069, "zoom": 12, "hideUi": true },
+    { "name": "frankfurt-z13-clean", "lng": 8.39976, "lat": 50.26069, "zoom": 13, "hideUi": true }
+  ]
+}

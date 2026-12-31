@@ -380,7 +380,9 @@ export class RoadDeckMap {
    *   points[]      {x, z, lng, lat, node|null, edge|null, ferry}
    *   polyline[]    [lng, lat] for MapLibre
    *   edges[]       edge indices (into the .bin)
-   *   steps[]       depart / turns at junctions (>=22 deg) / arrive
+   *   steps[]       depart / real graph junctions & forks (turn / sharp / exit) / roundabouts
+   *                 (type 'roundabout' + exitNumber) / arrive. Single-road bends are never steps.
+   *                 {index (geometry vertex of the junction), type, direction, angleDeg, exitNumber?, ...}
    *   distanceMeters        world metres (sum of graph edge weights)
    *   geometryMeters        sum of point-to-point distances (should be ~equal)
    *   gameDistanceMeters    world metres * 19 outside / * 3 inside city rectangles (+30 m)
