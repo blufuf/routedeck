@@ -11,7 +11,7 @@ const round = (v) => Math.round(v * 10) / 10;
 const moves = (steps) => steps.filter(s => !['depart', 'arrive'].includes(s.type));
 
 /** Build a real RouteGraph (adjacency, degree, midpoints) from simple test definitions. */
-function buildGraph(nodeXY, edgeDefs) {
+function buildGraph(nodeXY, edgeDefs, prefabs = null) {
   const n = nodeXY.length, ne = edgeDefs.length;
   const nodes = new Float64Array(n * 2);
   nodeXY.forEach(([x, z], i) => { nodes[2 * i] = x; nodes[2 * i + 1] = z; });
@@ -34,7 +34,7 @@ function buildGraph(nodeXY, edgeDefs) {
   return new RouteGraph({
     version: 3, n, ne, nMid: allMids.length, nComp: 1, nodes, edgeA, edgeB, edgeM, edgeS, edgeF,
     midOff, midXY, shiftA: null, shiftB: null, edgeG: null,
-  }, {});
+  }, prefabs ? { prefabs } : {});
 }
 
 /** Route points along a sequence of graph nodes, following adjacency and emitting edge midpoints. */
@@ -134,6 +134,15 @@ test('real fork right at 30°: no "slight", classified as exit-right', () => {
   assert.equal(m[0].type, 'exit');
   assert.equal(m[0].direction, 'right');
   assert.ok(Math.abs(m[0].angleDeg - 30) < 1);
+});
+
+test('prefab seam: no turn/exit when every forward branch is the same next prefab', () => {
+  // Road -> prefab piece 1 -> node where prefab piece 2 has two forward branches.
+  // Both branches belong to piece 2; this is an internal interchange seam, not a turn.
+  const g = buildGraph([[0, 0], [0, 100], [0, -100], [60, -80], [-60, -80], [120, -160], [-120, -160]], [
+    { a: 0, b: 1 }, { a: 0, b: 2 }, { a: 0, b: 3 }, { a: 0, b: 4 }, { a: 3, b: 5 }, { a: 4, b: 6 },
+  ], [1, 2, 2, 2, 2, 2]);
+  assert.deepEqual(moves(stepsFor(g, [1, 0, 3, 5])), []);
 });
 
 test('route following the straightest branch (mainline) at a junction: NO exit even at 30°', () => {

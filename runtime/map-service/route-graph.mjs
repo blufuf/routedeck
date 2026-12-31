@@ -845,6 +845,26 @@ function detectJunctionManeuvers(points, cum, total, graph) {
       }
     }
 
+    // Seam between two different prefab pieces: when every forward branch at this
+    // node belongs to the SAME next prefab, the driver is still inside one
+    // interchange/yard complex. Its internal lane geometry is not a turn/exit
+    // instruction; the real road action is announced at the prefab boundary.
+    const inPrefab = graph.prefabs ? (graph.prefabs[inEdge] ?? 0) : 0;
+    const outPrefab = graph.prefabs ? (graph.prefabs[outEdge] ?? 0) : 0;
+    if (inPrefab !== 0 && outPrefab !== 0 && inPrefab !== outPrefab) {
+      let allForwardSamePrefab = true;
+      for (let k = csr[node]; k < csr[node + 1]; k++) {
+        const e = adjEdge[k], nb = adjTo[k];
+        if (k === chosenArc) continue;
+        if (e === inEdge && nb === prevNode) continue;
+        if ((graph.prefabs ? (graph.prefabs[e] ?? 0) : 0) !== outPrefab) {
+          allForwardSamePrefab = false;
+          break;
+        }
+      }
+      if (allForwardSamePrefab) continue;
+    }
+
     // Real fork: there must be an alternative outgoing arc besides the way back and the chosen one.
     const pb = pointAt(Math.max(0, cum[i] - Math.min(STEP_LOOK_M, cum[i])));
     const hin = bearingOf(pb.x, pb.z, p.x, p.z);
