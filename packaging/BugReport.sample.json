@@ -1,0 +1,9 @@
+{
+  "Host": "smtp.yandex.ru",
+  "Port": 465,
+  "UseSsl": true,
+  "User": "support-mailbox@yandex.ru",
+  "Password": "app-password-here",
+  "From": "support-mailbox@yandex.ru",
+  "To": "support-mailbox@yandex.ru"
+}

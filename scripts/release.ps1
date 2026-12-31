@@ -107,6 +107,14 @@ if (-not $SkipNativeCopy) {
     Copy-Item $nativeBin (Join-Path $nativeDst 'RouteDeckBridge.dll') -Force
 }
 Copy-Item (Join-Path $proj 'packaging\RouteDeckBridge.ini') (Join-Path $appDir 'native\RouteDeckBridge.ini') -Force
+$bugConfig = Join-Path $proj 'packaging\BugReport.private.json'
+$bugTarget = Join-Path $appDir 'bugreport.json'
+if (Test-Path -LiteralPath $bugConfig) {
+    Copy-Item -LiteralPath $bugConfig -Destination $bugTarget -Force
+} else {
+    if (Test-Path -LiteralPath $bugTarget) { Remove-Item -LiteralPath $bugTarget -Force }
+    Write-Warning "packaging\BugReport.private.json not found: the build has no SMTP credentials and bug report sending is disabled."
+}
 
 $dist = Join-Path $proj 'dist'
 $stableZip = Join-Path $dist 'RouteDeck-win-x64.zip'

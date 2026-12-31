@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
@@ -9,15 +8,12 @@ namespace RouteDeck.Core;
 /// <summary>
 /// RouteDeck-styled bug report window. It reads the ETS 2 game log and the
 /// RouteDeck log automatically, optionally adds user files, packs everything
-/// into a ZIP and opens a prefilled GitHub issue. GitHub does not allow
-/// anonymous file attachment uploads, so the user drags the prepared ZIP into
-/// the opened issue (the file is selected in Explorer for convenience).
+/// into a ZIP and emails it to the RouteDeck support inbox via SMTP.
 /// </summary>
 public sealed class BugReportDialog : Form
 {
     private const int WmNcLButtonDown = 0x00A1;
     private const int HtCaption = 0x0002;
-    private const string IssueUrl = "https://github.com/blufuf/routedeck/issues/new";
 
     private static readonly Color BgTop = Color.FromArgb(13, 22, 38);
     private static readonly Color BgBottom = Color.FromArgb(8, 13, 22);
@@ -60,7 +56,6 @@ public sealed class BugReportDialog : Form
 
     private bool _sending;
     private bool _sent;
-    private string? _lastZip;
 
     public BugReportDialog(AppPaths paths)
     {
@@ -174,8 +169,7 @@ public sealed class BugReportDialog : Form
         _attachButton.Click += (_, _) => ChooseFiles();
         _sendButton.Click += (_, _) =>
         {
-            if (_sent && _lastZip != null) RevealArchive();
-            else SendReport();
+            SendReport();
         };
         _cancelButton.Click += (_, _) => Close();
         _closeButton.Click += (_, _) => Close();
@@ -191,7 +185,7 @@ public sealed class BugReportDialog : Form
         _appLogInfo.Text = appExists ? DescribeFile(_appLogPath) : "файл не найден";
         _appLogInfo.ForeColor = appExists ? TextMuted : ErrorColor;
         UpdateExtraInfo();
-        _status.Text = "Логи могут содержать пути и имя пользователя — проверьте архив перед отправкой.";
+        _status.Text = "Логи могут содержать пути и имя пользователя — снимите лишние вложения перед отправкой.";
 
         UpdateControls();
         LayoutControls();
@@ -285,7 +279,7 @@ public sealed class BugReportDialog : Form
             TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
         TextRenderer.DrawText(g, "Что приложить", _fontLabel, new Point(I(30), I(342)), TextPrimary,
             TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
-        TextRenderer.DrawText(g, "Отчёт откроется на GitHub в новой вкладке. ZIP с логами сохранится\nи будет выделен в Проводнике — перетащите его в окно обращения.",
+        TextRenderer.DrawText(g, "Отчёт автоматически отправится на почту поддержки RouteDeck\nвместе с ZIP-архивом логов и вложений.",
             _fontSmall, new Rectangle(I(30), I(484), I(600), I(42)), TextDim,
             TextFormatFlags.NoPadding | TextFormatFlags.WordBreak);
 
@@ -324,7 +318,7 @@ public sealed class BugReportDialog : Form
 
     private void UpdateControls()
     {
-        _sendButton.Enabled = !_sending;
+        _sendButton.Enabled = !_sending && !_sent;
         _cancelButton.Enabled = !_sending;
         _attachButton.Enabled = !_sending && !_sent;
         _details.ReadOnly = _sent;
@@ -362,15 +356,22 @@ public sealed class BugReportDialog : Form
         _extraInfo.ForeColor = TextMuted;
     }
 
-    private void SendReport()
+    private async void SendReport()
     {
-        if (_sending) return;
+        if (_sending || _sent) return;
         var description = _details.Text.Trim();
         if (description.Length < 5)
         {
             _status.Text = "Опишите, что случилось — хотя бы одно короткое предложение.";
             _status.ForeColor = ErrorColor;
             _details.Focus();
+            return;
+        }
+        var mailSettings = BugReportMailSettings.Load();
+        if (mailSettings is null)
+        {
+            _status.Text = "Отправка багрепортов не настроена в этой сборке.";
+            _status.ForeColor = ErrorColor;
             return;
         }
 
@@ -429,35 +430,26 @@ public sealed class BugReportDialog : Form
             ZipFile.CreateFromDirectory(tempDir, zipPath, CompressionLevel.Optimal, false);
             try { Directory.Delete(tempDir, true); } catch { /* best effort */ }
 
-            _lastZip = zipPath;
-            var title = "Баг: " + ShortTitle(description);
-            var issueBody = BuildIssueBody(description, attached, Path.GetFileName(zipPath));
-            var url = IssueUrl + "?title=" + Uri.EscapeDataString(title) + "&body=" + Uri.EscapeDataString(issueBody);
-            var browserOpened = false;
-            try
-            {
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                browserOpened = true;
-            }
-            catch { /* the archive is still ready */ }
-            try { Process.Start("explorer.exe", "/select,\"" + zipPath + "\""); } catch { /* optional convenience */ }
+            _status.ForeColor = TextMuted;
+            _status.Text = "Отправляем отчёт на почту поддержки…";
+            await BugReportMailer.SendAsync(mailSettings, zipPath, "RouteDeck bug report — " + ShortTitle(description),
+                BuildMailBody(description, attached, Path.GetFileName(zipPath)));
 
             _sent = true;
             _sending = false;
-            _sendButton.Text = "Открыть архив";
+            _sendButton.Text = "Отправлено";
             _cancelButton.Text = "Закрыть";
-            _status.ForeColor = browserOpened ? AccentSoft : ErrorColor;
-            _status.Text = browserOpened
-                ? $"Готово. ZIP с логами выделен в Проводнике — перетащите его в открытое обращение на GitHub."
-                : "Архив готов, но браузер не открылся. Откройте GitHub вручную; ZIP выделен в Проводнике.";
-            Log.Info("Отчёт о баге сохранён: " + zipPath);
+            _status.ForeColor = AccentSoft;
+            _status.Text = "Отчёт отправлен. Спасибо!";
+            Log.Info("Отчёт о баге отправлен на " + mailSettings.To);
+            try { if (File.Exists(zipPath)) File.Delete(zipPath); } catch { /* local copy is optional */ }
         }
         catch (Exception ex)
         {
             _sending = false;
             _status.ForeColor = ErrorColor;
-            _status.Text = "Не удалось подготовить отчёт: " + ex.Message;
-            Log.Warn("Не удалось подготовить отчёт о баге: " + ex.Message);
+            _status.Text = "Не удалось отправить отчёт: " + ex.Message;
+            Log.Warn("Не удалось отправить отчёт о баге: " + ex.Message);
         }
         finally
         {
@@ -465,12 +457,6 @@ public sealed class BugReportDialog : Form
             UseWaitCursor = false;
             UpdateControls();
         }
-    }
-
-    private void RevealArchive()
-    {
-        if (_lastZip is null || !File.Exists(_lastZip)) return;
-        try { Process.Start("explorer.exe", "/select,\"" + _lastZip + "\""); } catch { /* ignore */ }
     }
 
     private static string ShortTitle(string description)
@@ -481,21 +467,20 @@ public sealed class BugReportDialog : Form
         return line;
     }
 
-    private string BuildIssueBody(string description, List<string> attached, string zipName)
+    private string BuildMailBody(string description, List<string> attached, string zipName)
     {
         var body = new StringBuilder();
-        body.AppendLine("### Что случилось");
-        var desc = description.Length > 3000 ? description[..3000].TrimEnd() + "\n\n… (полный текст — в report.txt внутри архива)" : description;
-        body.AppendLine(desc);
+        body.AppendLine("RouteDeck bug report");
         body.AppendLine();
-        body.AppendLine("### Окружение");
+        body.AppendLine("Что случилось:");
+        body.AppendLine(description);
+        body.AppendLine();
+        body.AppendLine("Окружение:");
         body.AppendLine("- RouteDeck: " + UpdateService.CurrentVersionText());
         body.AppendLine("- ОС: " + RuntimeInformation.OSDescription);
-        body.AppendLine("- Архив с логами: `" + zipName + "`");
+        body.AppendLine("- Архив с логами: " + zipName);
         if (attached.Count > 0)
-            body.AppendLine("- Файлы в архиве: " + string.Join(", ", attached.Select(n => "`" + n + "`")));
-        body.AppendLine();
-        body.AppendLine("_Архив с логами нужно прикрепить к этому обращению — он выделен в Проводнике._");
+            body.AppendLine("- Файлы в архиве: " + string.Join(", ", attached));
         return body.ToString();
     }
 
