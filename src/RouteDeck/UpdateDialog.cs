@@ -105,6 +105,7 @@ public sealed class UpdateDialog : Form
             Text = "Обновить",
             Font = _fontButton,
             Primary = true,
+            SurfaceColor = Color.FromArgb(9, 15, 25),
             TabIndex = 0,
         };
         _secondaryButton = new RoundedButton
@@ -112,6 +113,7 @@ public sealed class UpdateDialog : Form
             Text = "Позже",
             Font = _fontButton,
             Primary = false,
+            SurfaceColor = Color.FromArgb(10, 16, 27),
             TabIndex = 1,
         };
         _closeButton = new RoundedButton
@@ -119,6 +121,7 @@ public sealed class UpdateDialog : Form
             Text = "✕",
             Font = new Font("Segoe UI", 10f, FontStyle.Regular, GraphicsUnit.Point),
             CloseStyle = true,
+            SurfaceColor = Color.FromArgb(10, 17, 29),
             TabStop = false,
             TabIndex = 2,
         };
@@ -668,13 +671,13 @@ public sealed class UpdateDialog : Form
         private bool _pressed;
         public bool Primary { get; set; }
         public bool CloseStyle { get; set; }
+        public Color SurfaceColor { get; set; } = Color.FromArgb(10, 16, 27);
 
         public RoundedButton()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
-                     ControlStyles.SupportsTransparentBackColor, true);
-            BackColor = Color.Transparent;
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.FromArgb(10, 16, 27);
             ForeColor = TextPrimary;
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
@@ -689,30 +692,26 @@ public sealed class UpdateDialog : Form
         protected override void OnMouseUp(MouseEventArgs e) { _pressed = false; Invalidate(); base.OnMouseUp(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
 
-        protected override void OnResize(EventArgs e)
-        {
-            base.OnResize(e);
-            UpdateButtonRegion();
-        }
-
         private float ButtonRadius()
         {
             var scale = Math.Max(1f, DeviceDpi / 96f);
             return Math.Min(CloseStyle ? Height / 2f : 12f * scale, Height / 2f);
         }
 
-        private void UpdateButtonRegion()
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            if (Width <= 0 || Height <= 0) return;
-            var old = Region;
-            Region = new Region(RoundedRect(new RectangleF(0, 0, Width, Height), ButtonRadius()));
-            old?.Dispose();
+            using var brush = new SolidBrush(SurfaceColor);
+            e.Graphics.FillRectangle(brush, ClientRectangle);
         }
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            // Clear the full rectangular surface first; the rounded corners then
+            // show this solid colour instead of anything left by the parent paint.
+            using (var backdrop = new SolidBrush(SurfaceColor))
+                g.FillRectangle(backdrop, ClientRectangle);
             var rect = new RectangleF(0, 0, Width - 1, Height - 1);
             var radius = Math.Min(ButtonRadius(), rect.Height / 2f);
             var scale = Math.Max(1f, g.DpiX / 96f);
