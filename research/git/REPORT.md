@@ -707,3 +707,51 @@ Git LFS имеет смысл, только если данные карты д�
   из «Загрузок» и ссылка в «Недавних». Правило брандмауэра `RouteDeck (local phone mode)`
   осталось: для его удаления нужны права администратора. Исходники и рабочая папка
   проекта не удалялись.
+
+---
+
+## 22. RouteDeck 0.4.10: установщик меньше на 24,6 МБ; шаг телефона без окна PowerShell (2026-12-31)
+
+- Анализ размера 0.4.9: `dist\app` — 394,6 МБ. Внутри: `data\maps` — 108,0 МБ
+  (векторные тайлы, графы маршрутов), `runtime\node\node.exe` — 88,5 МБ, корневые файлы
+  .NET/WindowsDesktop/ASP.NET Core — 195,7 МБ. В сжатом виде по оценке XZ: карта ~63,8 МБ,
+  Node ~22,2 МБ, .NET/ASP.NET ~56,6 МБ; установщик 0.4.9 — 151 482 740 байт.
+- `scripts\release.ps1` после `dotnet publish` удаляет неиспользуемые компоненты runtime:
+  WPF/WinForms designer (`Presentation*.dll`, `ReachFramework`, `System.Printing`,
+  `WindowsBase`, `WindowsFormsIntegration`, `wpfgfx`, `DWriteForwarder`, `PenImc`,
+  `D3DCompiler`, `System.Xaml`, `System.Windows.Forms.Design*`, `Microsoft.Web.WebView2.Wpf`),
+  62 неиспользуемых файла ASP.NET Core (MVC, Razor, Components, SignalR, Identity,
+  DataProtection, IIS/HttpSys, Quic-транспорт и др.), XML-документацию и `RouteDeck.pdb`.
+  Всего удаляется **63,1 МБ** исходных файлов; `dist\app` уменьшается до 331,5 МБ. В
+  приложении остаются только реально загружаемые библиотеки (проверено трассировкой
+  `AssemblyLoad` при запуске UI и API: 24 сборки `Microsoft.AspNetCore.*`, WinForms и
+  WebView2 WinForms; WPF не загружается).
+- Сжатие установщика по умолчанию переключено на `lzma2/ultra64` (и в `release.ps1`,
+  и в `RouteDeck.iss`). Проверка pruned-сборки: приложение 0.4.9/0.4.10 запускается,
+  карта отрисовывается, `/api/health`, `/api/bootstrap`, `/api/state`, `/api/nav/follow`,
+  `/api/network/refresh` отвечают 200; финальная 0.4.10 отдаёт `version=0.4.10`, `ok=True`,
+  индекс UI — 200. Установленная у пользователя копия не создавалась.
+- **0.4.10**: `RouteDeck-Setup-0.4.10.exe` — **126 870 709 байт** (~127 МБ, ~121 МиБ),
+  SHA-256 `25bef3be85b3def60ae4f3db80134280e4d3c5e0f1d263b42558023d1899c4aa`;
+  `RouteDeck-win-x64.zip` — 1 047 691 байт, SHA-256
+  `49c85feb8beaf937570f403f75c0b370c7546eef9cdcbf1a3482fee5ed5d1980`.
+  Экономия установщика против 0.4.9 — 24,6 МБ (~16%). Меньше ~50 МБ без выноса карты и
+  Node в отдельную загрузку не получить: это уже не «вес кода», а обязательные данные и
+  движки; онлайн-разбиение уменьшит начальный файл, но не общий объём загрузки.
+- Шаг «Доступ с телефона»: `packaging\AllowPhone.ps1` больше не пишет в консоль и не
+  делает `Start-Sleep`; дочерний повышенный PowerShell запускается с
+  `-Verb RunAs -WindowStyle Hidden -NonInteractive` (и сам скрипт тоже с
+  `-WindowStyle Hidden`). Отмена UAC перехватывается и завершает шаг с кодом 0 — установка
+  продолжается без доступа с телефона. В `[Run]` установщика передаются
+  `-NoProfile -NonInteractive -WindowStyle Hidden`, флаги `runhidden runasoriginaluser`.
+  Проверено: скрытый родительский и дочерний процессы создают `MainWindowHandle=0`,
+  маркер выполнения записан; окна PowerShell нет. Остаётся только системный запрос UAC
+  (его подтверждение автоматически не тестировалось). Inno не принимает флаги
+  `waituntilterminated`/`ignoreerrors` у `[Run]` — они убраны, сборка проходит.
+- Коммиты `00660f1` (pruning + compression + AllowPhone/iss), `d11be8b`/`3e31a55` (флаги
+  Inno) и `a3f3e7e` (окончательные regex pruning), тег **v0.4.10**, GitHub Release
+  `v0.4.10` опубликован как latest через draft + поштучную загрузку ассетов.
+- Тестовые процессы остановлены, временные копии `tools\tmp\prune-*`, `appdata-*`,
+  `LoadTrace`, дампы `RouteDeck.exe.*.dmp`/`MailerTest.exe.*.dmp` удалены. Пользователь
+  собирается скачать 0.4.10 заново; в его системе остаётся только старое правило
+  брандмауэра (удалится/пересоздастся при установке с галочкой телефона).
