@@ -28,9 +28,9 @@ struct Settings
     uint8_t fps{15};                   // "fps="
     bool flip_vertical{true};          // "flip="
     bool legacy_capture{false};        // "legacy=" 0 = WGC, 1 = PrintWindow/GDI
-    // Shared-memory frames from Local\RouteDeckFrames are always preferred when the app publishes
-    // them; WGC (or GDI when legacy=1) is the automatic fallback. The old "shm=" key is still
-    // parsed for compatibility, but 0 no longer disables the reliable shared-memory path.
+    // "shm=" 1 (default): frames published by the RouteDeck app in Local\RouteDeckFrames are the
+    // primary screen source (works while the app window is visible, covered or minimized); window
+    // capture (WGC, or GDI when legacy=1) is the automatic fallback. 0 = window capture only.
     bool use_shared_memory{true};
 
     bool telemetry_enabled{true};      // "telemetry="

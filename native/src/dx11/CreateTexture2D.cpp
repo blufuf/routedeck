@@ -16,7 +16,7 @@ using namespace scs_logging;
 #include "../screens.h"
 #include "../autoconfig.h"
 
-static constexpr size_t kMaxLiveTexturesPerScreen = 6;
+static constexpr size_t kMaxLiveTexturesPerScreen = 12;
 
 typedef HRESULT(__stdcall* CreateTexture2D_t)(ID3D11Device*, const D3D11_TEXTURE2D_DESC*, const D3D11_SUBRESOURCE_DATA*, ID3D11Texture2D**);
 static CreateTexture2D_t CreateTexture2D_Original = nullptr;
@@ -100,11 +100,17 @@ HRESULT HookedCreateTexture2D(ID3D11Device* pDevice, const D3D11_TEXTURE2D_DESC*
             // GPS even if the packed first-mip hash changed or the initial
             // data is unavailable. This keeps the cabin screen working on
             // the same game build where the queue hook misses the entry.
-            gpsFingerprintMatch = true;
+            // The descriptor is shared by other 256x256/512x512 game textures
+            // which are recreated during gameplay (HUD/tablet helpers). Only
+            // the first few candidates at world load belong to the GPS screen;
+            // replacing later lookalikes fills the live-texture ring and makes
+            // the actually displayed texture fall out of the update loop.
+            const bool descriptorFallback = (mainCandidate && n <= 3) || (videoCandidate && n <= 2);
+            gpsFingerprintMatch = fingerprintMatch || descriptorFallback;
             if (n <= 3) {
                 scs_log(0, "[dx11::texture] %s candidate #%d fp=0x%016llX expected=0x%016llX %s",
                         mainCandidate ? "GPS-main(256x256 BC1 mips9)" : "GPS-video(512x512 BGRA)",
-                        n, fp, expected, fingerprintMatch ? "MATCH" : "descriptor fallback");
+                        n, fp, expected, fingerprintMatch ? "MATCH" : (descriptorFallback ? "descriptor fallback" : "ignored extra lookalike"));
             }
         }
     }

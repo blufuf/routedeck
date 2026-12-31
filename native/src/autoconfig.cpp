@@ -413,7 +413,7 @@ void register_screens()
         g_screens.push_back(std::move(screen));
         scs_logging::scs_log(0, "[RouteDeck] Auto screen registered: %s -> %s (%ux%u @ %u fps, %s)%s%s", original_texture,
                              override_texture, g_settings.width, g_settings.height, static_cast<unsigned>(g_settings.fps),
-                             g_settings.legacy_capture ? "GDI PrintWindow" : "shared-memory + WGC",
+                             g_settings.legacy_capture ? "GDI PrintWindow" : "WGC",
                              alias_log.empty() ? "" : "; aliases: ", alias_log.c_str());
     };
 
@@ -454,7 +454,7 @@ void attach_now()
     {
         display_name = window_title_utf8(hwnd);
     }
-    else if (sources::IsSharedMemoryPrimaryAvailable())
+    else if (g_settings.use_shared_memory && sources::IsSharedMemoryPrimaryAvailable())
     {
         // No RouteDeck window (minimized/hidden handle not found, renamed process, dev build under
         // dotnet.exe, ...) but the app is publishing frames into shared memory: attach without a window.
@@ -477,12 +477,12 @@ void attach_now()
             // The WGC source creates its own D3D11 device/textures; the flag keeps our CreateTexture2D
             // hook out of those calls (they happen on the WGC thread while we wait here).
             g_screen_source_creation_in_progress = true;
-            // Always use the hybrid source. Shared memory is primary whenever
-            // the app publishes frames; WGC (or GDI for legacy=1) is the
-            // automatic fallback. WGC alone freezes on the first frame in some
-            // fullscreen / multi-monitor setups, so a "shm=0" ini value left
-            // over from older versions must not disable the working path.
-            created = sources::CreateHybridSource(target, display_name.c_str(), g_settings.legacy_capture, g_settings.fps);
+            if (g_settings.use_shared_memory)
+                created = sources::CreateHybridSource(target, display_name.c_str(), g_settings.legacy_capture, g_settings.fps);
+            else if (g_settings.legacy_capture)
+                created = sources::CreateWindowSource(target, display_name.c_str(), g_settings.fps);
+            else
+                created = sources::CreateWgcWindowSource(target, display_name.c_str());
             g_screen_source_creation_in_progress = false;
             return created;
         };
@@ -519,7 +519,8 @@ void attach_now()
             scs_logging::scs_log(0, "[RouteDeck] Stream source attached automatically: %s -> %s (%s)", g_settings.window_exe.c_str(),
                                  display_name.c_str(),
                                  shared_only ? "shared memory only, no window found"
-                                             : "shared-memory primary, window capture fallback");
+                                             : (g_settings.use_shared_memory ? "shared-memory primary, window capture fallback"
+                                                                             : (g_settings.legacy_capture ? "GDI PrintWindow" : "WGC")));
         }
         else
         {

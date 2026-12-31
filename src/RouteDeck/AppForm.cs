@@ -422,15 +422,14 @@ public sealed class AppForm : Form
                 Log.Warn("WebView2 ProcessFailed: " + e.ProcessFailedKind);
             };
             core.Navigate(_host.Urls.LocalUrl + "&desktop=1");
-            // Shared memory is the reliable primary path: WGC can freeze on its
-            // first frame when ETS 2 is fullscreen (or the window is covered /
-            // moved to another monitor). The native bridge still keeps WGC as
-            // an automatic fallback. ROUTEDECK_SHARED_FRAMES=0 is a debug escape
-            // hatch to go back to WGC-only capture.
-            if (Environment.GetEnvironmentVariable("ROUTEDECK_SHARED_FRAMES") == "0")
-                Log.Info("Мост в кабину: shared-memory отключён переменной ROUTEDECK_SHARED_FRAMES=0; используется только WGC-захват окна.");
-            else
+            // WGC gives the proven fast cabin capture with the desktop window
+            // cropped (no web top bar) and a black bezel border. The shared-memory
+            // publisher stays opt-in for debugging: its JPEG capture lacks those
+            // cabin post-processing steps and manages only ~9 fps.
+            if (Environment.GetEnvironmentVariable("ROUTEDECK_SHARED_FRAMES") == "1")
                 StartFramePublisher(core);
+            else
+                Log.Info("Мост в кабину: используется WGC-захват окна; shared-memory зеркало отключено.");
         }
         catch (Exception ex)
         {
