@@ -75,7 +75,7 @@
 
   const el = {
     boot: $('#bootScreen'), fatal: $('#fatalError'), statusPill: $('#statusPill'), statusText: $('#statusText'),
-    demoPill: $('#demoPill'), titlebar: $('#titlebar'), host: document.body,
+    demoPill: $('#demoPill'), devBadge: $('#devBadge'), titlebar: $('#titlebar'), host: document.body,
     viewMap: $('#view-map'), viewMusic: $('#view-music'), viewSettings: $('#view-settings'),
     map: $('#map'), mapError: $('#mapError'), mapFabs: $('#mapFabs'), searchDock: $('.search-dock'),
     searchTrigger: $('#searchTrigger'), searchTriggerText: $('#searchTriggerText'), searchPanel: $('#searchPanel'),
@@ -723,6 +723,7 @@
     const t = app.state?.telemetry || {};
     const music = app.state?.music || {};
     const mapsOk = !!server.mapsAvailable;
+    setHidden(el.devBadge, !/-dev/i.test(String(server.version || '')));
     app.mapsAvailable = mapsOk;
     el.settingsModeChip.textContent = server.demo ? 'Демо-режим' : (isHost ? 'Режим кабины' : 'Телефонный режим');
     el.mapsSettingText.textContent = mapsOk ? 'Локальный граф маршрутов и карта ETS 2' : 'Данные карты не найдены или ещё не подключены';

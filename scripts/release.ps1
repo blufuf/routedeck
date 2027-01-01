@@ -246,7 +246,7 @@ if ($FullUpdate) {
 }
 
 $iss = Join-Path $proj 'packaging\installer\RouteDeck.iss'
-& $InnoCompiler /Qp "/DAppVersion=$Version" "/DSourceApp=$appDir" "/DOutputDir=$dist" "/DCompressionMode=$Compression" $iss
+& $InnoCompiler /Qp "/DAppVersion=$Version" "/DFileVersion=$Version.0" "/DSourceApp=$appDir" "/DOutputDir=$dist" "/DCompressionMode=$Compression" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE." }
 if (-not (Test-Path -LiteralPath $installerExe)) { throw "Installer was not created: $installerExe" }
 

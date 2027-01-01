@@ -21,6 +21,9 @@ public static class UpdateService
     public const string GitHubOwner = "blufuf";
     public const string GitHubRepo = "routedeck";
     public const string UpdateZipName = "RouteDeck-win-x64.zip";
+    public const string DevReleaseTag = "dev";
+    public const string DevZipName = "RouteDeck-Dev-win-x64.zip";
+    public const string DevManifestName = "dev.json";
 
     private static readonly HttpClient Http = CreateClient();
 
@@ -36,6 +39,7 @@ public static class UpdateService
 
     public static string CurrentVersionText(int parts = 3)
     {
+        if (BuildInfo.IsDev) return BuildInfo.DevVersion;
         var v = CurrentVersion;
         return parts switch
         {
@@ -49,6 +53,9 @@ public static class UpdateService
 
     public static async Task<UpdateRelease?> CheckLatestAsync(CancellationToken ct = default)
     {
+        if (BuildInfo.IsDev)
+            return await CheckDevLatestAsync(ct).ConfigureAwait(false);
+
         var url = $"https://api.github.com/repos/{GitHubOwner}/{GitHubRepo}/releases/latest";
         using var response = await Http.GetAsync(url, ct).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
@@ -101,6 +108,60 @@ public static class UpdateService
         }
         var notes = root.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
         return new UpdateRelease(versionText, tag, zipUrl, shaUrl, notes, zipSize);
+    }
+
+    /// <summary>
+    /// DEV builds follow the single rolling "dev" prerelease. Stable users keep
+    /// using /releases/latest, which ignores prereleases, so the two channels
+    /// never see each other's builds.
+    /// </summary>
+    private static async Task<UpdateRelease?> CheckDevLatestAsync(CancellationToken ct)
+    {
+        var url = $"https://api.github.com/repos/{GitHubOwner}/{GitHubRepo}/releases/tags/{DevReleaseTag}";
+        using var response = await Http.GetAsync(url, ct).ConfigureAwait(false);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            return null;
+        if (!response.IsSuccessStatusCode)
+        {
+            Log.Warn($"Проверка DEV-обновлений: GitHub ответил {(int)response.StatusCode} {response.ReasonPhrase}");
+            return null;
+        }
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));
+        var root = doc.RootElement;
+        string? manifestUrl = null, zipUrl = null, shaUrl = null;
+        long zipSize = 0;
+        if (root.TryGetProperty("assets", out var assets))
+        {
+            foreach (var asset in assets.EnumerateArray())
+            {
+                var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
+                var dl = asset.TryGetProperty("browser_download_url", out var u) ? u.GetString() : null;
+                if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(dl)) continue;
+                if (name.Equals(DevManifestName, StringComparison.OrdinalIgnoreCase))
+                    manifestUrl ??= dl;
+                else if (name.Equals(DevZipName + ".sha256", StringComparison.OrdinalIgnoreCase))
+                    shaUrl ??= dl;
+                else if (name.Equals(DevZipName, StringComparison.OrdinalIgnoreCase))
+                {
+                    zipUrl = dl;
+                    zipSize = asset.TryGetProperty("size", out var sz) && sz.TryGetInt64(out var s) ? s : 0;
+                }
+            }
+        }
+        if (manifestUrl is null || zipUrl is null)
+        {
+            Log.Warn($"DEV-канал {DevReleaseTag} не содержит {DevManifestName}/{DevZipName}; обновление пропущено");
+            return null;
+        }
+        var manifestText = await Http.GetStringAsync(manifestUrl, ct).ConfigureAwait(false);
+        using var manifest = JsonDocument.Parse(manifestText);
+        var mr = manifest.RootElement;
+        var build = mr.TryGetProperty("build", out var b) && b.TryGetInt32(out var bi) ? bi : 0;
+        var version = mr.TryGetProperty("version", out var v) ? v.GetString() ?? BuildInfo.DevVersion : BuildInfo.DevVersion;
+        var notes = mr.TryGetProperty("notes", out var nt) ? nt.GetString() ?? "" : "";
+        if (build <= BuildInfo.DevBuild)
+            return null;
+        return new UpdateRelease(version, DevReleaseTag, zipUrl, shaUrl, notes, zipSize);
     }
 
     public static async Task<string> DownloadAsync(UpdateRelease release, string updatesDir, CancellationToken ct = default,
