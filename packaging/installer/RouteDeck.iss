@@ -4,6 +4,12 @@
 #ifndef AppVersion
   #define AppVersion "0.4.11"
 #endif
+#ifndef FileVersion
+  #define FileVersion "0.4.11.0"
+#endif
+#ifndef DisplayName
+  #define DisplayName "RouteDeck"
+#endif
 #ifndef SourceApp
   #define SourceApp "..\..\dist\app"
 #endif
@@ -23,7 +29,7 @@
 AppId={{B4A80D5D-4E2F-4B2E-9C63-2E7E4A7A1C11}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#DisplayName} {#AppVersion}
 AppPublisher=RouteDeck
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}/issues
@@ -54,8 +60,8 @@ LZMAUseSeparateProcess=yes
 CloseApplications=yes
 RestartApplications=no
 UninstallDisplayIcon={app}\{#AppExe}
-VersionInfoVersion={#AppVersion}.0
-VersionInfoProductVersion={#AppVersion}.0
+VersionInfoVersion={#FileVersion}
+VersionInfoProductVersion={#FileVersion}
 VersionInfoDescription=RouteDeck — навигатор, музыка и экран в кабине для Euro Truck Simulator 2
 VersionInfoCompany=RouteDeck
 VersionInfoCopyright=RouteDeck
@@ -73,8 +79,8 @@ Source: "..\RouteDeckBridge.ini"; DestDir: "{app}\native"; Flags: ignoreversion
 Source: "..\AllowPhone.ps1"; DestDir: "{app}\packaging"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\RouteDeck"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Comment: "Навигатор, музыка и экран в кабине для Euro Truck Simulator 2"
-Name: "{autodesktop}\RouteDeck"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Comment: "Навигатор, музыка и экран в кабине для Euro Truck Simulator 2"; Tasks: desktopicon
+Name: "{autoprograms}\{#DisplayName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Comment: "Навигатор, музыка и экран в кабине для Euro Truck Simulator 2"
+Name: "{autodesktop}\{#DisplayName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\{#AppExe}"; Comment: "Навигатор, музыка и экран в кабине для Euro Truck Simulator 2"; Tasks: desktopicon
 
 [Registry]
 Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "InstallDir"; ValueData: "{app}"; Flags: uninsdeletevalue
@@ -83,7 +89,7 @@ Root: HKCU; Subkey: "Software\RouteDeck"; ValueType: string; ValueName: "Version
 
 [Run]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ""{app}\packaging\AllowPhone.ps1"" -ExePath ""{app}\RouteDeck.exe"""; StatusMsg: "Настраиваю доступ с телефона…"; Flags: runhidden runasoriginaluser; Tasks: firewall
-Filename: "{app}\{#AppExe}"; Description: "Запустить RouteDeck"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "Запустить {#DisplayName}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var

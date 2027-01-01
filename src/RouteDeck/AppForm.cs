@@ -64,7 +64,7 @@ public sealed class AppForm : Form
     public AppForm(AppHost host)
     {
         _host = host;
-        Text = "RouteDeck";
+        Text = BuildInfo.IsDev ? "RouteDeck DEV" : "RouteDeck";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         var area = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1366, 728);
@@ -259,7 +259,7 @@ public sealed class AppForm : Form
                 if (manual)
                 {
                     using var notice = new NoticeDialog(
-                        "Установлена последняя версия",
+                        BuildInfo.IsDev ? "Установлена последняя DEV-версия" : "Установлена последняя версия",
                         $"RouteDeck {UpdateService.CurrentVersionText()} — обновляться не нужно. У вас уже самая свежая версия.",
                         NoticeKind.Success);
                     notice.ShowDialog(this);
