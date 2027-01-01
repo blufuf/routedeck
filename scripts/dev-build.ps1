@@ -243,8 +243,12 @@ if (-not $Upload) {
 }
 
 $repo = 'blufuf/routedeck'
-& $gh release view $devTag --repo $repo *> $null
-if ($LASTEXITCODE -ne 0) {
+$previousEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& $gh release view $devTag --repo $repo 2>$null | Out-Null
+$releaseExists = ($LASTEXITCODE -eq 0)
+$ErrorActionPreference = $previousEap
+if (-not $releaseExists) {
     & $gh release create $devTag --repo $repo --target dev --prerelease --title 'RouteDeck DEV' --notes 'Технические DEV-сборки RouteDeck. Не является стабильным релизом. Устанавливается только для проверки новых изменений.'
     if ($LASTEXITCODE -ne 0) { throw 'Failed to create rolling dev prerelease.' }
 }
